@@ -31,7 +31,7 @@ A small system for party games that show on the TV and use phones as controllers
 ## Milestones
 Each milestone ends with something you can **see and test yourself**. Don't start the next one until the current one passes its checks.
 
-### M0. Project setup
+### M0. Project setup ✔ DONE (Dec 12, 2026)
 - Project folder, git, GitHub repo, GitHub Pages turned on.
 - A "Hello" page loads at the public web address.
 - ✅ Check: open the address on your laptop and your phone.
