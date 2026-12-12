@@ -3,7 +3,7 @@
 Newest at the top. One entry per meaningful choice: what was decided, and why.
 
 ## 2026-12-12: Bounce Invaders design choices
-- **Two modes: Team and Everyone for themselves.** This replaces the earlier "co-op only" choice. It gives a party option and a competitive option.
+- **Two modes: Team and Everyone for themselves.** This replaces the earlier "co-op only" choice. It gives a party option and a competitive option. Team mode means all players are one team against the aliens.
 - **Only player shots bounce, once per shot. Shots leave through the top.** This keeps bank shots possible without filling the screen with stray shots.
 - **Friendly fire on,** so bank shots carry some risk. In Team mode a hit freezes a player for 2 seconds. In Everyone for themselves it costs them a life and earns the shooter bonus points.
 - **One shot on screen per player,** so aiming matters more than tapping fast.

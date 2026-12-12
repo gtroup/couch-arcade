@@ -79,7 +79,7 @@ Comes **after Pong and before tanks.**
 - **Reuses from shared/:** lobby, connections, controller screens. Adds one new control: a "fire" tap zone.
 
 **Decided (Dec 12, 2026):**
-- **Two modes:** *Team* (players work together against the aliens) and *Everyone for themselves* (aliens still attack, top score wins).
+- **Two modes:** *Team* (all players are one team against the aliens) and *Everyone for themselves* (aliens still attack, top score wins).
 - **Only player shots bounce,** once per shot, off a side wall. Shots that reach the top leave the screen.
 - **Friendly fire is on:** a bounced shot can hit another player.
 - **One shot on screen per player** at a time, like the classics.
@@ -92,7 +92,6 @@ Comes **after Pong and before tanks.**
 - **Everyone for themselves friendly fire:** hitting another player costs them a life and earns you bonus points.
 
 **Still open:**
-- Team mode: one team against the aliens, or two teams racing each other?
 - Team mode: what happens to a player who is out of lives (watch until the next wave, or out for good)?
 - Everyone for themselves: when does the game end (when the aliens win, a set number of waves, or a time limit)? Does a rejoining player lose points?
 
