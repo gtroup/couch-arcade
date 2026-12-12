@@ -2,6 +2,30 @@
 
 Newest at the top. One entry per meaningful choice: what was decided, and why.
 
+## 2026-12-12: Build games from easiest to hardest; add Lane Dash
+- **Rule: games are built from least to most difficult,** so each one builds on the one before it and the hard problems (aiming, lag) come once the system is proven.
+- **Added "Lane Dash" (working title),** a crossing game where you hop across moving lanes. It's the easiest after Pong.
+- **New order:** Pong, Lane Dash, Bounce Invaders, Sharpshooter, tanks. Sharpshooter moves ahead of tanks because tanks are harder. This replaces the earlier order entries.
+
+## 2026-12-12: Add a shooting-gallery game to the roadmap
+- **Added "Sharpshooter" (working title) as a future game,** where the phone aims a crosshair on the TV, and a tap shoots.
+- **It reuses** the tilt and fire controls built earlier. Precise aiming is lag-sensitive.
+
+## 2026-12-12: Bounce Invaders design choices
+- **Two modes: Team and Everyone for themselves.** This replaces the earlier "co-op only" choice. It gives a party option and a competitive option. Team mode means all players are one team against the aliens.
+- **Only player shots bounce, once per shot. Shots leave through the top.** This keeps bank shots possible without filling the screen with stray shots.
+- **Friendly fire on,** so bank shots carry some risk. In Team mode a hit freezes a player for 2 seconds. In Everyone for themselves it costs them a life and earns the shooter bonus points.
+- **One shot on screen per player,** so aiming matters more than tapping fast.
+- **Own lives per player.** In Everyone for themselves, a player who is out can rejoin.
+- **Team mode is lost when an enemy reaches any player's shield.**
+- **Shields wear down and come back at the start of each wave.**
+- **Order: Pong, then Bounce Invaders, then tanks.** Bounce Invaders is a smaller step up from Pong. Tanks are harder and more sensitive to lag.
+
+## 2026-12-12: Add an invaders-style game to the roadmap
+- **Added "Bounce Invaders" (working title) as a future game,** an original shooter where shots bounce off side walls like Pong. Phone moves left/right, tap to fire.
+- **Concept only, no code.** Pong stays the current focus. Order vs. the tank game is still open.
+- **Original name and art,** not a copy of Space Invaders.
+
 ## 2026-12-12: Project kickoff
 - **Web pages, not a TV app.** Anything that can open a web address can be the TV, so we can start with casting and upgrade later without rewriting the game.
 - **Start by casting a Chrome tab.** Zero setup. The lag is fine for Pong. Faster games (tanks) will likely need an HDMI cable. M7 tests this.
