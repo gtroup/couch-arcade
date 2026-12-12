@@ -68,11 +68,8 @@ Each milestone ends with something you can **see and test yourself**. Don't star
 - Try casting a tab vs. HDMI cable vs. the TV's own browser. Note lag and smoothness of each.
 - ✅ Check: a short note in DECISIONS.md saying which one we use going forward.
 
-### Later: Game #2 (tanks)
-Before starting it, confirm the shared parts (lobby, connections, controller screens) are separated from Pong so the tank game reuses them unchanged.
-
-### Later: Bounce Invaders (working title), concept only
-Order vs. the tank game: **not decided yet.**
+### Later: Game #2, Bounce Invaders (working title), concept only
+Comes **after Pong and before tanks.**
 
 - **Idea:** a classic "shoot the descending alien rows" game, but the side walls bounce like Pong. Original name, art and enemies (no Space Invaders names or graphics).
 - **Players:** 1 to 4, each with a cannon along the bottom of the screen.
@@ -89,10 +86,12 @@ Order vs. the tank game: **not decided yet.**
 - **Each player has their own lives.** Shields/bunkers sit at the bottom.
 
 **Still open:**
-- Which comes first: tanks or this?
 - Bounce limit per shot (suggested: 2)? Can shots also bounce off the ceiling?
 - What does a friendly-fire hit do (lose a life, or just stun)?
 - What happens when a player runs out of lives (watch, or respawn after the wave)?
+
+### Later: Game #3 (tanks)
+Before starting it, confirm the shared parts (lobby, connections, controller screens) are separated from Pong so the tank game reuses them unchanged.
 
 ## How a game plugs in (target design)
 - `shared/`: room codes, QR, connections, lobby, player list, controller screens.
