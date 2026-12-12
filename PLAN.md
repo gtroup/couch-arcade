@@ -98,6 +98,19 @@ Comes **after Pong and before tanks.**
 ### Later: Game #3 (tanks)
 Before starting it, confirm the shared parts (lobby, connections, controller screens) are separated from Pong so the tank game reuses them unchanged.
 
+### Later: Game #4, Sharpshooter (working title), concept only
+Comes **after tanks.**
+
+- **Idea:** a shooting gallery. Each phone aims its own crosshair on the TV, and you tap to shoot at targets that pop up and move.
+- **Controls:** the phone's motion sensor (gyroscope) moves the crosshair as you turn the phone. Tap to fire. A "recenter" button fixes drift. On iPhone, a one-time tap grants motion permission (works over HTTPS on GitHub Pages).
+- **Difficulty:** medium-hard. The game rules are simple, but making aiming feel smooth and precise is the hard part. Lag shows up right away, so it likely needs the HDMI setup from M7.
+- **Reuses from shared/:** lobby, connections, the tilt control from Pong (M5), and the fire tap from Bounce Invaders.
+
+**Open questions:**
+- Players compete for the highest score, or work together?
+- Fixed number of rounds, or a time limit?
+- Any targets you must not hit (penalty targets)?
+
 ## How a game plugs in (target design)
 - `shared/`: room codes, QR, connections, lobby, player list, controller screens.
 - `games/pong/`: only Pong's rules and drawing.

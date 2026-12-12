@@ -2,6 +2,10 @@
 
 Newest at the top. One entry per meaningful choice: what was decided, and why.
 
+## 2026-12-12: Add a shooting-gallery game to the roadmap
+- **Added "Sharpshooter" (working title) as game #4,** after tanks: the phone aims a crosshair on the TV, and a tap shoots.
+- **Last in the order,** because precise aiming is lag-sensitive and reuses the tilt and fire controls built earlier.
+
 ## 2026-12-12: Bounce Invaders design choices
 - **Two modes: Team and Everyone for themselves.** This replaces the earlier "co-op only" choice. It gives a party option and a competitive option. Team mode means all players are one team against the aliens.
 - **Only player shots bounce, once per shot. Shots leave through the top.** This keeps bank shots possible without filling the screen with stray shots.
