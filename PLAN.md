@@ -79,16 +79,23 @@ Comes **after Pong and before tanks.**
 - **Reuses from shared/:** lobby, connections, controller screens. Adds one new control: a "fire" tap zone.
 
 **Decided (Dec 12, 2026):**
-- **Co-op:** all players vs. the aliens.
-- **Only player shots bounce** off the side walls. Enemy shots and enemies don't.
-- **Friendly fire is on:** a bounced shot can hit a teammate.
+- **Two modes:** *Team* (players work together against the aliens) and *Everyone for themselves* (aliens still attack, top score wins).
+- **Only player shots bounce,** once per shot, off a side wall. Shots that reach the top leave the screen.
+- **Friendly fire is on:** a bounced shot can hit another player.
 - **One shot on screen per player** at a time, like the classics.
-- **Each player has their own lives.** Shields/bunkers sit at the bottom.
+- **Each player has their own lives.**
+- **Out of lives:** in Everyone for themselves, the player can rejoin.
+- **Team mode is lost** when an enemy reaches any player's shield.
+- **Shields** sit at the bottom, wear down when hit, and come back at the start of each wave.
+
+**Proposed, not yet confirmed:**
+- Team mode: a hit from a teammate freezes you for 2 seconds. No life is lost.
+- Everyone for themselves: hitting another player costs them a life and earns you bonus points.
+- Team mode means one team against the aliens (not two teams racing each other).
 
 **Still open:**
-- Bounce limit per shot (suggested: 2)? Can shots also bounce off the ceiling?
-- What does a friendly-fire hit do (lose a life, or just stun)?
-- What happens when a player runs out of lives (watch, or respawn after the wave)?
+- Team mode: what happens to a player who is out of lives (watch until the next wave, or out for good)?
+- Everyone for themselves: when does the game end (when the aliens win, a set number of waves, or a time limit)? Does a rejoining player lose points?
 
 ### Later: Game #3 (tanks)
 Before starting it, confirm the shared parts (lobby, connections, controller screens) are separated from Pong so the tank game reuses them unchanged.

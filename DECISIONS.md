@@ -3,12 +3,14 @@
 Newest at the top. One entry per meaningful choice: what was decided, and why.
 
 ## 2026-12-12: Bounce Invaders design choices
-- **Co-op,** so it suits a couch party: everyone against the aliens.
-- **Only player shots bounce,** which keeps the walls a tool for players and keeps the game readable.
-- **Friendly fire on,** so bank shots carry some risk.
-- **One shot on screen per player,** as in the classics, so aiming matters more than tapping fast.
-- **Own lives per player, shields at the bottom.**
-- **Order: Pong, then Bounce Invaders, then tanks.** Bounce Invaders is a smaller step up from Pong and reuses its left/right controls. Tanks are harder and more sensitive to lag.
+- **Two modes: Team and Everyone for themselves.** This replaces the earlier "co-op only" choice. It gives a party option and a competitive option.
+- **Only player shots bounce, once per shot. Shots leave through the top.** This keeps bank shots possible without filling the screen with stray shots.
+- **Friendly fire on,** so bank shots carry some risk. What a hit does in each mode is proposed, not yet confirmed.
+- **One shot on screen per player,** so aiming matters more than tapping fast.
+- **Own lives per player.** In Everyone for themselves, a player who is out can rejoin.
+- **Team mode is lost when an enemy reaches any player's shield.**
+- **Shields wear down and come back at the start of each wave.**
+- **Order: Pong, then Bounce Invaders, then tanks.** Bounce Invaders is a smaller step up from Pong. Tanks are harder and more sensitive to lag.
 
 ## 2026-12-12: Add an invaders-style game to the roadmap
 - **Added "Bounce Invaders" (working title) as a future game,** an original shooter where shots bounce off side walls like Pong. Phone moves left/right, tap to fire.
