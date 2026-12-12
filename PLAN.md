@@ -81,15 +81,18 @@ Order vs. the tank game: **not decided yet.**
 - **Pong-style walls:** shots that hit a side wall bounce off at an angle instead of disappearing, so you can bank shots around shields and into enemies.
 - **Reuses from shared/:** lobby, connections, controller screens. Adds one new control: a "fire" tap zone.
 
-**Open questions for this game:**
+**Decided (Dec 12, 2026):**
+- **Co-op:** all players vs. the aliens.
+- **Only player shots bounce** off the side walls. Enemy shots and enemies don't.
+- **Friendly fire is on:** a bounced shot can hit a teammate.
+- **One shot on screen per player** at a time, like the classics.
+- **Each player has their own lives.** Shields/bunkers sit at the bottom.
+
+**Still open:**
 - Which comes first: tanks or this?
-- Co-op (all players vs. the aliens, shared score) or versus (most kills wins)?
-- What bounces off the walls: player shots only, enemy shots too, or enemies themselves?
-- Do bounced shots hurt other players? Is there a bounce limit per shot?
-- Can bounced shots also bounce off the ceiling?
-- Limit on how fast you can fire (one shot on screen at a time, like the classics, or a cooldown)?
-- Lives: per player or shared? What happens when a player is out?
-- Shields/bunkers at the bottom: yes or no?
+- Bounce limit per shot (suggested: 2)? Can shots also bounce off the ceiling?
+- What does a friendly-fire hit do (lose a life, or just stun)?
+- What happens when a player runs out of lives (watch, or respawn after the wave)?
 
 ## How a game plugs in (target design)
 - `shared/`: room codes, QR, connections, lobby, player list, controller screens.

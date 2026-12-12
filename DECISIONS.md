@@ -2,6 +2,13 @@
 
 Newest at the top. One entry per meaningful choice: what was decided, and why.
 
+## 2026-12-12: Bounce Invaders design choices
+- **Co-op,** so it suits a couch party: everyone against the aliens.
+- **Only player shots bounce,** which keeps the walls a tool for players and keeps the game readable.
+- **Friendly fire on,** so bank shots carry some risk.
+- **One shot on screen per player,** as in the classics, so aiming matters more than tapping fast.
+- **Own lives per player, shields at the bottom.**
+
 ## 2026-12-12: Add an invaders-style game to the roadmap
 - **Added "Bounce Invaders" (working title) as a future game,** an original shooter where shots bounce off side walls like Pong. Phone moves left/right, tap to fire.
 - **Concept only, no code.** Pong stays the current focus. Order vs. the tank game is still open.
