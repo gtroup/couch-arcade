@@ -88,12 +88,11 @@ Comes **after Pong and before tanks.**
 - **Team mode is lost** when an enemy reaches any player's shield.
 - **Shields** sit at the bottom, wear down when hit, and come back at the start of each wave.
 
-**Proposed, not yet confirmed:**
-- Team mode: a hit from a teammate freezes you for 2 seconds. No life is lost.
-- Everyone for themselves: hitting another player costs them a life and earns you bonus points.
-- Team mode means one team against the aliens (not two teams racing each other).
+- **Team mode friendly fire:** a hit from a teammate freezes you for 2 seconds. No life is lost.
+- **Everyone for themselves friendly fire:** hitting another player costs them a life and earns you bonus points.
 
 **Still open:**
+- Team mode: one team against the aliens, or two teams racing each other?
 - Team mode: what happens to a player who is out of lives (watch until the next wave, or out for good)?
 - Everyone for themselves: when does the game end (when the aliens win, a set number of waves, or a time limit)? Does a rejoining player lose points?
 
