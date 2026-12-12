@@ -2,7 +2,7 @@
 
 ## What we're building
 A small system for party games that show on the TV and use phones as controllers.
-**Pong is game #1.** A tank game, or anything else, plugs into the same system later.
+**Pong is game #1.** Four more games are planned (see "Game order" below), and they plug into the same system.
 
 - The TV shows a web page, the **host**. It draws the game.
 - Each player opens a web page on their phone, the **controller**, by scanning a QR code on the TV.
@@ -68,7 +68,65 @@ Each milestone ends with something you can **see and test yourself**. Don't star
 - Try casting a tab vs. HDMI cable vs. the TV's own browser. Note lag and smoothness of each.
 - ✅ Check: a short note in DECISIONS.md saying which one we use going forward.
 
-### Later: Game #2 (tanks)
+### Game order: easiest to hardest
+Games are built from least to most difficult. Pong (underway), then Lane Dash, Bounce Invaders, Sharpshooter, and tanks.
+
+### Later: Game #2, Lane Dash (working title), concept only
+Difficulty: **easy**, the simplest after Pong.
+
+- **Idea:** each player hops across the screen, lane by lane, dodging moving obstacles. Reach the far side to score, then start again. Lanes get faster and busier as the game goes on.
+- **Players:** 1 to 4, racing at the same time.
+- **Controls:** move forward, back, left and right. Each player picks swipe, arrow buttons, or tilt. Movement is one hop at a time, so a little lag doesn't hurt.
+- **Reuses from shared/:** lobby, connections, controller screens. Adds a 4-way version of the controls.
+
+**Open questions:**
+- Win by most crossings in a time limit, or first to N crossings?
+- What happens when you're hit: back to the start, or lose a life?
+- Can players bump or block each other?
+
+### Later: Game #3, Bounce Invaders (working title), concept only
+Difficulty: **easy-medium.**
+
+- **Idea:** a classic "shoot the descending alien rows" game, but the side walls bounce like Pong. Original name, art and enemies (no Space Invaders names or graphics).
+- **Players:** 1 to 4, each with a cannon along the bottom of the screen.
+- **Controls:** phone moves your cannon left/right (reuses the Pong slider, buttons, or tilt). Tap anywhere else on the phone screen to fire.
+- **Core loop:** rows of enemies march side to side and step down. Shoot them before they reach the bottom. Clear the wave, next wave is faster.
+- **Pong-style walls:** shots that hit a side wall bounce off at an angle instead of disappearing, so you can bank shots around shields and into enemies.
+- **Reuses from shared/:** lobby, connections, controller screens. Adds one new control: a "fire" tap zone.
+
+**Decided (Dec 12, 2026):**
+- **Two modes:** *Team* (all players are one team against the aliens) and *Everyone for themselves* (aliens still attack, top score wins).
+- **Only player shots bounce,** once per shot, off a side wall. Shots that reach the top leave the screen.
+- **Friendly fire is on:** a bounced shot can hit another player.
+- **One shot on screen per player** at a time, like the classics.
+- **Each player has their own lives.**
+- **Out of lives:** in Everyone for themselves, the player can rejoin.
+- **Team mode is lost** when an enemy reaches any player's shield.
+- **Shields** sit at the bottom, wear down when hit, and come back at the start of each wave.
+
+- **Team mode friendly fire:** a hit from a teammate freezes you for 2 seconds. No life is lost.
+- **Everyone for themselves friendly fire:** hitting another player costs them a life and earns you bonus points.
+
+**Still open:**
+- Team mode: what happens to a player who is out of lives (watch until the next wave, or out for good)?
+- Everyone for themselves: when does the game end (when the aliens win, a set number of waves, or a time limit)? Does a rejoining player lose points?
+
+### Later: Game #4, Sharpshooter (working title), concept only
+Difficulty: **medium-hard.**
+
+- **Idea:** a shooting gallery. Each phone aims its own crosshair on the TV, and you tap to shoot at targets that pop up and move.
+- **Controls:** the phone's motion sensor (gyroscope) moves the crosshair as you turn the phone. Tap to fire. A "recenter" button fixes drift. On iPhone, a one-time tap grants motion permission (works over HTTPS on GitHub Pages).
+- **Difficulty:** medium-hard. The game rules are simple, but making aiming feel smooth and precise is the hard part. Lag shows up right away, so it likely needs the HDMI setup from M7.
+- **Reuses from shared/:** lobby, connections, the tilt control from Pong (M5), and the fire tap from Bounce Invaders.
+
+**Open questions:**
+- Players compete for the highest score, or work together?
+- Fixed number of rounds, or a time limit?
+- Any targets you must not hit (penalty targets)?
+
+### Later: Game #5 (tanks)
+Difficulty: **hard**, the most difficult: free movement in any direction, aiming, a map with obstacles, and very sensitive to lag.
+
 Before starting it, confirm the shared parts (lobby, connections, controller screens) are separated from Pong so the tank game reuses them unchanged.
 
 ## How a game plugs in (target design)
