@@ -2,9 +2,14 @@
 
 Newest at the top. One entry per meaningful choice: what was decided, and why.
 
+## 2026-12-12: Build games from easiest to hardest; add Lane Dash
+- **Rule: games are built from least to most difficult,** so each one builds on the one before it and the hard problems (aiming, lag) come once the system is proven.
+- **Added "Lane Dash" (working title),** a crossing game where you hop across moving lanes. It's the easiest after Pong.
+- **New order:** Pong, Lane Dash, Bounce Invaders, Sharpshooter, tanks. Sharpshooter moves ahead of tanks because tanks are harder. This replaces the earlier order entries.
+
 ## 2026-12-12: Add a shooting-gallery game to the roadmap
-- **Added "Sharpshooter" (working title) as game #4,** after tanks: the phone aims a crosshair on the TV, and a tap shoots.
-- **Last in the order,** because precise aiming is lag-sensitive and reuses the tilt and fire controls built earlier.
+- **Added "Sharpshooter" (working title) as a future game,** where the phone aims a crosshair on the TV, and a tap shoots.
+- **It reuses** the tilt and fire controls built earlier. Precise aiming is lag-sensitive.
 
 ## 2026-12-12: Bounce Invaders design choices
 - **Two modes: Team and Everyone for themselves.** This replaces the earlier "co-op only" choice. It gives a party option and a competitive option. Team mode means all players are one team against the aliens.
