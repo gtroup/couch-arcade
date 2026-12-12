@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Couch Arcade – TV</title>
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+  <style>
+    html, body { margin: 0; height: 100%; background: #05010f; color: #fff;
+                 font-family: system-ui, sans-serif; overflow: hidden; }
+    canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+    #join { position: absolute; top: 2vh; left: 2vw; text-align: center;
+            background: rgba(255,255,255,0.05); padding: 1.5vh 1.5vw; border-radius: 1vh; }
+    #code { font-size: 6vh; letter-spacing: 0.3em; color: #0ff; text-shadow: 0 0 12px #0ff; }
+    #qr { background: #fff; padding: 1vh; border-radius: 0.5vh; display: inline-block; }
+    #qr img { width: 22vh; height: 22vh; image-rendering: pixelated; display: block; }
+    #status { font-size: 2.2vh; color: #f9f; margin-top: 1vh; }
+  </style>
+</head>
+<body>
+  <canvas id="game"></canvas>
+  <div id="join">
+    <div id="qr"></div>
+    <div id="code">····</div>
+    <div id="status">Setting up room…</div>
+  </div>
+  <script type="module">
+    import { hostRoom } from './shared/connection.js';
+
+    // The dot's position, stored as 0..1 so it works on any screen size.
+    const dot = { x: 0.5, y: 0.5 };
+    let phones = 0;
+    const status = document.getElementById('status');
+
+    hostRoom({
+      onReady(code) {
+        document.getElementById('code').textContent = code;
+        // QR points to the phone page with the room code filled in.
+        const url = new URL('controller.html?room=' + code, location.href).href;
+        const qr = qrcode(0, 'M'); qr.addData(url); qr.make();
+        document.getElementById('qr').innerHTML = qr.createImgTag(6, 0);
+        status.textContent = 'Scan to join, or go to ' + url.replace(/\?.*/, '') + ' and type the code';
+      },
+      onJoin() { phones++; status.textContent = phones + ' phone(s) connected'; },
+      onLeave() { phones--; status.textContent = phones + ' phone(s) connected'; },
+      onMessage(conn, data) { if (data.type === 'move') { dot.x = data.x; dot.y = data.y; } },
+    });
+
+    // Draw loop: resize canvas to the screen and draw a glowing dot.
+    const canvas = document.getElementById('game');
+    const ctx = canvas.getContext('2d');
+    function draw() {
+      canvas.width = innerWidth; canvas.height = innerHeight;
+      ctx.fillStyle = '#0ff'; ctx.shadowColor = '#0ff'; ctx.shadowBlur = 40;
+      ctx.beginPath();
+      ctx.arc(dot.x * canvas.width, dot.y * canvas.height, canvas.height * 0.03, 0, Math.PI * 2);
+      ctx.fill();
+      requestAnimationFrame(draw);
+    }
+    draw();
+  </script>
+</body>
+</html>

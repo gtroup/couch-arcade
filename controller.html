@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>Couch Arcade – Controller</title>
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <style>
+    html, body { margin: 0; height: 100%; background: #05010f; color: #fff;
+                 font-family: system-ui, sans-serif; touch-action: none; user-select: none; }
+    #form { padding: 10vh 8vw; text-align: center; }
+    input, button { font-size: 2rem; padding: 0.6em; width: 100%; box-sizing: border-box;
+                    margin-top: 1rem; border-radius: 0.4em; border: 2px solid #0ff;
+                    background: #111; color: #fff; text-transform: uppercase; text-align: center; }
+    button { background: #0ff; color: #000; font-weight: bold; }
+    #pad { display: none; position: absolute; inset: 0; align-items: center; justify-content: center;
+           font-size: 1.6rem; color: #f9f; border: 3px solid #0ff; box-shadow: inset 0 0 40px #0ff; }
+  </style>
+</head>
+<body>
+  <div id="form">
+    <h1>Join the TV</h1>
+    <input id="room" maxlength="4" placeholder="CODE" autocomplete="off">
+    <button id="go">Join</button>
+    <p id="msg"></p>
+  </div>
+  <div id="pad">Drag your finger here</div>
+  <script type="module">
+    import { joinRoom } from './shared/connection.js';
+
+    const roomInput = document.getElementById('room');
+    const msg = document.getElementById('msg');
+    roomInput.value = new URLSearchParams(location.search).get('room') || '';
+
+    async function join() {
+      msg.textContent = 'Connecting…';
+      try {
+        const send = await joinRoom(roomInput.value, { onClose: () => location.reload() });
+        document.getElementById('form').style.display = 'none';
+        const pad = document.getElementById('pad');
+        pad.style.display = 'flex';
+        // Send finger position as 0..1 fractions of the pad.
+        pad.addEventListener('pointermove', (e) => {
+          if (e.pointerType === 'mouse' && !e.buttons) return;
+          send({ type: 'move', x: e.clientX / pad.clientWidth, y: e.clientY / pad.clientHeight });
+        });
+      } catch (err) {
+        msg.textContent = "Couldn't connect. Check the code and try again.";
+      }
+    }
+    document.getElementById('go').onclick = join;
+    if (roomInput.value) join(); // came from the QR code: join straight away
+  </script>
+</body>
+</html>
