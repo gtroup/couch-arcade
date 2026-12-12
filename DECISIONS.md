@@ -2,6 +2,11 @@
 
 Newest at the top. One entry per meaningful choice: what was decided, and why.
 
+## 2026-12-12: Add an invaders-style game to the roadmap
+- **Added "Bounce Invaders" (working title) as a future game,** an original shooter where shots bounce off side walls like Pong. Phone moves left/right, tap to fire.
+- **Concept only, no code.** Pong stays the current focus. Order vs. the tank game is still open.
+- **Original name and art,** not a copy of Space Invaders.
+
 ## 2026-12-12: Project kickoff
 - **Web pages, not a TV app.** Anything that can open a web address can be the TV, so we can start with casting and upgrade later without rewriting the game.
 - **Start by casting a Chrome tab.** Zero setup. The lag is fine for Pong. Faster games (tanks) will likely need an HDMI cable. M7 tests this.

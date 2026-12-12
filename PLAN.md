@@ -71,6 +71,26 @@ Each milestone ends with something you can **see and test yourself**. Don't star
 ### Later: Game #2 (tanks)
 Before starting it, confirm the shared parts (lobby, connections, controller screens) are separated from Pong so the tank game reuses them unchanged.
 
+### Later: Bounce Invaders (working title), concept only
+Order vs. the tank game: **not decided yet.**
+
+- **Idea:** a classic "shoot the descending alien rows" game, but the side walls bounce like Pong. Original name, art and enemies (no Space Invaders names or graphics).
+- **Players:** 1 to 4, each with a cannon along the bottom of the screen.
+- **Controls:** phone moves your cannon left/right (reuses the Pong slider, buttons, or tilt). Tap anywhere else on the phone screen to fire.
+- **Core loop:** rows of enemies march side to side and step down. Shoot them before they reach the bottom. Clear the wave, next wave is faster.
+- **Pong-style walls:** shots that hit a side wall bounce off at an angle instead of disappearing, so you can bank shots around shields and into enemies.
+- **Reuses from shared/:** lobby, connections, controller screens. Adds one new control: a "fire" tap zone.
+
+**Open questions for this game:**
+- Which comes first: tanks or this?
+- Co-op (all players vs. the aliens, shared score) or versus (most kills wins)?
+- What bounces off the walls: player shots only, enemy shots too, or enemies themselves?
+- Do bounced shots hurt other players? Is there a bounce limit per shot?
+- Can bounced shots also bounce off the ceiling?
+- Limit on how fast you can fire (one shot on screen at a time, like the classics, or a cooldown)?
+- Lives: per player or shared? What happens when a player is out?
+- Shields/bunkers at the bottom: yes or no?
+
 ## How a game plugs in (target design)
 - `shared/`: room codes, QR, connections, lobby, player list, controller screens.
 - `games/pong/`: only Pong's rules and drawing.
