@@ -5,7 +5,7 @@ Newest at the top. One entry per meaningful choice: what was decided, and why.
 ## 2026-12-12: M1 connection details
 - **4-character room codes** without look-alike characters (no 0/O, 1/I), so they're easy to read off a TV.
 - **QR code made in the browser** (qrcode-generator library from a CDN), so no outside QR service sees our addresses.
-- **Phone inputs sent as "fast, not guaranteed" messages.** For finger position, the latest update matters, so a dropped one is better than a late one.
+- **Phone inputs use the standard (reliable) channel.** We first tried "fast, not guaranteed" messages, but switched back while debugging a stuck connection. On home Wi-Fi the difference in speed is tiny.
 
 ## 2026-12-12: Build games from easiest to hardest; add Lane Dash
 - **Rule: games are built from least to most difficult,** so each one builds on the one before it and the hard problems (aiming, lag) come once the system is proven.
