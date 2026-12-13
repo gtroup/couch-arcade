@@ -2,6 +2,16 @@
 
 Newest at the top. One entry per meaningful choice: what was decided, and why.
 
+## 2026-12-12: Lobby rules (M2)
+- **New players join only in the lobby.** A player who drops mid-game can rejoin and gets their slot back, matched by name. This keeps games fair and the code simple.
+- **The first player to join presses Start on their phone,** so nobody has to walk to the laptop. Enter on the laptop also works.
+- **Slots are fixed: bottom (cyan), top (pink), left (green), right (gold).** The first two players face each other, which suits 2-player Pong.
+- **A phone that goes quiet for 6 seconds counts as dropped.** Phones send an "I'm here" signal every 2 seconds, because closed tabs don't always say goodbye.
+
+## 2026-12-12: Use an HDMI cable for the TV; M1 passed
+- **HDMI instead of casting.** Both TVs only allow casting from video apps like YouTube, not a whole Chrome tab. HDMI was already the planned upgrade and has the least lag.
+- **M1 passed:** the phone joined by QR, and the dot followed a finger smoothly on the TV over HDMI.
+
 ## 2026-12-12: M1 connection details
 - **4-character room codes** without look-alike characters (no 0/O, 1/I), so they're easy to read off a TV.
 - **QR code made in the browser** (qrcode-generator library from a CDN), so no outside QR service sees our addresses.

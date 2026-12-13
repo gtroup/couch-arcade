@@ -12,7 +12,7 @@ A small system for party games that show on the TV and use phones as controllers
 | Topic | Decision |
 |---|---|
 | Built as | Plain web pages (HTML + JavaScript). Any device that can open a web address can be the TV. |
-| Getting it on the TV | Start by casting a Chrome tab from the laptop. Later: HDMI cable, then maybe the TV browser. The game code doesn't change. |
+| Getting it on the TV | HDMI cable from the laptop (Greg's TVs can't cast a Chrome tab). Maybe the TV browser later. The game code doesn't change. |
 | Players | Up to 4 |
 | Controls | Each player picks: drag slider, up/down buttons, or tilt |
 | Pong arena | Square, one paddle per wall. Empty walls are solid and bounce the ball. |
@@ -25,7 +25,6 @@ A small system for party games that show on the TV and use phones as controllers
 
 ## Open questions (decide when we get there)
 - **4-player scoring:** when the ball gets past your paddle, who scores? Proposed: the last player to touch the ball gets the point. Nobody scores if no one touched it.
-- Can players join mid-game, or only in the lobby?
 - Game settings: target score, ball speed, ball speeding up over time?
 
 ## Milestones
@@ -36,7 +35,7 @@ Each milestone ends with something you can **see and test yourself**. Don't star
 - A "Hello" page loads at the public web address.
 - ✅ Check: open the address on your laptop and your phone.
 
-### M1. Connection proof (the most important milestone)
+### M1. Connection proof ✔ DONE (Dec 12, 2026, over HDMI)
 - TV page shows a room code + QR code.
 - Phone scans it, joins, and dragging a finger moves a glowing dot on the TV.
 - ✅ Check: it works with the TV page cast to the TV. The dot follows your finger without noticeable lag.

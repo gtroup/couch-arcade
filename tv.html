@@ -10,52 +10,93 @@
     html, body { margin: 0; height: 100%; background: #05010f; color: #fff;
                  font-family: system-ui, sans-serif; overflow: hidden; }
     canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-    #join { position: absolute; top: 2vh; left: 2vw; text-align: center;
-            background: rgba(255,255,255,0.05); padding: 1.5vh 1.5vw; border-radius: 1vh; }
-    #code { font-size: 6vh; letter-spacing: 0.3em; color: #0ff; text-shadow: 0 0 12px #0ff; }
-    #qr { background: #fff; padding: 1vh; border-radius: 0.5vh; display: inline-block; }
-    #qr img { width: 22vh; height: 22vh; image-rendering: pixelated; display: block; }
-    #status { font-size: 2.2vh; color: #f9f; margin-top: 1vh; }
+    #lobby { position: absolute; inset: 0; display: flex; align-items: center;
+             justify-content: center; gap: 6vw; }
+    h1 { font-size: 7vh; margin: 0 0 2vh; color: #0ff; text-shadow: 0 0 12px #0ff, 0 0 40px #f0f; }
+    #joinbox { text-align: center; }
+    #qr { background: #fff; padding: 1.2vh; border-radius: 0.6vh; display: inline-block; }
+    #qr img { width: 34vh; height: 34vh; image-rendering: pixelated; display: block; }
+    #code { font-size: 7vh; letter-spacing: 0.3em; color: #0ff; text-shadow: 0 0 12px #0ff; }
+    #url { font-size: 2vh; color: #aaa; }
+    .slot { width: 40vh; font-size: 3.6vh; padding: 1.6vh 2vh; margin: 1.6vh 0; border-radius: 1vh;
+            border: 0.4vh dashed #444; color: #666; }
+    .slot.on { border-style: solid; color: #fff; }
+    .slot.off { opacity: 0.5; }
+    #hint { font-size: 2.8vh; color: #f9f; margin-top: 3vh; }
+    #corner { position: absolute; top: 1.5vh; right: 2vw; font-size: 2.2vh; color: #888; display: none; }
   </style>
 </head>
 <body>
   <canvas id="game"></canvas>
-  <div id="join">
-    <div id="qr"></div>
-    <div id="code">····</div>
-    <div id="status">Setting up room…</div>
+  <div id="lobby">
+    <div id="joinbox">
+      <h1>Couch Arcade</h1>
+      <div id="qr"></div>
+      <div id="code">····</div>
+      <div id="url"></div>
+    </div>
+    <div>
+      <div id="slots"></div>
+      <div id="hint">Setting up room…</div>
+    </div>
   </div>
+  <div id="corner"></div>
   <script type="module">
-    import { hostRoom } from './shared/connection.js';
+    import { createLobby, SLOTS } from './shared/lobby.js';
 
-    // The dot's position, stored as 0..1 so it works on any screen size.
-    const dot = { x: 0.5, y: 0.5 };
-    let phones = 0;
-    const status = document.getElementById('status');
+    let players = [], started = false;
+    const dots = {}; // M2 stand-in for the game: one dot per player, until Pong arrives in M3
 
-    hostRoom({
+    // Redraw the lobby list whenever someone joins, leaves, or the game starts.
+    function render(list, isStarted) {
+      players = list; started = isStarted;
+      document.getElementById('lobby').style.display = started ? 'none' : 'flex';
+      document.getElementById('corner').style.display = started ? 'block' : 'none';
+      document.getElementById('slots').innerHTML = SLOTS.map((s, i) => {
+        const p = list[i];
+        if (!p) return `<div class="slot">${s.wall} wall: open</div>`;
+        return `<div class="slot on ${p.connected ? '' : 'off'}" style="border-color:${p.color};box-shadow:0 0 2vh ${p.color}">
+                  <b style="color:${p.color}">${p.name}</b> · ${p.wall} wall${p.connected ? '' : ' (reconnecting…)'}</div>`;
+      }).join('');
+      const n = list.filter((p) => p && p.connected).length;
+      document.getElementById('hint').textContent = n === 0 ? 'Scan the code to join'
+        : 'First player presses Start on their phone (or press Enter here)';
+      document.getElementById('corner').textContent = 'Press Esc to return to the lobby';
+    }
+
+    const lobby = createLobby({
       onReady(code) {
         document.getElementById('code').textContent = code;
-        // QR points to the phone page with the room code filled in.
         const url = new URL('controller.html?room=' + code, location.href).href;
         const qr = qrcode(0, 'M'); qr.addData(url); qr.make();
-        document.getElementById('qr').innerHTML = qr.createImgTag(6, 0);
-        status.textContent = 'Scan to join, or go to ' + url.replace(/\?.*/, '') + ' and type the code';
+        document.getElementById('qr').innerHTML = qr.createImgTag(8, 0);
+        document.getElementById('url').textContent = url.replace(/\?.*/, '') + '  ·  code ' + code;
+        render(players.length ? players : SLOTS.map(() => null), false);
       },
-      onJoin() { phones++; status.textContent = phones + ' phone(s) connected'; },
-      onLeave() { phones--; status.textContent = phones + ' phone(s) connected'; },
-      onMessage(conn, data) { if (data.type === 'move') { dot.x = data.x; dot.y = data.y; } },
+      onChange: render,
+      onStart() {},
+      onInput(p, data) { if (data.type === 'move') dots[p.slot] = { x: data.x, y: data.y }; },
     });
 
-    // Draw loop: resize canvas to the screen and draw a glowing dot.
+    addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') lobby.start();
+      if (e.key === 'Escape') lobby.backToLobby();
+    });
+
+    // Draw each player's glowing dot in their color while the game is running.
     const canvas = document.getElementById('game');
     const ctx = canvas.getContext('2d');
     function draw() {
       canvas.width = innerWidth; canvas.height = innerHeight;
-      ctx.fillStyle = '#0ff'; ctx.shadowColor = '#0ff'; ctx.shadowBlur = 40;
-      ctx.beginPath();
-      ctx.arc(dot.x * canvas.width, dot.y * canvas.height, canvas.height * 0.03, 0, Math.PI * 2);
-      ctx.fill();
+      if (started) for (const p of players) {
+        if (!p) continue;
+        const d = dots[p.slot] || { x: 0.5, y: 0.5 };
+        ctx.globalAlpha = p.connected ? 1 : 0.3;
+        ctx.fillStyle = ctx.shadowColor = p.color; ctx.shadowBlur = 40;
+        ctx.beginPath();
+        ctx.arc(d.x * canvas.width, d.y * canvas.height, canvas.height * 0.03, 0, Math.PI * 2);
+        ctx.fill();
+      }
       requestAnimationFrame(draw);
     }
     draw();
