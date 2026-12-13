@@ -2,6 +2,10 @@
 
 Newest at the top. One entry per meaningful choice: what was decided, and why.
 
+## 2026-12-12: Use an HDMI cable for the TV; M1 passed
+- **HDMI instead of casting.** Both TVs only allow casting from video apps like YouTube, not a whole Chrome tab. HDMI was already the planned upgrade and has the least lag.
+- **M1 passed:** the phone joined by QR, and the dot followed a finger smoothly on the TV over HDMI.
+
 ## 2026-12-12: M1 connection details
 - **4-character room codes** without look-alike characters (no 0/O, 1/I), so they're easy to read off a TV.
 - **QR code made in the browser** (qrcode-generator library from a CDN), so no outside QR service sees our addresses.
