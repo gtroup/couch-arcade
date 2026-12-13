@@ -1,0 +1,95 @@
+// Shared lobby for every game (TV side). Handles joining, colors, walls,
+// rejoining after a drop, and starting the game. Games only see players and inputs.
+import { hostRoom } from './connection.js';
+
+// One slot per wall, each with its own neon color.
+export const SLOTS = [
+  { wall: 'bottom', color: '#00ffff', colorName: 'Cyan' },
+  { wall: 'top',    color: '#ff00ff', colorName: 'Pink' },
+  { wall: 'left',   color: '#39ff14', colorName: 'Green' },
+  { wall: 'right',  color: '#ffd700', colorName: 'Gold' },
+];
+const DROP_AFTER_MS = 6000; // phones send a heartbeat every 2s; silence this long = dropped
+
+// onChange(players, started) redraws the screen; onStart() begins the game;
+// onInput(player, data) gets every other phone message during play.
+export function createLobby({ onReady, onChange, onStart, onInput }) {
+  // players[i] belongs to SLOTS[i], or is null if empty.
+  const players = SLOTS.map(() => null);
+  let started = false;
+
+  const find = (conn) => players.find((p) => p && p.conn === conn);
+  const connected = () => players.filter((p) => p && p.connected);
+  // The leader (who can press Start) is the connected player who joined first.
+  const leader = () => connected().sort((a, b) => a.joinedAt - b.joinedAt)[0];
+
+  // Tell every phone its current status, then redraw the TV.
+  function update() {
+    const lead = leader();
+    for (const p of connected()) {
+      p.conn.send({ type: 'status', slot: p.slot, name: p.name, color: p.color,
+                    colorName: p.colorName, wall: p.wall, started,
+                    isLeader: p === lead, playerCount: connected().length });
+    }
+    onChange(players, started);
+  }
+
+  function hello(conn, name) {
+    name = String(name || 'Player').trim().slice(0, 12) || 'Player';
+    // Rejoin: a dropped player with the same name gets their old slot back.
+    let i = players.findIndex((p) => p && !p.connected && p.name.toLowerCase() === name.toLowerCase());
+    if (i === -1) {
+      // New players can only join before the game starts (decided Dec 12).
+      if (started) return conn.send({ type: 'refused', reason: 'The game has already started. Wait for the next one.' });
+      i = players.findIndex((p) => p === null);
+      if (i === -1) return conn.send({ type: 'refused', reason: 'The game is full (4 players).' });
+      players[i] = { slot: i, name, ...SLOTS[i], joinedAt: Date.now() };
+    }
+    Object.assign(players[i], { conn, connected: true, lastSeen: Date.now() });
+    update();
+  }
+
+  function drop(p) {
+    if (!p || !p.connected) return;
+    p.connected = false;
+    // In the lobby a dropped player's slot is freed. Mid-game it's kept for rejoining.
+    if (!started) players[p.slot] = null;
+    update();
+  }
+
+  // Check for silent phones (closed tab, screen locked, out of range).
+  setInterval(() => {
+    for (const p of connected()) if (Date.now() - p.lastSeen > DROP_AFTER_MS) drop(p);
+  }, 1000);
+
+  function start() {
+    if (started || connected().length === 0) return;
+    started = true;
+    update();
+    onStart(players);
+  }
+
+  hostRoom({
+    onReady,
+    onLeave: (conn) => drop(find(conn)),
+    onMessage(conn, data) {
+      if (data.type === 'hello') return hello(conn, data.name);
+      const p = find(conn);
+      if (!p) return;
+      p.lastSeen = Date.now();
+      if (data.type === 'ping') return;
+      if (data.type === 'start') { if (p === leader()) start(); return; }
+      if (started) onInput(p, data);
+    },
+  });
+
+  // Lets the TV page start the game too (keyboard), and go back to the lobby.
+  return {
+    start,
+    backToLobby() {
+      started = false;
+      players.forEach((p, i) => { if (p && !p.connected) players[i] = null; });
+      update();
+    },
+  };
+}

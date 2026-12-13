@@ -7,53 +7,89 @@
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <style>
     html, body { margin: 0; height: 100%; background: #05010f; color: #fff;
-                 font-family: system-ui, sans-serif; touch-action: none; user-select: none; }
-    #form { padding: 10vh 8vw; text-align: center; }
-    input, button { font-size: 2rem; padding: 0.6em; width: 100%; box-sizing: border-box;
+                 font-family: system-ui, sans-serif; user-select: none; }
+    .screen { display: none; padding: 8vh 8vw; text-align: center; }
+    input, button { font-size: 1.8rem; padding: 0.6em; width: 100%; box-sizing: border-box;
                     margin-top: 1rem; border-radius: 0.4em; border: 2px solid #0ff;
-                    background: #111; color: #fff; text-transform: uppercase; text-align: center; }
+                    background: #111; color: #fff; text-align: center; }
+    #room { text-transform: uppercase; }
     button { background: #0ff; color: #000; font-weight: bold; }
+    #me { font-size: 2.6rem; font-weight: bold; margin: 2vh 0; }
+    #startBtn { font-size: 2.4rem; padding: 1em; display: none; }
     #pad { display: none; position: absolute; inset: 0; align-items: center; justify-content: center;
-           font-size: 1.6rem; color: #f9f; border: 3px solid #0ff; box-shadow: inset 0 0 40px #0ff; }
+           font-size: 1.6rem; touch-action: none; border: 3px solid #0ff; box-shadow: inset 0 0 40px #0ff; }
   </style>
 </head>
 <body>
-  <div id="form">
+  <!-- Screen 1: type a name (and code, if not from the QR) -->
+  <div id="joinScreen" class="screen" style="display:block">
     <h1>Join the TV</h1>
+    <input id="name" maxlength="12" placeholder="Your name" autocomplete="off">
     <input id="room" maxlength="4" placeholder="CODE" autocomplete="off">
     <button id="go">Join</button>
     <p id="msg"></p>
   </div>
+  <!-- Screen 2: waiting in the lobby -->
+  <div id="lobbyScreen" class="screen">
+    <div id="me"></div>
+    <p id="wall"></p>
+    <button id="startBtn">Start</button>
+    <p id="wait"></p>
+  </div>
+  <!-- Screen 3: playing (M2 stand-in: drag to move your dot) -->
   <div id="pad">Drag your finger here</div>
+
   <script type="module">
     import { joinRoom } from './shared/connection.js';
+    const $ = (id) => document.getElementById(id);
+    const show = (id) => {
+      for (const s of ['joinScreen', 'lobbyScreen']) $(s).style.display = s === id ? 'block' : 'none';
+      $('pad').style.display = id === 'pad' ? 'flex' : 'none';
+    };
 
-    const roomInput = document.getElementById('room');
-    const msg = document.getElementById('msg');
-    roomInput.value = new URLSearchParams(location.search).get('room') || '';
+    // Remember the name on this phone, so rejoining is one tap.
+    $('name').value = localStorage.getItem('playerName') || '';
+    const fromQr = new URLSearchParams(location.search).get('room');
+    $('room').value = fromQr || '';
+    if (fromQr) $('room').style.display = 'none';
+
+    let send;
+    function onMessage(m) {
+      if (m.type === 'refused') { $('msg').textContent = m.reason; show('joinScreen'); return; }
+      if (m.type !== 'status') return;
+      if (m.started) { show('pad'); $('pad').style.borderColor = m.color; $('pad').style.color = m.color; return; }
+      show('lobbyScreen');
+      $('me').textContent = m.name; $('me').style.color = m.color;
+      $('wall').textContent = `You're ${m.colorName}, on the ${m.wall} wall.`;
+      $('startBtn').style.display = m.isLeader ? 'block' : 'none';
+      $('wait').textContent = m.isLeader ? `${m.playerCount} player(s) in. Press Start when everyone has joined.`
+                                          : 'Waiting for the first player to press Start…';
+    }
 
     async function join() {
-      msg.textContent = 'Connecting…';
+      const name = $('name').value.trim();
+      if (!name) { $('msg').textContent = 'Type your name first.'; return; }
+      localStorage.setItem('playerName', name);
       try {
-        const send = await joinRoom(roomInput.value, { onClose: () => location.reload(),
-          onStep: (t) => { msg.textContent = t; } });
-        document.getElementById('form').style.display = 'none';
-        const pad = document.getElementById('pad');
-        pad.style.display = 'flex';
-        // Send finger position as 0..1 fractions of the pad.
-        pad.addEventListener('pointermove', (e) => {
-          if (e.pointerType === 'mouse' && !e.buttons) return;
-          send({ type: 'move', x: e.clientX / pad.clientWidth, y: e.clientY / pad.clientHeight });
-        });
+        send = await joinRoom($('room').value, { onMessage,
+          onClose: () => { show('joinScreen'); $('msg').textContent = 'Lost connection. Tap Join to rejoin.'; },
+          onStep: (t) => { $('msg').textContent = t; } });
+        send({ type: 'hello', name });
+        setInterval(() => send({ type: 'ping' }), 2000); // heartbeat so the TV knows we're here
       } catch (err) {
-        // Show what went wrong in plain words, keeping the step it stopped on.
-        if (err.type === 'peer-unavailable') msg.textContent = "No TV room with that code. Check the code on the TV.";
-        else if (err.message === 'timeout') msg.textContent += " Timed out. Is the phone on the same Wi-Fi as the laptop?";
-        else msg.textContent = "Couldn't connect (" + (err.type || err.message) + ").";
+        if (err.type === 'peer-unavailable') $('msg').textContent = 'No TV room with that code. Check the code on the TV.';
+        else if (err.message === 'timeout') $('msg').textContent += ' Timed out. Is the phone on the same Wi-Fi as the laptop?';
+        else $('msg').textContent = "Couldn't connect (" + (err.type || err.message) + ').';
       }
     }
-    document.getElementById('go').onclick = join;
-    if (roomInput.value) join(); // came from the QR code: join straight away
+    $('go').onclick = join;
+    $('startBtn').onclick = () => send({ type: 'start' });
+
+    // Send finger position as 0..1 fractions of the screen.
+    $('pad').addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'mouse' && !e.buttons) return;
+      send({ type: 'move', x: e.clientX / innerWidth, y: e.clientY / innerHeight });
+    });
   </script>
 </body>
 </html>
