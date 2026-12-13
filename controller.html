@@ -35,7 +35,8 @@
     async function join() {
       msg.textContent = 'Connecting…';
       try {
-        const send = await joinRoom(roomInput.value, { onClose: () => location.reload() });
+        const send = await joinRoom(roomInput.value, { onClose: () => location.reload(),
+          onStep: (t) => { msg.textContent = t; } });
         document.getElementById('form').style.display = 'none';
         const pad = document.getElementById('pad');
         pad.style.display = 'flex';
@@ -45,7 +46,10 @@
           send({ type: 'move', x: e.clientX / pad.clientWidth, y: e.clientY / pad.clientHeight });
         });
       } catch (err) {
-        msg.textContent = "Couldn't connect. Check the code and try again.";
+        // Show what went wrong in plain words, keeping the step it stopped on.
+        if (err.type === 'peer-unavailable') msg.textContent = "No TV room with that code. Check the code on the TV.";
+        else if (err.message === 'timeout') msg.textContent += " Timed out. Is the phone on the same Wi-Fi as the laptop?";
+        else msg.textContent = "Couldn't connect (" + (err.type || err.message) + ").";
       }
     }
     document.getElementById('go').onclick = join;
