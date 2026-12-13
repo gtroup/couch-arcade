@@ -31,14 +31,19 @@ export function hostRoom({ onReady, onJoin, onMessage, onLeave }) {
 }
 
 // Phone side. Returns a promise for a send(data) function once connected.
-export function joinRoom(code, { onClose } = {}) {
+// onStep(text) reports progress so a stuck connection shows where it stopped.
+export function joinRoom(code, { onClose, onStep = () => {} } = {}) {
   return new Promise((resolve, reject) => {
+    // Give up after 15 seconds instead of spinning forever.
+    const timer = setTimeout(() => reject(new Error('timeout')), 15000);
+    onStep('Step 1 of 2: reaching the connection service…');
     const peer = new Peer();
     peer.on('open', () => {
-      const conn = peer.connect(PREFIX + code.toUpperCase(), { reliable: false });
-      conn.on('open', () => resolve((data) => conn.send(data)));
+      onStep('Step 2 of 2: connecting to the TV…');
+      const conn = peer.connect(PREFIX + code.toUpperCase());
+      conn.on('open', () => { clearTimeout(timer); resolve((data) => conn.send(data)); });
       conn.on('close', () => onClose && onClose());
     });
-    peer.on('error', reject);
+    peer.on('error', (err) => { clearTimeout(timer); reject(err); });
   });
 }
