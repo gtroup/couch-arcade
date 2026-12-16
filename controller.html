@@ -8,7 +8,7 @@
   <style>
     html, body { margin: 0; height: 100%; background: #05010f; color: #fff;
                  font-family: system-ui, sans-serif; user-select: none; }
-    .screen { display: none; padding: 8vh 8vw; text-align: center; }
+    .screen { display: none; padding: 8vh 8vw; text-align: center; max-width: 480px; margin: 0 auto; }
     input, button { font-size: 1.8rem; padding: 0.6em; width: 100%; box-sizing: border-box;
                     margin-top: 1rem; border-radius: 0.4em; border: 2px solid #0ff;
                     background: #111; color: #fff; text-align: center; }
@@ -69,6 +69,7 @@
     async function join() {
       const name = $('name').value.trim();
       if (!name) { $('msg').textContent = 'Type your name first.'; return; }
+      if ($('room').value.trim().length !== 4) { $('msg').textContent = 'Type the 4-letter code shown on the TV.'; return; }
       localStorage.setItem('playerName', name);
       try {
         send = await joinRoom($('room').value, { onMessage,
