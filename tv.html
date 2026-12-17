@@ -48,14 +48,18 @@
   <script type="module">
     import { createLobby, SLOTS } from './shared/lobby.js';
     import { createPong, WIN_SCORE } from './games/pong/pong.js';
+    import { createLaneDash } from './games/lanedash/lanedash.js';
     import { sounds, unlockSound, soundOn } from './shared/sound.js';
 
     // Game settings, chosen on the first player's phone in the lobby (M6).
-    const settings = { winScore: WIN_SCORE, speed: 'normal' };
+    // game: which game to play ('pong' or 'lanedash'), also picked by the first player.
+    const settings = { game: 'pong', winScore: WIN_SCORE, speed: 'normal' };
+    const GAME_NAMES = { pong: 'Pong', lanedash: 'Lane Dash' };
     const SPEED_NAMES = { slow: 'Slow', normal: 'Normal', fast: 'Fast' };
     function showSettings() {
-      document.getElementById('settings').textContent =
-        `First to ${settings.winScore} points · ${SPEED_NAMES[settings.speed]} ball`;
+      document.getElementById('settings').textContent = settings.game === 'pong'
+        ? `Pong · First to ${settings.winScore} points · ${SPEED_NAMES[settings.speed]} ball`
+        : GAME_NAMES[settings.game];
       if (typeof lobby !== 'undefined') lobby.broadcast({ type: 'settings', ...settings });
     }
 
@@ -78,9 +82,10 @@
       document.getElementById('corner').style.display = started ? 'block' : 'none';
       document.getElementById('slots').innerHTML = SLOTS.map((s, i) => {
         const p = list[i];
-        if (!p) return `<div class="slot">${s.wall} wall: open</div>`;
+        const where = settings.game === 'pong' ? `${s.wall} wall` : `Player ${i + 1}`;  // walls only matter in Pong
+        if (!p) return `<div class="slot">${where}: open</div>`;
         return `<div class="slot on ${p.connected ? '' : 'off'}" style="border-color:${p.color};box-shadow:0 0 2vh ${p.color}">
-                  <b style="color:${p.color}">${p.name}</b> · ${p.wall} wall${p.connected ? '' : ' (reconnecting…)'}</div>`;
+                  <b style="color:${p.color}">${p.name}</b> · ${where}${p.connected ? '' : ' (reconnecting…)'}</div>`;
       }).join('');
       const n = list.filter((p) => p && p.connected).length;
       document.getElementById('hint').textContent = n === 0 ? 'Scan the code to join'
@@ -89,9 +94,19 @@
       showSettings(); // so newly joined phones see the current settings
     }
 
-    // Start (or restart) a game of Pong with the current players.
+    // Start (or restart) the chosen game with the current players.
     function newGame() {
       gameOver = false;
+      if (settings.game === 'lanedash') {
+        game = createLaneDash(players, {
+          onEvent(type, info) {
+            if (type === 'hop') sounds.wall();
+            if (type === 'cross') { sounds.point(); lobby.sendTo(info.player, { type: 'buzz', ms: 150 }); }
+          },
+        });
+        lobby.broadcast({ type: 'newgame' });
+        return;
+      }
       game = createPong(players, {
         settings,
         onGameOver(winner) {
@@ -129,6 +144,7 @@
           if (started || !lobby.isLeader(p)) return;
           if ([3, 5, 7, 11].includes(data.winScore)) settings.winScore = data.winScore;
           if (data.speed in SPEED_NAMES) settings.speed = data.speed;
+          if (data.game in GAME_NAMES) { settings.game = data.game; render(players, started); }
           showSettings();
           return;
         }
