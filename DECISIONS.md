@@ -2,6 +2,13 @@
 
 Newest at the top. One entry per meaningful choice: what was decided, and why.
 
+## 2026-12-16: Control choices (M5)
+- **Started M5 before the M4 3-player check.** Greg will test 3 players when 3 phones are together. M4 and M5 don't affect each other.
+- **Two controls: Slider and Tilt. Up/down arrow buttons dropped** (Greg's call). The plan's "buttons" option is removed.
+- **Picked in the lobby, remembered on the phone.** iPhones start on Slider each visit, because they forget tilt permission.
+- **Tilt sets the paddle position directly:** tipping about 25° from how you held the phone at the start reaches the end of the wall. A "Re-center tilt" button resets the middle. Side players tip forward and back. Top and bottom players tip left and right.
+- **Controls live in shared/controls.js** and only send a 0 to 1 position, so Pong didn't change and later games can reuse them.
+
 ## 2026-12-16: Slower ball on the square court
 - **With 3 or 4 players the ball starts about 30% slower** (480 instead of 690), and its top speed is lower too. Greg found the square court gives less time to react. Two-player speed is unchanged.
 

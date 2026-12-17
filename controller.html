@@ -24,6 +24,16 @@
     /* Bottom/top players slide left-right, so their bar stands upright and moves sideways. */
     #pad.horiz #knob { left: 41%; right: auto; width: 18%; top: 20%; height: 60%; }
     #padHint { position: absolute; top: 2vh; width: 100%; text-align: center; font-size: 1.2rem; opacity: 0.8; }
+    /* Control picker in the lobby */
+    .pickLabel { margin-top: 3vh; }
+    #picks { display: flex; gap: 4vw; }
+    .pick { flex: 1; background: #111; color: #fff; font-size: 1.6rem; padding: 0.8em 0.2em; }
+    .pick small { display: block; font-size: 0.9rem; font-weight: normal; opacity: 0.7; margin-top: 0.3em; }
+    .pick.chosen { background: #0ff; color: #000; box-shadow: 0 0 20px #0ff; }
+    #tiltMsg { color: #f9f; min-height: 1.2em; }
+    #recenter { display: none; position: absolute; bottom: 3vh; left: 15%; width: 70%; font-size: 1.2rem;
+                background: transparent; color: inherit; border: 2px solid currentColor; }
+    #pad.tilt #recenter { display: block; }
     #overScreen h2 { font-size: 2.4rem; }
     #againBtn { font-size: 2.4rem; padding: 1em; }
   </style>
@@ -41,11 +51,17 @@
   <div id="lobbyScreen" class="screen">
     <div id="me"></div>
     <p id="wall"></p>
+    <p class="pickLabel">How do you want to control your paddle?</p>
+    <div id="picks">
+      <button class="pick" data-kind="slider">👆 Slider<small>Drag your finger</small></button>
+      <button class="pick" data-kind="tilt">📱 Tilt<small>Tip your phone</small></button>
+    </div>
+    <p id="tiltMsg"></p>
     <button id="startBtn">Start</button>
     <p id="wait"></p>
   </div>
   <!-- Screen 3: playing. Drag up and down anywhere to move your paddle. -->
-  <div id="pad"><div id="padHint">Drag up and down to move your paddle</div><div id="knob"></div></div>
+  <div id="pad"><div id="padHint">Drag up and down to move your paddle</div><div id="knob"></div><button id="recenter">Re-center tilt</button></div>
   <!-- Screen 4: game over -->
   <div id="overScreen" class="screen">
     <h2 id="winner"></h2>
@@ -55,11 +71,40 @@
 
   <script type="module">
     import { joinRoom } from './shared/connection.js';
+    import { askTiltPermission, startTilt } from './shared/controls.js';
     const $ = (id) => document.getElementById(id);
     const show = (id) => {
       for (const s of ['joinScreen', 'lobbyScreen', 'overScreen']) $(s).style.display = s === id ? 'block' : 'none';
       $('pad').style.display = id === 'pad' ? 'flex' : 'none';
+      // Tilt only runs while the play screen is showing.
+      if (id === 'pad' && control === 'tilt' && !tilt) tilt = startTilt({ horiz, onPos: setPos });
+      if (id !== 'pad' && tilt) { tilt.stop(); tilt = null; }
     };
+
+    // Which control this player uses: 'slider' or 'tilt'. Remembered on this phone.
+    let control = localStorage.getItem('control') || 'slider', tilt = null;
+    function pick(kind) {
+      control = kind;
+      localStorage.setItem('control', kind);
+      document.querySelectorAll('.pick').forEach((b) => b.classList.toggle('chosen', b.dataset.kind === kind));
+      $('pad').classList.toggle('tilt', kind === 'tilt');
+      $('padHint').textContent = hintText();
+    }
+    function hintText() {
+      if (control === 'tilt') return horiz ? 'Tip your phone left and right' : 'Tip the top of your phone away (up) or toward you (down)';
+      return horiz ? 'Drag left and right to move your paddle' : 'Drag up and down to move your paddle';
+    }
+    document.querySelectorAll('.pick').forEach((b) => b.onclick = async () => {
+      if (b.dataset.kind === 'tilt') {
+        // iPhone asks for permission here; this has to happen on a tap.
+        $('tiltMsg').textContent = '';
+        if (!(await askTiltPermission())) {
+          $('tiltMsg').textContent = "Tilt isn't allowed on this phone. Using the slider.";
+          return pick('slider');
+        }
+      }
+      pick(b.dataset.kind);
+    });
 
     // Remember the name on this phone, so rejoining is one tap.
     $('name').value = localStorage.getItem('playerName') || '';
@@ -95,7 +140,7 @@
         $('pad').style.borderColor = m.color; $('pad').style.color = m.color;
         horiz = m.wall === 'bottom' || m.wall === 'top';
         $('pad').classList.toggle('horiz', horiz);
-        $('padHint').textContent = horiz ? 'Drag left and right to move your paddle' : 'Drag up and down to move your paddle';
+        $('padHint').textContent = hintText();
         if (!over) show('pad');
         return;
       }
@@ -133,18 +178,29 @@
 
     $('againBtn').onclick = () => send({ type: 'again' });
 
-    // Slider: finger position on the screen = paddle position along its wall on the TV.
-    function slide(e) {
-      if (e.pointerType === 'mouse' && !e.buttons) return;
-      // Side-wall players use finger height; bottom/top players use finger left-right.
-      const pos = Math.max(0, Math.min(1, horiz ? e.clientX / innerWidth : e.clientY / innerHeight));
+    // Move the on-screen bar and tell the TV where the paddle is (pos 0..1 along the wall).
+    function setPos(pos) {
       const at = Math.min(82, Math.max(0, pos * 100 - 9)) + '%';   // move the on-screen bar to match
       if (horiz) { $('knob').style.left = at; $('knob').style.top = ''; }
       else       { $('knob').style.top = at;  $('knob').style.left = ''; }
       send({ type: 'paddle', pos });
     }
+
+    // Slider: finger position on the screen = paddle position along its wall on the TV.
+    function slide(e) {
+      if (control !== 'slider') return;
+      if (e.pointerType === 'mouse' && !e.buttons) return;
+      // Side-wall players use finger height; bottom/top players use finger left-right.
+      setPos(Math.max(0, Math.min(1, horiz ? e.clientX / innerWidth : e.clientY / innerHeight)));
+    }
+    $('recenter').onclick = () => tilt && tilt.recenter();
     $('pad').addEventListener('pointerdown', slide);
     $('pad').addEventListener('pointermove', slide);
+
+    // Show the saved choice. iPhones forget tilt permission between visits, so start them on the slider.
+    if (control === 'tilt' && typeof DeviceOrientationEvent !== 'undefined' &&
+        typeof DeviceOrientationEvent.requestPermission === 'function') control = 'slider';
+    pick(control);
   </script>
 </body>
 </html>
