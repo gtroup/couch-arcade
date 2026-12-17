@@ -54,7 +54,7 @@ Each milestone ends with something you can **see and test yourself**. Don't star
 - Scoring rule from "Open questions" decided and built.
 - ✅ Check: a 3-player game works (one solid wall).
 
-### M5. Control choices
+### M5. Control choices ✔ DONE (Dec 16, 2026)
 - Phone screen lets each player pick slider or tilt.
 - ✅ Check: each control type works on an iPhone and an Android if available.
 
