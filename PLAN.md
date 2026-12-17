@@ -84,10 +84,11 @@ Difficulty: **easy**, the simplest after Pong.
 - **Picking the game:** the first player picks Pong or Lane Dash on their phone in the lobby.
 
 **Milestones:**
-- **L1. Hop around** (built, testing): pick Lane Dash in the lobby; each swipe or arrow tap hops your square one space on the TV. Reaching the goal scores a crossing.
+- **L1. Hop around** ✔ DONE (Dec 16, 2026): pick Lane Dash in the lobby; each swipe or arrow tap hops your square one space on the TV. Reaching the goal scores a crossing.
   ✅ Check: 2 phones, one on Swipe and one on Arrows, both hop all four ways and score a crossing.
-- **L2. Lanes and dodging:** moving obstacles in lanes; a hit sends you back to the start.
-  Also: **hold an arrow to keep hopping** (Greg, Dec 16). After a short pause (about a third of a second), you hop again about every 0.2 seconds until you let go.
+- **L2. Lanes and dodging** (built, testing): moving obstacles in lanes; a hit sends you back to the start.
+  Also: **hold an arrow to keep hopping** (Greg, Dec 16). After a short pause (about a third of a second), you hop again about every 0.2 seconds until you let go. (Built early, Dec 16.)
+  ✅ Check: blocks slide both ways; touching one blinks you back to START (Android buzzes); you can still cross and score.
 - **L3. Full game:** 1-minute timer (host can change), lanes speed up, winner screen, play again.
 - **L4. Polish:** neon look, sounds, phone buzz on a hit, maybe tilt.
 

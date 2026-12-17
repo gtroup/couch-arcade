@@ -101,6 +101,7 @@
         game = createLaneDash(players, {
           onEvent(type, info) {
             if (type === 'hop') sounds.wall();
+            if (type === 'hit') { sounds.miss(); lobby.sendTo(info.player, { type: 'buzz', ms: 300 }); }
             if (type === 'cross') { sounds.point(); lobby.sendTo(info.player, { type: 'buzz', ms: 150 }); }
           },
         });

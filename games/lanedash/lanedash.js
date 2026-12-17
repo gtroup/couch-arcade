@@ -1,4 +1,4 @@
-// Lane Dash rules and drawing (milestone L1: hop around the board, no obstacles yet).
+// Lane Dash rules and drawing (L2: hop across lanes of moving blocks; a hit sends you back to start).
 // Knows nothing about phones: the TV page passes in players and their hops,
 // and calls update() and draw() every frame.
 
@@ -10,14 +10,37 @@ const W = COLS * CELL, H = ROWS * CELL;
 // Each player starts in their own column along the bottom, spread out.
 const START_COLS = [3, 11, 5, 9];
 
+// The middle rows are lanes of sliding blocks. Lanes alternate direction.
+// speed: squares per second. len: block length in squares. gap: empty squares between blocks.
+const LANES = [
+  { speed: 1.6, len: 2, gap: 4 }, { speed: 2.2, len: 1, gap: 3 }, { speed: 1.2, len: 3, gap: 4 },
+  { speed: 2.8, len: 1, gap: 4 }, { speed: 1.8, len: 2, gap: 3 }, { speed: 2.4, len: 2, gap: 5 },
+  { speed: 1.4, len: 3, gap: 3 }, { speed: 3.0, len: 1, gap: 3 }, { speed: 2.0, len: 2, gap: 4 },
+];
+const SAFE_AFTER_HIT = 0.8;  // seconds a player can't be hit again after being sent back
+const HITBOX = 0.35;         // how far (in squares) from a player's center a block must reach to hit
+
 // players: the lobby's player list (null = empty slot).
 // onEvent(type, info) reports moments for sounds and buzzes: 'hop' {player}, 'cross' {player}.
 export function createLaneDash(players, { onEvent = () => {} } = {}) {
   const racers = players.map((p, i) => p && {
     player: p, col: START_COLS[i], row: 0,
     fromCol: START_COLS[i], fromRow: 0, t: 1,   // t: hop animation progress, 0..1
-    crossings: 0,
+    crossings: 0, safe: 0,   // safe: seconds left of no-hit time
   }).filter(Boolean);
+
+  // Lane rows 1..9. Each lane is a moving loop of blocks; offset slides along over time.
+  const lanes = LANES.map((l, k) => ({ ...l, row: k + 1, dir: k % 2 ? -1 : 1, offset: Math.random() * (l.len + l.gap) }));
+  // Is the spot x (in squares, 0 = left edge) inside a block of this lane?
+  function blocked(lane, x) {
+    const period = lane.len + lane.gap;
+    const p = (((x - lane.offset * lane.dir) % period) + period) % period;  // position within one block+gap
+    return p < lane.len + HITBOX || p > period - HITBOX;
+  }
+  function sendBack(r) {
+    const c = START_COLS[r.player.slot];
+    Object.assign(r, { col: c, row: 0, fromCol: c, fromRow: 0, t: 1, safe: SAFE_AFTER_HIT });
+  }
 
   // One hop. dir is 'up', 'down', 'left' or 'right'. Players pass through each other (decided Dec 16).
   function hop(r, dir) {
@@ -38,15 +61,26 @@ export function createLaneDash(players, { onEvent = () => {} } = {}) {
     },
 
     update(dt) {
+      for (const lane of lanes) lane.offset += lane.speed * dt;
       for (const r of racers) {
+        r.safe = Math.max(0, r.safe - dt);
+        // Hit check, using where the player is right now (also mid-hop).
+        const row = Math.round(r.fromRow + (r.row - r.fromRow) * r.t);
+        const lane = lanes.find((l) => l.row === row);
+        const x = r.fromCol + (r.col - r.fromCol) * r.t + 0.5;
+        if (lane && r.safe === 0 && blocked(lane, x)) {
+          onEvent('hit', { player: r.player });
+          sendBack(r);
+          continue;
+        }
         if (r.t >= 1) continue;
         r.t = Math.min(1, r.t + dt / HOP_TIME);
         // Landed on the goal row: score a crossing and go back to the start.
         if (r.t === 1 && r.row === ROWS - 1) {
           r.crossings++;
           onEvent('cross', { player: r.player });
-          const c = START_COLS[r.player.slot];
-          Object.assign(r, { col: c, row: 0, fromCol: c, fromRow: 0 });
+          sendBack(r);
+          r.safe = 0;
         }
       }
     },
@@ -57,6 +91,7 @@ export function createLaneDash(players, { onEvent = () => {} } = {}) {
       const scale = Math.min(sw / W, (sh * 0.88) / H);
       const ox = (sw - W * scale) / 2, oy = sh * 0.1 + (sh * 0.9 - H * scale) / 2;
       ctx.save(); ctx.translate(ox, oy); ctx.scale(scale, scale);
+      ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.clip();   // keep blocks inside the board
 
       // Rows: start and goal are glowing strips; the middle rows are the future lanes.
       for (let row = 0; row < ROWS; row++) {
@@ -64,6 +99,17 @@ export function createLaneDash(players, { onEvent = () => {} } = {}) {
         const edge = row === 0 || row === ROWS - 1;
         ctx.fillStyle = edge ? '#1a0a33' : row % 2 ? '#0b0620' : '#0e0828';
         ctx.fillRect(0, y, W, CELL);
+      }
+      // Blocks: draw each lane's loop of blocks, wrapping around the edges.
+      ctx.shadowBlur = 18;
+      for (const lane of lanes) {
+        const color = lane.dir > 0 ? '#ff2bd6' : '#ff8c1a';
+        ctx.fillStyle = color; ctx.shadowColor = color;
+        const period = lane.len + lane.gap, shift = ((lane.offset * lane.dir) % period + period) % period;
+        const y = H - (lane.row + 1) * CELL + CELL * 0.15;
+        for (let x = shift - period; x < COLS; x += period) {
+          ctx.fillRect(x * CELL + 6, y, lane.len * CELL - 12, CELL * 0.7);
+        }
       }
       ctx.shadowBlur = 20; ctx.shadowColor = '#0ff'; ctx.strokeStyle = '#0ff'; ctx.lineWidth = 4;
       ctx.strokeRect(0, 0, W, H);
@@ -75,6 +121,7 @@ export function createLaneDash(players, { onEvent = () => {} } = {}) {
 
       // Players: glowing squares that arc a little when hopping.
       for (const r of racers) {
+        if (r.safe > 0 && Math.floor(r.safe * 10) % 2) continue;   // blink just after a hit
         const e = r.t;
         const col = r.fromCol + (r.col - r.fromCol) * e, row = r.fromRow + (r.row - r.fromRow) * e;
         const lift = Math.sin(e * Math.PI) * 0.15;          // bigger mid-hop, like a jump
