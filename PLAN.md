@@ -48,7 +48,7 @@ Each milestone ends with something you can **see and test yourself**. Don't star
 - Slider control only.
 - ✅ Check: play a full game against Lauren.
 
-### M4. Pong, four walls
+### M4. Pong, four walls ✔ DONE (Dec 16, 2026, tested with 4 phones)
 - Square arena, up to 4 paddles, empty walls are solid.
 - Scoring rule from "Open questions" decided and built.
 - ✅ Check: a 3-player game works (one solid wall).
@@ -57,11 +57,11 @@ Each milestone ends with something you can **see and test yourself**. Don't star
 - Phone screen lets each player pick slider or tilt.
 - ✅ Check: each control type works on an iPhone and an Android if available.
 
-### M6. Neon polish
+### M6. Neon polish ✔ DONE (Dec 16, 2026)
 - Glow effects, sounds, phone buzzes when your paddle hits, settings screen.
 - ✅ Check: it looks and feels like an arcade game on the TV.
 
-### M7. TV options test
+### M7. TV options test ✔ DONE (Dec 16, 2026): HDMI. See DECISIONS.md
 - Try casting a tab vs. HDMI cable vs. the TV's own browser. Note lag and smoothness of each.
 - ✅ Check: a short note in DECISIONS.md saying which one we use going forward.
 
