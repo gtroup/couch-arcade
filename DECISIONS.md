@@ -2,6 +2,13 @@
 
 Newest at the top. One entry per meaningful choice: what was decided, and why.
 
+## 2026-12-16: Two-player Pong rules (M3)
+- **First to 7 wins** for now. A settings screen to change it comes in M6.
+- **The ball speeds up 6% on every paddle hit** (with a top speed), and resets after each point. Rallies get tense without starting too fast.
+- **Serve goes toward the player who just lost the point,** so they're ready for it.
+- **Where the ball hits your paddle sets its angle.** Edges send it off steeply. This is what makes aiming possible.
+- **A missing player's wall acts as a solid wall,** so one person can practice alone.
+
 ## 2026-12-16: First two players get the side walls
 - **Slot order is now left (cyan), right (pink), bottom (green), top (gold).** Greg's call. Two-player Pong plays across the TV's wide side, the classic layout, with paddles moving up and down.
 
