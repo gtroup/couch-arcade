@@ -40,7 +40,7 @@ Each milestone ends with something you can **see and test yourself**. Don't star
 - Phone scans it, joins, and dragging a finger moves a glowing dot on the TV.
 - ✅ Check: it works with the TV page cast to the TV. The dot follows your finger without noticeable lag.
 
-### M2. Lobby
+### M2. Lobby ✔ DONE (Dec 16, 2026)
 - Up to 4 phones join. Each gets a color and a name and is assigned a wall.
 - Host starts the game. A phone that drops out can rejoin.
 - ✅ Check: join with 2+ phones, leave and rejoin, start the game.
