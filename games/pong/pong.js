@@ -1,86 +1,123 @@
 // Pong rules and drawing. Knows nothing about phones or connections:
 // the TV page passes in players and their inputs, and calls update() and draw() every frame.
 
-// The arena is a fixed 1600 x 900 "virtual court", scaled to fit any screen.
-const W = 1600, H = 900;
 const PADDLE_LEN = 160, PADDLE_THICK = 18, PADDLE_GAP = 40; // gap = distance from the wall
-const BALL = 14;                  // ball size
-const START_SPEED = 600;          // court units per second
-const SPEEDUP = 1.06, MAX_SPEED = 1500; // +6% per paddle hit (decided Dec 16)
-export const WIN_SCORE = 7;       // first to 7 wins (decided Dec 16; settings screen in M6)
-const SERVE_DELAY = 1.2;          // seconds of pause before each serve
+const FACE = PADDLE_GAP + PADDLE_THICK;  // how far a paddle's hitting face sits from its wall
+const BALL = 14;                         // ball size
+const START_SPEED = 690;                 // court units per second (raised 15% after first playtest)
+const SPEEDUP = 1.06, MAX_SPEED = 1500;  // +6% per paddle hit (decided Dec 16)
+const MIN_ANGLE = 0.26;                  // ~15°: no dead-straight returns (decided Dec 16)
+const MAX_ANGLE = 1.0;                   // ~57°: hitting the paddle's very end
+export const WIN_SCORE = 7;              // first to 7 wins (decided Dec 16; settings screen in M6)
+const SERVE_DELAY = 1.2;                 // seconds of pause before each serve
 
-// players: the lobby's player list. Slot 0 = left wall, slot 1 = right wall.
+// The four walls, in lobby slot order. "normal" points from the wall into the court.
+// Left/right paddles slide along y; bottom/top paddles slide along x.
+const WALLS = [
+  { name: 'left',   nx: 1,  ny: 0,  axis: 'y' },
+  { name: 'right',  nx: -1, ny: 0,  axis: 'y' },
+  { name: 'bottom', nx: 0,  ny: -1, axis: 'x' },
+  { name: 'top',    nx: 0,  ny: 1,  axis: 'x' },
+];
+
+// players: the lobby's player list (slot i plays on WALLS[i]; null = empty wall, which bounces).
 export function createPong(players, { onGameOver }) {
-  const sides = [players[0], players[1]];        // M3: two players, left and right
-  const paddle = [H / 2, H / 2];                 // paddle centers (y)
-  const score = [0, 0];
+  // Two players (left + right only): wide court. Three or four: square court (decided Dec 16).
+  const square = !!(players[2] || players[3]);
+  const W = square ? 900 : 1600, H = 900;
+  const sides = [0, 1, 2, 3].map((i) => players[i] || null);
+  const active = [0, 1, 2, 3].filter((i) => sides[i]);
+  const len = (i) => (WALLS[i].axis === 'y' ? H : W);          // length of wall i
+  const paddle = sides.map((_, i) => len(i) / 2);               // paddle centers along each wall
+  const score = [0, 0, 0, 0];
   const ball = { x: W / 2, y: H / 2, vx: 0, vy: 0, speed: START_SPEED };
-  let wait = SERVE_DELAY, serveTo = Math.random() < 0.5 ? 0 : 1, winner = null;
+  let lastTouch = null;                                         // wall index of last paddle hit
+  let wait = SERVE_DELAY, winner = null;
+  let serveTo = active[Math.floor(Math.random() * active.length)];
 
+  // Distance from the ball's center to wall i, and the ball's position along that wall.
+  const dist = (i) => [ball.x, W - ball.x, H - ball.y, ball.y][i];
+  const along = (i) => (WALLS[i].axis === 'y' ? ball.y : ball.x);
+
+  // Send the ball away from wall i at an angle (radians) from straight out.
+  function launch(i, angle) {
+    const w = WALLS[i];
+    const tx = w.axis === 'x' ? 1 : 0, ty = w.axis === 'y' ? 1 : 0; // direction along the wall
+    ball.vx = (w.nx * Math.cos(angle) + tx * Math.sin(angle)) * ball.speed;
+    ball.vy = (w.ny * Math.cos(angle) + ty * Math.sin(angle)) * ball.speed;
+  }
+
+  // Serve from the center toward the player who just lost the point, on a diagonal.
   function serve() {
-    ball.x = W / 2; ball.y = H / 2; ball.speed = START_SPEED;
-    const angle = (Math.random() - 0.5) * 0.8;   // up to ~23° up or down
-    const dir = serveTo === 0 ? -1 : 1;          // toward the player who lost the last point
-    ball.vx = Math.cos(angle) * ball.speed * dir;
-    ball.vy = Math.sin(angle) * ball.speed;
+    ball.x = W / 2; ball.y = H / 2; ball.speed = START_SPEED; lastTouch = null;
+    const angle = (0.35 + Math.random() * 0.35) * (Math.random() < 0.5 ? -1 : 1); // 20°–40°
+    launch(serveTo, angle);
+    ball.vx = -ball.vx; ball.vy = -ball.vy;  // launch() points away from the wall; flip toward it
   }
 
-  function point(scorer) {
-    score[scorer]++;
-    serveTo = 1 - scorer;
+  // Ball got past wall i's paddle. The last player to touch it scores (decided Dec 16, option A).
+  // Nobody scores if no one touched it, or if it went into the toucher's own wall.
+  function missed(i) {
     ball.vx = ball.vy = 0; ball.x = W / 2; ball.y = H / 2;
-    if (score[scorer] >= WIN_SCORE) { winner = scorer; onGameOver(sides[scorer]); }
-    else wait = SERVE_DELAY;
+    serveTo = i;
+    if (lastTouch !== null && lastTouch !== i) {
+      score[lastTouch]++;
+      if (score[lastTouch] >= WIN_SCORE) { winner = lastTouch; onGameOver(sides[winner]); return; }
+    }
+    wait = SERVE_DELAY;
   }
 
-  // Bounce off a paddle. Where it hits changes the angle: edges send it off steeply.
-  function hitPaddle(side) {
-    const offset = (ball.y - paddle[side]) / (PADDLE_LEN / 2); // -1 (top end) .. 1 (bottom end)
-    const angle = offset * 1.0;                                // up to ~57°
+  // Bounce off wall i's paddle. Where it hits sets the angle; edges send it off steeply.
+  function hitPaddle(i) {
+    const offset = (along(i) - paddle[i]) / (PADDLE_LEN / 2);      // -1 .. 1 along the paddle
+    let angle = Math.max(-1, Math.min(1, offset)) * MAX_ANGLE;
+    if (Math.abs(angle) < MIN_ANGLE) angle = (angle < 0 || (angle === 0 && Math.random() < 0.5) ? -1 : 1) * MIN_ANGLE;
     ball.speed = Math.min(ball.speed * SPEEDUP, MAX_SPEED);
-    const dir = side === 0 ? 1 : -1;
-    ball.vx = Math.cos(angle) * ball.speed * dir;
-    ball.vy = Math.sin(angle) * ball.speed;
+    lastTouch = i;
+    launch(i, angle);
   }
 
   return {
-    // A phone moved its slider: pos is 0 (top) .. 1 (bottom).
+    // A phone moved its slider: pos is 0..1 along its wall (top→bottom, or left→right).
     input(player, data) {
-      const side = sides.indexOf(player);
-      if (side === -1 || data.type !== 'paddle') return;
-      const half = PADDLE_LEN / 2;
-      paddle[side] = Math.max(half, Math.min(H - half, data.pos * H));
+      const i = sides.indexOf(player);
+      if (i === -1 || data.type !== 'paddle') return;
+      // In the square court, keep paddles out of the corners where they'd overlap.
+      const margin = square ? FACE : 0, half = PADDLE_LEN / 2;
+      paddle[i] = Math.max(margin + half, Math.min(len(i) - margin - half, data.pos * len(i)));
     },
 
     update(dt) {
       if (winner !== null) return;
       if (wait > 0) { wait -= dt; if (wait <= 0) serve(); return; }
-      const prevX = ball.x;
+      const before = [0, 1, 2, 3].map(dist);
       ball.x += ball.vx * dt; ball.y += ball.vy * dt;
+      const r = BALL / 2;
 
-      // Top and bottom walls always bounce in 2-player Pong.
-      if (ball.y < BALL / 2) { ball.y = BALL / 2; ball.vy = Math.abs(ball.vy); }
-      if (ball.y > H - BALL / 2) { ball.y = H - BALL / 2; ball.vy = -Math.abs(ball.vy); }
-
-      for (const side of [0, 1]) {
-        // The paddle face the ball must cross, and whether the ball is moving toward it.
-        const face = side === 0 ? PADDLE_GAP + PADDLE_THICK : W - PADDLE_GAP - PADDLE_THICK;
-        const towards = side === 0 ? ball.vx < 0 : ball.vx > 0;
-        const crossed = side === 0 ? prevX - BALL / 2 >= face && ball.x - BALL / 2 < face
-                                   : prevX + BALL / 2 <= face && ball.x + BALL / 2 > face;
-        if (!towards || !crossed) continue;
-        if (!sides[side]) {                       // empty side: acts as a solid wall
-          ball.vx = -ball.vx; continue;
+      for (let i = 0; i < 4; i++) {
+        const w = WALLS[i];
+        const toward = ball.vx * w.nx + ball.vy * w.ny < 0;   // moving toward wall i?
+        if (!toward) continue;
+        const d = dist(i);
+        if (!sides[i]) {
+          // Empty wall: solid. Bounce straight back off it.
+          if (d - r < 0) {
+            if (w.nx) { ball.vx = -ball.vx; ball.x = w.nx > 0 ? r : W - r; }
+            else      { ball.vy = -ball.vy; ball.y = w.ny > 0 ? r : H - r; }
+          }
+          continue;
         }
-        if (Math.abs(ball.y - paddle[side]) <= PADDLE_LEN / 2 + BALL / 2) {
-          ball.x = side === 0 ? face + BALL / 2 : face - BALL / 2;
-          hitPaddle(side);
+        // Player's wall: did the ball just cross the paddle's face, and is the paddle there?
+        if (before[i] - r >= FACE && d - r < FACE &&
+            Math.abs(along(i) - paddle[i]) <= PADDLE_LEN / 2 + r) {
+          if (w.nx) ball.x = w.nx > 0 ? FACE + r : W - FACE - r;
+          else      ball.y = w.ny > 0 ? FACE + r : H - FACE - r;
+          hitPaddle(i);
+        } else if (d < -BALL) {
+          missed(i);
+          return;
         }
       }
-      // Ball got past a paddle: the other player scores.
-      if (ball.x < -BALL) point(1);
-      if (ball.x > W + BALL) point(0);
     },
 
     draw(ctx, screenW, screenH) {
@@ -89,22 +126,31 @@ export function createPong(players, { onGameOver }) {
       ctx.save();
       ctx.translate((screenW - W * s) / 2, (screenH - H * s) / 2);
       ctx.scale(s, s);
-
-      // Court outline and dashed center line.
-      ctx.strokeStyle = '#5a2a8a'; ctx.lineWidth = 4; ctx.shadowColor = '#a050ff'; ctx.shadowBlur = 20;
-      ctx.strokeRect(0, 0, W, H);
-      ctx.setLineDash([20, 24]); ctx.beginPath(); ctx.moveTo(W / 2, 0); ctx.lineTo(W / 2, H); ctx.stroke();
-      ctx.setLineDash([]);
-
-      // Scores and names, in each player's color.
       ctx.textAlign = 'center';
+
+      // Court outline (walls with a player are drawn in their color, faintly).
+      ctx.lineWidth = 4; ctx.shadowBlur = 20;
+      const ends = [[0, 0, 0, H], [W, 0, W, H], [0, H, W, H], [0, 0, W, 0]];
+      ends.forEach(([x1, y1, x2, y2], i) => {
+        ctx.strokeStyle = ctx.shadowColor = sides[i] ? sides[i].color + '55' : '#a050ff';
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+      });
+      if (!square) {  // dashed center line on the wide court
+        ctx.strokeStyle = '#5a2a8a'; ctx.setLineDash([20, 24]);
+        ctx.beginPath(); ctx.moveTo(W / 2, 0); ctx.lineTo(W / 2, H); ctx.stroke(); ctx.setLineDash([]);
+      }
+
+      // Scores and names, near each player's wall.
+      const labelAt = square
+        ? [[150, H / 2], [W - 150, H / 2], [W / 2, H - 150], [W / 2, 190]]
+        : [[W * 0.3, 140], [W * 0.7, 140]];
       sides.forEach((p, i) => {
-        if (!p) return;
-        const x = i === 0 ? W * 0.3 : W * 0.7;
+        if (!p || !labelAt[i]) return;
+        const [x, y] = labelAt[i];
         ctx.fillStyle = ctx.shadowColor = p.color; ctx.shadowBlur = 25;
-        ctx.font = 'bold 120px system-ui, sans-serif'; ctx.fillText(score[i], x, 140);
-        ctx.font = '32px system-ui, sans-serif';
-        ctx.fillText(p.name + (p.connected ? '' : ' (reconnecting…)'), x, 190);
+        ctx.font = `bold ${square ? 90 : 120}px system-ui, sans-serif`; ctx.fillText(score[i], x, y);
+        ctx.font = '30px system-ui, sans-serif';
+        ctx.fillText(p.name + (p.connected ? '' : ' (reconnecting…)'), x, y + 45);
       });
 
       // Paddles (dim if that phone is reconnecting).
@@ -112,24 +158,26 @@ export function createPong(players, { onGameOver }) {
         if (!p) return;
         ctx.globalAlpha = p.connected ? 1 : 0.35;
         ctx.fillStyle = ctx.shadowColor = p.color; ctx.shadowBlur = 30;
-        const x = i === 0 ? PADDLE_GAP : W - PADDLE_GAP - PADDLE_THICK;
-        ctx.fillRect(x, paddle[i] - PADDLE_LEN / 2, PADDLE_THICK, PADDLE_LEN);
+        const a = paddle[i] - PADDLE_LEN / 2;
+        if (i === 0) ctx.fillRect(PADDLE_GAP, a, PADDLE_THICK, PADDLE_LEN);
+        if (i === 1) ctx.fillRect(W - FACE, a, PADDLE_THICK, PADDLE_LEN);
+        if (i === 2) ctx.fillRect(a, H - FACE, PADDLE_LEN, PADDLE_THICK);
+        if (i === 3) ctx.fillRect(a, PADDLE_GAP, PADDLE_LEN, PADDLE_THICK);
         ctx.globalAlpha = 1;
       });
 
-      // Ball.
       if (winner === null) {
-        ctx.fillStyle = ctx.shadowColor = '#ffffff'; ctx.shadowBlur = 30;
+        // Ball, tinted the color of whoever touched it last.
+        const c = lastTouch !== null ? sides[lastTouch].color : '#ffffff';
+        ctx.fillStyle = ctx.shadowColor = c; ctx.shadowBlur = 30;
         ctx.fillRect(ball.x - BALL / 2, ball.y - BALL / 2, BALL, BALL);
-      }
-
-      // Winner banner.
-      if (winner !== null) {
+      } else {
+        // Winner banner.
         const p = sides[winner];
         ctx.fillStyle = ctx.shadowColor = p.color; ctx.shadowBlur = 40;
-        ctx.font = 'bold 110px system-ui, sans-serif'; ctx.fillText(p.name + ' wins!', W / 2, H / 2 + 20);
-        ctx.font = '36px system-ui, sans-serif'; ctx.fillStyle = '#fff'; ctx.shadowBlur = 0;
-        ctx.fillText('First player taps Play again (or press Enter)', W / 2, H / 2 + 90);
+        ctx.font = `bold ${square ? 80 : 110}px system-ui, sans-serif`; ctx.fillText(p.name + ' wins!', W / 2, H / 2 + 20);
+        ctx.font = `${square ? 28 : 36}px system-ui, sans-serif`; ctx.fillStyle = '#fff'; ctx.shadowBlur = 0;
+        ctx.fillText('First player taps Play again (or press Enter)', W / 2, H / 2 + 80);
       }
       ctx.restore();
     },

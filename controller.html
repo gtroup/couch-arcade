@@ -21,6 +21,8 @@
     /* The slider: a glowing bar showing where your paddle is. */
     #knob { position: absolute; left: 20%; right: 20%; height: 18%; top: 41%; border-radius: 1rem;
             background: currentColor; box-shadow: 0 0 30px currentColor; pointer-events: none; }
+    /* Bottom/top players slide left-right, so their bar stands upright and moves sideways. */
+    #pad.horiz #knob { left: 41%; right: auto; width: 18%; top: 20%; height: 60%; }
     #padHint { position: absolute; top: 2vh; width: 100%; text-align: center; font-size: 1.2rem; opacity: 0.8; }
     #overScreen h2 { font-size: 2.4rem; }
     #againBtn { font-size: 2.4rem; padding: 1em; }
@@ -76,7 +78,7 @@
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible' && send) join();
     });
-    let isLeader = false, over = false;
+    let isLeader = false, over = false, horiz = false; // horiz: paddle on bottom/top wall
     function onMessage(m) {
       if (m.type === 'refused') { $('msg').textContent = m.reason; show('joinScreen'); return; }
       if (m.type === 'gameover') {
@@ -91,6 +93,9 @@
       isLeader = m.isLeader;
       if (m.started) {
         $('pad').style.borderColor = m.color; $('pad').style.color = m.color;
+        horiz = m.wall === 'bottom' || m.wall === 'top';
+        $('pad').classList.toggle('horiz', horiz);
+        $('padHint').textContent = horiz ? 'Drag left and right to move your paddle' : 'Drag up and down to move your paddle';
         if (!over) show('pad');
         return;
       }
@@ -128,11 +133,14 @@
 
     $('againBtn').onclick = () => send({ type: 'again' });
 
-    // Slider: finger height on the screen = paddle height on the TV (0 = top, 1 = bottom).
+    // Slider: finger position on the screen = paddle position along its wall on the TV.
     function slide(e) {
       if (e.pointerType === 'mouse' && !e.buttons) return;
-      const pos = Math.max(0, Math.min(1, e.clientY / innerHeight));
-      $('knob').style.top = Math.min(82, Math.max(0, pos * 100 - 9)) + '%'; // move the on-screen bar to match
+      // Side-wall players use finger height; bottom/top players use finger left-right.
+      const pos = Math.max(0, Math.min(1, horiz ? e.clientX / innerWidth : e.clientY / innerHeight));
+      const at = Math.min(82, Math.max(0, pos * 100 - 9)) + '%';   // move the on-screen bar to match
+      if (horiz) { $('knob').style.left = at; $('knob').style.top = ''; }
+      else       { $('knob').style.top = at;  $('knob').style.left = ''; }
       send({ type: 'paddle', pos });
     }
     $('pad').addEventListener('pointerdown', slide);
