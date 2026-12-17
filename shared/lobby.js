@@ -4,10 +4,10 @@ import { hostRoom } from './connection.js';
 
 // One slot per wall, each with its own neon color.
 export const SLOTS = [
-  { wall: 'bottom', color: '#00ffff', colorName: 'Cyan' },
-  { wall: 'top',    color: '#ff00ff', colorName: 'Pink' },
-  { wall: 'left',   color: '#39ff14', colorName: 'Green' },
-  { wall: 'right',  color: '#ffd700', colorName: 'Gold' },
+  { wall: 'left',   color: '#00ffff', colorName: 'Cyan' },  // players 1 and 2 face each other
+  { wall: 'right',  color: '#ff00ff', colorName: 'Pink' },  // across the TV's long side (decided Dec 16)
+  { wall: 'bottom', color: '#39ff14', colorName: 'Green' },
+  { wall: 'top',    color: '#ffd700', colorName: 'Gold' },
 ];
 const DROP_AFTER_MS = 6000;  // phones send a heartbeat every 2s; silence this long = dropped
 const FREE_AFTER_MS = 60000; // in the lobby, a dropped player's slot is held this long for them
