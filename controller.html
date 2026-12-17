@@ -109,6 +109,11 @@
         <button data-v="slow">Slow</button><button data-v="normal">Normal</button><button data-v="fast">Fast</button>
       </div>
     </div>
+    <!-- Lane Dash round length: only the first player can change it -->
+    <div id="laneBox" style="display:none">
+      <p class="pickLabel">Round length</p>
+      <div class="opts" id="minuteOpts"><button data-v="30">30 sec</button><button data-v="60">60 sec</button><button data-v="90">90 sec</button></div>
+    </div>
     <p id="settingsText"></p>
     <button id="startBtn">Start</button>
     <p id="wait"></p>
@@ -147,7 +152,7 @@
     // Which control this player uses: 'slider' or 'tilt'. Remembered on this phone.
     let control = localStorage.getItem('control') || 'slider', tilt = null;
     // Lane Dash has its own control choice: 'swipe' or 'arrows'.
-    let game = 'pong', hopControl = localStorage.getItem('hopControl') || 'swipe';
+    let isLeaderNow = false, game = 'pong', hopControl = localStorage.getItem('hopControl') || 'swipe';
     function pickHop(kind) {
       hopControl = kind;
       localStorage.setItem('hopControl', kind);
@@ -166,8 +171,10 @@
       $('settingsBox').style.visibility = pong ? 'visible' : 'hidden';
       $('settingsBox').style.height = pong ? '' : '0';
       $('settingsText').style.visibility = pong ? 'visible' : 'hidden';
+      $('laneBox').style.display = !pong && isLeaderNow ? 'block' : 'none';
       $('wall').style.display = pong ? 'block' : 'none';
-      document.querySelectorAll('#gameOpts button').forEach((b) => b.classList.toggle('chosen', b.dataset.v === g));
+      document.querySelectorAll('#minuteOpts button').forEach((b) => b.onclick = () => send({ type: 'settings', seconds: +b.dataset.v }));
+    document.querySelectorAll('#gameOpts button').forEach((b) => b.classList.toggle('chosen', b.dataset.v === g));
       $('gameText').textContent = `Game: ${g === 'pong' ? 'Pong' : 'Lane Dash'}`;
     }
     function pick(kind) {
@@ -215,7 +222,7 @@
       if (m.type === 'refused') { $('msg').textContent = m.reason; show('joinScreen'); return; }
       if (m.type === 'gameover') {
         over = true; show('overScreen');
-        $('winner').textContent = m.winner + ' wins!';
+        $('winner').textContent = m.text || m.winner + ' wins!';
         $('againBtn').style.display = isLeader ? 'block' : 'none';
         $('overWait').textContent = isLeader ? '' : 'Waiting for the first player to start a new game…';
         return;
@@ -224,6 +231,8 @@
       if (m.type === 'buzz') { if (navigator.vibrate) navigator.vibrate(m.ms); return; } // Android only; iPhones ignore it
       if (m.type === 'settings') {
         if (m.game) setGame(m.game);
+        document.querySelectorAll('#minuteOpts button').forEach((b) => b.classList.toggle('chosen', +b.dataset.v === m.seconds));
+        if (m.game === 'lanedash') { $('settingsText').textContent = `${m.seconds}-second round`; $('settingsText').style.visibility = 'visible'; }
         document.querySelectorAll('#scoreOpts button').forEach((b) => b.classList.toggle('chosen', +b.dataset.v === m.winScore));
         document.querySelectorAll('#speedOpts button').forEach((b) => b.classList.toggle('chosen', b.dataset.v === m.speed));
         $('settingsText').textContent = `First to ${m.winScore} · ${m.speed} ball`;
@@ -247,6 +256,7 @@
       $('startBtn').style.display = m.isLeader ? 'block' : 'none';
       $('settingsBox').style.display = m.isLeader ? 'block' : 'none';
       $('gameBox').style.display = m.isLeader ? 'block' : 'none';
+      isLeaderNow = m.isLeader; setGame(game);
       $('gameText').style.display = m.isLeader ? 'none' : 'block';
       $('settingsText').style.display = m.isLeader ? 'none' : 'block';
       $('wait').textContent = m.isLeader ? `${m.playerCount} player(s) in. Press Start when everyone has joined.`

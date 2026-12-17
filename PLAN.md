@@ -77,7 +77,7 @@ Difficulty: **easy**, the simplest after Pong.
 - **Reuses from shared/:** lobby, connections, controller screens. Adds a 4-way version of the controls.
 
 **Decided (Dec 16, 2026):**
-- **Winning:** most crossings in a timed round. Default 1 minute; the host can change it.
+- **Winning:** most crossings in a timed round. Default 60 seconds; the first player picks 30, 60 or 90.
 - **Hit by an obstacle:** back to the start. No lives, nobody is out.
 - **No bumping:** players pass through each other.
 - **Controls:** Swipe or Arrows (big tap buttons), picked on each phone. Tilt may come in L4.
@@ -86,10 +86,11 @@ Difficulty: **easy**, the simplest after Pong.
 **Milestones:**
 - **L1. Hop around** ✔ DONE (Dec 16, 2026): pick Lane Dash in the lobby; each swipe or arrow tap hops your square one space on the TV. Reaching the goal scores a crossing.
   ✅ Check: 2 phones, one on Swipe and one on Arrows, both hop all four ways and score a crossing.
-- **L2. Lanes and dodging** (built, testing): moving obstacles in lanes; a hit sends you back to the start.
+- **L2. Lanes and dodging** ✔ DONE (Dec 16, 2026): moving obstacles in lanes; a hit sends you back to the start.
   Also: **hold an arrow to keep hopping** (Greg, Dec 16). After a short pause (about a third of a second), you hop again about every 0.2 seconds until you let go. (Built early, Dec 16.)
   ✅ Check: blocks slide both ways; touching one blinks you back to START (Android buzzes); you can still cross and score.
-- **L3. Full game:** 1-minute timer (host can change), lanes speed up, winner screen, play again.
+- **L3. Full game** (built, testing): 60-second round (first player picks 30, 60 or 90 seconds), lanes speed up to 50% faster by the end, winner or tie shown, play again.
+  ✅ Check: a full 30-second round ends on its own, shows the right winner on TV and phones, and Play again starts a new round.
 - **L4. Polish:** neon look, sounds, phone buzz on a hit, maybe tilt.
 
 ### Later: Game #3, Bounce Invaders (working title), concept only

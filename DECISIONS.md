@@ -6,6 +6,12 @@ Newest at the top. One entry per meaningful choice: what was decided, and why.
 
 
 
+
+## 2026-12-16: Lane Dash full game (L3)
+- **Round length: 30, 60 or 90 seconds,** picked by the first player; 60 is the default (Greg's pick, short party rounds).
+- **Lanes speed up through the round,** ending 50% faster than they start.
+- **Most crossings wins; equal top scores are shown as a tie.**
+
 ## 2026-12-16: Full-screen arrows; slower, roomier lanes (Lane Dash)
 - **Arrows now fill the whole phone,** split into 4 triangles like an X: tap the top, bottom, left or right part. Greg found small buttons hard to hit without looking at the phone.
 - **Blocks are slower (about 40%) with wider gaps,** after Greg found the first version too fast and crowded.
