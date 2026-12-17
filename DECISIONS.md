@@ -2,6 +2,11 @@
 
 Newest at the top. One entry per meaningful choice: what was decided, and why.
 
+## 2026-12-16: Keep players' lobby slots when a phone naps
+- **Problem found in testing:** player 1 was dropped from the lobby a few seconds after player 2 joined. Phones pause web pages when the screen dims or you switch apps, so the "I'm here" signal stopped.
+- **Fix:** phones ask to keep the screen awake, and rejoin automatically, by name, when the page comes back. The lobby now holds a dropped player's slot for 1 minute instead of freeing it at once.
+- **Side effect:** two players can't use the same name, since a name is how a player gets their slot back.
+
 ## 2026-12-12: Lobby rules (M2)
 - **New players join only in the lobby.** A player who drops mid-game can rejoin and gets their slot back, matched by name. This keeps games fair and the code simple.
 - **The first player to join presses Start on their phone,** so nobody has to walk to the laptop. Enter on the laptop also works.
