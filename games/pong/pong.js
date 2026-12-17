@@ -10,7 +10,8 @@ const SPEEDUP = 1.06, MAX_SPEED = 1500;  // +6% per paddle hit (decided Dec 16)
 const SQUARE_MAX_SPEED = 1050;
 const MIN_ANGLE = 0.26;                  // ~15°: no dead-straight returns (decided Dec 16)
 const MAX_ANGLE = 1.0;                   // ~57°: hitting the paddle's very end
-export const WIN_SCORE = 7;              // first to 7 wins (decided Dec 16; settings screen in M6)
+export const WIN_SCORE = 7;              // default; the first player can change it in the lobby (M6)
+export const SPEEDS = { slow: 0.8, normal: 1, fast: 1.2 }; // ball speed setting (M6)
 const SERVE_DELAY = 1.2;                 // seconds of pause before each serve
 
 // The four walls, in lobby slot order. "normal" points from the wall into the court.
@@ -23,12 +24,28 @@ const WALLS = [
 ];
 
 // players: the lobby's player list (slot i plays on WALLS[i]; null = empty wall, which bounces).
-export function createPong(players, { onGameOver }) {
+// onEvent(type, info) reports moments for sounds and phone buzzes:
+//   'paddle' {wall}, 'wall', 'point' {scorer, loser}, 'win' {winner}.
+// settings: { winScore, speed } chosen in the lobby.
+export function createPong(players, { onGameOver, onEvent = () => {}, settings = {} }) {
+  const winScore = settings.winScore || WIN_SCORE;
+  const speedMult = SPEEDS[settings.speed] || 1;
   // Two players (left + right only): wide court. Three or four: square court (decided Dec 16).
   const square = !!(players[2] || players[3]);
   const W = square ? 900 : 1600, H = 900;
-  const startSpeed = square ? SQUARE_START_SPEED : START_SPEED;
-  const maxSpeed = square ? SQUARE_MAX_SPEED : MAX_SPEED;
+  const startSpeed = (square ? SQUARE_START_SPEED : START_SPEED) * speedMult;
+  const maxSpeed = (square ? SQUARE_MAX_SPEED : MAX_SPEED) * speedMult;
+
+  // Neon effects: a fading trail behind the ball, spark bursts, and a screen flash on points.
+  const trail = [];       // recent ball positions
+  const sparks = [];      // {x, y, vx, vy, life, color}
+  let flash = 0, flashColor = '#fff';
+  function burst(x, y, color, count) {
+    for (let k = 0; k < count; k++) {
+      const a = Math.random() * Math.PI * 2, v = 150 + Math.random() * 350;
+      sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0.5 + Math.random() * 0.4, color });
+    }
+  }
   const sides = [0, 1, 2, 3].map((i) => players[i] || null);
   const active = [0, 1, 2, 3].filter((i) => sides[i]);
   const len = (i) => (WALLS[i].axis === 'y' ? H : W);          // length of wall i
@@ -62,12 +79,18 @@ export function createPong(players, { onGameOver }) {
   // Ball got past wall i's paddle. The last player to touch it scores (decided Dec 16, option A).
   // Nobody scores if no one touched it, or if it went into the toucher's own wall.
   function missed(i) {
-    ball.vx = ball.vy = 0; ball.x = W / 2; ball.y = H / 2;
+    const scorer = lastTouch !== null && lastTouch !== i ? lastTouch : null;
+    burst(ball.x, ball.y, sides[i].color, 40);
+    flash = 1; flashColor = scorer !== null ? sides[scorer].color : '#ffffff';
+    ball.vx = ball.vy = 0; ball.x = W / 2; ball.y = H / 2; trail.length = 0;
     serveTo = i;
-    if (lastTouch !== null && lastTouch !== i) {
-      score[lastTouch]++;
-      if (score[lastTouch] >= WIN_SCORE) { winner = lastTouch; onGameOver(sides[winner]); return; }
+    if (scorer !== null) {
+      score[scorer]++;
+      if (score[scorer] >= winScore) {
+        winner = scorer; onEvent('win', { winner: sides[winner] }); onGameOver(sides[winner]); return;
+      }
     }
+    onEvent('point', { scorer: scorer !== null ? sides[scorer] : null, loser: sides[i] });
     wait = SERVE_DELAY;
   }
 
@@ -79,6 +102,8 @@ export function createPong(players, { onGameOver }) {
     ball.speed = Math.min(ball.speed * SPEEDUP, maxSpeed);
     lastTouch = i;
     launch(i, angle);
+    burst(ball.x, ball.y, sides[i].color, 14);
+    onEvent('paddle', { player: sides[i] });
   }
 
   return {
@@ -92,10 +117,18 @@ export function createPong(players, { onGameOver }) {
     },
 
     update(dt) {
-      if (winner !== null) return;
+      // Effects keep animating even between points.
+      for (const sp of sparks) { sp.x += sp.vx * dt; sp.y += sp.vy * dt; sp.vx *= 0.94; sp.vy *= 0.94; sp.life -= dt; }
+      for (let k = sparks.length - 1; k >= 0; k--) if (sparks[k].life <= 0) sparks.splice(k, 1);
+      flash = Math.max(0, flash - dt * 2.5);
+      if (winner !== null) {   // celebrate: keep throwing sparks in the winner's color
+        if (Math.random() < 0.3) burst(Math.random() * W, Math.random() * H, sides[winner].color, 12);
+        return;
+      }
       if (wait > 0) { wait -= dt; if (wait <= 0) serve(); return; }
       const before = [0, 1, 2, 3].map(dist);
       ball.x += ball.vx * dt; ball.y += ball.vy * dt;
+      trail.push({ x: ball.x, y: ball.y }); if (trail.length > 14) trail.shift();
       const r = BALL / 2;
 
       for (let i = 0; i < 4; i++) {
@@ -108,6 +141,7 @@ export function createPong(players, { onGameOver }) {
           if (d - r < 0) {
             if (w.nx) { ball.vx = -ball.vx; ball.x = w.nx > 0 ? r : W - r; }
             else      { ball.vy = -ball.vy; ball.y = w.ny > 0 ? r : H - r; }
+            onEvent('wall');
           }
           continue;
         }
@@ -170,10 +204,25 @@ export function createPong(players, { onGameOver }) {
         ctx.globalAlpha = 1;
       });
 
+      // Sparks.
+      for (const sp of sparks) {
+        ctx.globalAlpha = Math.max(0, Math.min(1, sp.life * 2));
+        ctx.fillStyle = ctx.shadowColor = sp.color; ctx.shadowBlur = 15;
+        ctx.fillRect(sp.x - 3, sp.y - 3, 6, 6);
+      }
+      ctx.globalAlpha = 1;
+
       if (winner === null) {
-        // Ball, tinted the color of whoever touched it last.
+        // Ball and its fading trail, tinted the color of whoever touched it last.
         const c = lastTouch !== null ? sides[lastTouch].color : '#ffffff';
-        ctx.fillStyle = ctx.shadowColor = c; ctx.shadowBlur = 30;
+        ctx.fillStyle = ctx.shadowColor = c;
+        trail.forEach((t, k) => {
+          const f = (k + 1) / trail.length;
+          ctx.globalAlpha = f * 0.45; ctx.shadowBlur = 10;
+          const sz = BALL * (0.4 + 0.6 * f);
+          ctx.fillRect(t.x - sz / 2, t.y - sz / 2, sz, sz);
+        });
+        ctx.globalAlpha = 1; ctx.shadowBlur = 35;
         ctx.fillRect(ball.x - BALL / 2, ball.y - BALL / 2, BALL, BALL);
       } else {
         // Winner banner.
@@ -182,6 +231,11 @@ export function createPong(players, { onGameOver }) {
         ctx.font = `bold ${square ? 80 : 110}px system-ui, sans-serif`; ctx.fillText(p.name + ' wins!', W / 2, H / 2 + 20);
         ctx.font = `${square ? 28 : 36}px system-ui, sans-serif`; ctx.fillStyle = '#fff'; ctx.shadowBlur = 0;
         ctx.fillText('First player taps Play again (or press Enter)', W / 2, H / 2 + 80);
+      }
+      // Point flash: the whole court glows briefly in the scorer's color.
+      if (flash > 0) {
+        ctx.globalAlpha = flash * 0.25; ctx.fillStyle = flashColor; ctx.shadowBlur = 0;
+        ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1;
       }
       ctx.restore();
     },

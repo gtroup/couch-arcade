@@ -2,6 +2,13 @@
 
 Newest at the top. One entry per meaningful choice: what was decided, and why.
 
+## 2026-12-16: Neon polish (M6)
+- **No 3-2-1 countdown before serves** (Greg's call). The short pause before each serve stays.
+- **Effects:** a fading trail behind the ball, spark bursts on hits and points, a quick court flash in the scorer's color, and fireworks for the winner.
+- **Sounds are generated in code on the TV**, so there are no sound files to find or license. Browsers block sound until someone clicks or presses a key on the TV page, so the TV shows a reminder until then.
+- **Phone buzz:** short on your paddle hit, longer when the ball gets past you. **Android only:** iPhones don't let web pages vibrate.
+- **Settings on the first player's phone in the lobby:** points to win (3, 5, 7, 11) and ball speed (Slow, Normal, Fast = 80%, 100%, 120%). The TV and the other phones show the current choice.
+
 ## 2026-12-16: Control choices (M5)
 - **Started M5 before the M4 3-player check.** Greg will test 3 players when 3 phones are together. M4 and M5 don't affect each other.
 - **Two controls: Slider and Tilt. Up/down arrow buttons dropped** (Greg's call). The plan's "buttons" option is removed.

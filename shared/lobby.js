@@ -84,7 +84,7 @@ export function createLobby({ onReady, onChange, onStart, onInput }) {
       p.lastSeen = Date.now();
       if (data.type === 'ping') return;
       if (data.type === 'start') { if (p === leader()) start(); return; }
-      if (started) onInput(p, data);
+      onInput(p, data); // game inputs, and lobby extras like settings (the TV page decides)
     },
   });
 
@@ -93,6 +93,8 @@ export function createLobby({ onReady, onChange, onStart, onInput }) {
     start,
     // Send a message from the game to every connected phone (e.g. "game over").
     broadcast(msg) { for (const p of connected()) p.conn.send(msg); },
+    // Send a message to one player's phone (e.g. a buzz).
+    sendTo(p, msg) { if (p && p.connected) p.conn.send(msg); },
     // True if this player is the one who can press Start / Play again.
     isLeader(p) { return p === leader(); },
     backToLobby() {
