@@ -4,6 +4,16 @@ Newest at the top. One entry per meaningful choice: what was decided, and why.
 
 
 
+
+
+## 2026-12-16: Full-screen arrows; slower, roomier lanes (Lane Dash)
+- **Arrows now fill the whole phone,** split into 4 triangles like an X: tap the top, bottom, left or right part. Greg found small buttons hard to hit without looking at the phone.
+- **Blocks are slower (about 40%) with wider gaps,** after Greg found the first version too fast and crowded.
+
+## 2026-12-16: Always load fresh game files
+- **Problem:** after merging L2, the laptop kept showing the old Lane Dash even after Ctrl+F5, because the browser reused saved copies of the game files.
+- **Fix:** the TV and phone pages now ask for fresh copies of every game file on each load, so a normal refresh shows updates (once GitHub Pages has published them, about 1 to 4 minutes). The files are tiny, so this costs nothing noticeable.
+
 ## 2026-12-16: Hold an arrow to hop repeatedly (Lane Dash)
 - **Holding an arrow button keeps hopping,** so you can cross several lanes in a row without tapping each time (Greg's ask). A short pause before repeating stops a normal tap from turning into two hops. Built in L2.
 

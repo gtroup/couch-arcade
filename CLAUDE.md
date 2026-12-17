@@ -31,3 +31,4 @@ Talk to them in plain English. Explain choices in one or two sentences. Skip jar
 - Local testing: run a simple local server. Phones on the same Wi-Fi can open the laptop's address.
   Use the GitHub Pages address for anything needing HTTPS (tilt).
 - Comment code briefly so the user can follow the logic.
+- New .js module files must be added to the file list at the top of tv.html and controller.html (it makes browsers fetch fresh copies on every load).

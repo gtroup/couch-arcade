@@ -5,6 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <title>Couch Arcade – Controller</title>
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <!-- Always load the newest game files: each visit asks for fresh copies, so a normal refresh shows updates. -->
+  <script>
+    (function () {
+      const files = ['shared/connection.js', 'shared/controls.js', 'shared/lobby.js', 'shared/sound.js',
+                     'games/pong/pong.js', 'games/lanedash/lanedash.js'];   // add new game files here
+      const v = Date.now(), imports = {};
+      for (const f of files) imports['./' + f] = './' + f + '?v=' + v;
+      const map = document.createElement('script');
+      map.type = 'importmap';
+      map.textContent = JSON.stringify({ imports });
+      document.currentScript.after(map);
+    })();
+  </script>
   <style>
     html, body { margin: 0; height: 100%; background: #05010f; color: #fff;
                  font-family: system-ui, sans-serif; user-select: none; }
@@ -40,14 +53,16 @@
                 background: transparent; color: inherit; border: 2px solid currentColor; }
     #pad.tilt #recenter { display: block; }
     /* Hop pad (Lane Dash): swipe anywhere, or tap the big arrows. */
-    #hopPad { display: none; position: absolute; inset: 0; touch-action: none; border: 3px solid #0ff;
+    #hopPad { display: none; position: absolute; inset: 0; touch-action: none; -webkit-touch-callout: none; -webkit-user-select: none; border: 3px solid #0ff;
               box-shadow: inset 0 0 40px #0ff; flex-direction: column; align-items: center; justify-content: center; }
     #hopHint { position: absolute; top: 2vh; width: 100%; text-align: center; font-size: 1.2rem; opacity: 0.8; }
-    #arrows { display: none; grid-template-columns: repeat(3, 28vw); grid-template-rows: repeat(3, 28vw); gap: 2vw; }
-    #hopPad.arrows #arrows { display: grid; }
-    #arrows button { -webkit-touch-callout: none; -webkit-user-select: none; margin: 0; font-size: 3rem; padding: 0; background: transparent; color: inherit;
-                     border: 3px solid currentColor; box-shadow: 0 0 16px currentColor; }
-    #arrows button:active { background: currentColor; }
+    /* Arrows: the whole screen is split into 4 triangles (an X). Tap a triangle to hop that way. */
+    #arrows { display: none; position: absolute; inset: 0; pointer-events: none; }
+    #hopPad.arrows #arrows { display: block; }
+    #arrows svg { width: 100%; height: 100%; }
+    #arrows .zone { fill: currentColor; opacity: 0; }
+    #arrows .zone.lit { opacity: 0.35; }
+    #arrows text { fill: currentColor; font-size: 14px; text-anchor: middle; dominant-baseline: middle; }
     #swipeArt { font-size: 6rem; opacity: 0.5; pointer-events: none; }
     #hopPad.arrows #swipeArt { display: none; }
     #overScreen h2 { font-size: 2.4rem; }
@@ -102,9 +117,12 @@
   <div id="pad"><div id="padHint">Drag up and down to move your paddle</div><div id="knob"></div><button id="recenter">Re-center tilt</button></div>
   <!-- Screen 3b: playing Lane Dash. -->
   <div id="hopPad"><div id="hopHint">Swipe to hop. Up = forward.</div><div id="swipeArt">👆</div>
-    <div id="arrows"><span></span><button data-dir="up">▲</button><span></span>
-      <button data-dir="left">◀</button><span></span><button data-dir="right">▶</button>
-      <span></span><button data-dir="down">▼</button><span></span></div></div>
+    <div id="arrows"><svg viewBox="0 0 100 100" preserveAspectRatio="none">
+      <polygon class="zone" data-dir="up" points="0,0 100,0 50,50"/><polygon class="zone" data-dir="down" points="0,100 100,100 50,50"/>
+      <polygon class="zone" data-dir="left" points="0,0 0,100 50,50"/><polygon class="zone" data-dir="right" points="100,0 100,100 50,50"/>
+      <line x1="0" y1="0" x2="100" y2="100" stroke="currentColor" stroke-width="0.6"/><line x1="100" y1="0" x2="0" y2="100" stroke="currentColor" stroke-width="0.6"/>
+      <text x="50" y="16">▲</text><text x="50" y="86">▼</text><text x="14" y="50">◀</text><text x="86" y="50">▶</text>
+    </svg></div></div>
   <!-- Screen 4: game over -->
   <div id="overScreen" class="screen">
     <h2 id="winner"></h2>
@@ -135,7 +153,7 @@
       localStorage.setItem('hopControl', kind);
       document.querySelectorAll('#hopPicks .pick').forEach((b) => b.classList.toggle('chosen', b.dataset.kind === kind));
       $('hopPad').classList.toggle('arrows', kind === 'arrows');
-      $('hopHint').textContent = kind === 'arrows' ? 'Tap an arrow to hop. ▲ = forward.' : 'Swipe to hop. Up = forward.';
+      $('hopHint').textContent = kind === 'arrows' ? 'Tap the top, bottom, left or right of the screen. Hold to keep hopping.' : 'Swipe to hop. Up = forward.';
     }
     document.querySelectorAll('#hopPicks .pick').forEach((b) => b.onclick = () => pickHop(b.dataset.kind));
     // Show the lobby pieces that fit the chosen game.
@@ -284,17 +302,22 @@
     // Holding an arrow keeps hopping: one hop right away, then after a short pause, one every 0.2s.
     let holdTimer = null;
     const stopHold = () => { clearTimeout(holdTimer); clearInterval(holdTimer); holdTimer = null; };
-    document.querySelectorAll('#arrows button').forEach((b) => {
-      b.onpointerdown = (e) => {
-        e.preventDefault();
-        b.setPointerCapture(e.pointerId);   // keep getting events even if the finger slides a bit
-        stopHold();
-        sendHop(b.dataset.dir);
-        holdTimer = setTimeout(() => { holdTimer = setInterval(() => sendHop(b.dataset.dir), 200); }, 330);
-      };
-      b.onpointerup = b.onpointercancel = b.onlostpointercapture = stopHold;
-      b.oncontextmenu = (e) => e.preventDefault();   // stop the phone's long-press menu
+    // Which quarter of the screen a finger is in: compare it to the screen's two diagonals.
+    function quarter(e) {
+      const x = e.clientX / innerWidth - 0.5, y = e.clientY / innerHeight - 0.5;
+      return Math.abs(x) > Math.abs(y) ? (x > 0 ? 'right' : 'left') : (y > 0 ? 'down' : 'up');
+    }
+    const light = (dir) => document.querySelectorAll('#arrows .zone').forEach((z) => z.classList.toggle('lit', z.dataset.dir === dir));
+    $('hopPad').addEventListener('pointerdown', (e) => {
+      if (hopControl !== 'arrows') return;
+      e.preventDefault();
+      const dir = quarter(e);
+      stopHold(); light(dir);
+      sendHop(dir);
+      holdTimer = setTimeout(() => { holdTimer = setInterval(() => sendHop(dir), 200); }, 330);
     });
+    for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) $('hopPad').addEventListener(ev, () => { stopHold(); light(null); });
+    $('hopPad').oncontextmenu = (e) => e.preventDefault();   // stop the phone's long-press menu
     document.querySelectorAll('#gameOpts button').forEach((b) => b.onclick = () => send({ type: 'settings', game: b.dataset.v }));
 
     $('recenter').onclick = () => tilt && tilt.recenter();

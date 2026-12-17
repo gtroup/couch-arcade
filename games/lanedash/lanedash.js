@@ -12,10 +12,10 @@ const START_COLS = [3, 11, 5, 9];
 
 // The middle rows are lanes of sliding blocks. Lanes alternate direction.
 // speed: squares per second. len: block length in squares. gap: empty squares between blocks.
-const LANES = [
-  { speed: 1.6, len: 2, gap: 4 }, { speed: 2.2, len: 1, gap: 3 }, { speed: 1.2, len: 3, gap: 4 },
-  { speed: 2.8, len: 1, gap: 4 }, { speed: 1.8, len: 2, gap: 3 }, { speed: 2.4, len: 2, gap: 5 },
-  { speed: 1.4, len: 3, gap: 3 }, { speed: 3.0, len: 1, gap: 3 }, { speed: 2.0, len: 2, gap: 4 },
+const LANES = [   // slowed down and spaced out after Greg's first try (was too fast and crowded)
+  { speed: 1.0, len: 2, gap: 6 }, { speed: 1.3, len: 1, gap: 5 }, { speed: 0.8, len: 2, gap: 6 },
+  { speed: 1.6, len: 1, gap: 6 }, { speed: 1.1, len: 2, gap: 5 }, { speed: 1.4, len: 2, gap: 7 },
+  { speed: 0.9, len: 3, gap: 6 }, { speed: 1.7, len: 1, gap: 5 }, { speed: 1.2, len: 2, gap: 6 },
 ];
 const SAFE_AFTER_HIT = 0.8;  // seconds a player can't be hit again after being sent back
 const HITBOX = 0.35;         // how far (in squares) from a player's center a block must reach to hit
