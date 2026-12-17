@@ -66,13 +66,13 @@
 
     // Game settings, chosen on the first player's phone in the lobby (M6).
     // game: which game to play ('pong' or 'lanedash'), also picked by the first player.
-    const settings = { game: 'pong', winScore: WIN_SCORE, speed: 'normal' };
+    const settings = { game: 'pong', winScore: WIN_SCORE, speed: 'normal', seconds: 60 };  // seconds: Lane Dash round (30, 60 or 90)
     const GAME_NAMES = { pong: 'Pong', lanedash: 'Lane Dash' };
     const SPEED_NAMES = { slow: 'Slow', normal: 'Normal', fast: 'Fast' };
     function showSettings() {
       document.getElementById('settings').textContent = settings.game === 'pong'
         ? `Pong · First to ${settings.winScore} points · ${SPEED_NAMES[settings.speed]} ball`
-        : GAME_NAMES[settings.game];
+        : `Lane Dash · ${settings.seconds}-second round`;
       if (typeof lobby !== 'undefined') lobby.broadcast({ type: 'settings', ...settings });
     }
 
@@ -112,6 +112,13 @@
       gameOver = false;
       if (settings.game === 'lanedash') {
         game = createLaneDash(players, {
+          settings,
+          onGameOver(winners) {
+            gameOver = true;
+            sounds.win();
+            const names = winners.map((p) => p.name);
+            lobby.broadcast({ type: 'gameover', text: names.length > 1 ? `Tie: ${names.join(' & ')}!` : `${names[0]} wins!` });
+          },
           onEvent(type, info) {
             if (type === 'hop') sounds.wall();
             if (type === 'hit') { sounds.miss(); lobby.sendTo(info.player, { type: 'buzz', ms: 300 }); }
@@ -158,6 +165,7 @@
           if (started || !lobby.isLeader(p)) return;
           if ([3, 5, 7, 11].includes(data.winScore)) settings.winScore = data.winScore;
           if (data.speed in SPEED_NAMES) settings.speed = data.speed;
+          if ([30, 60, 90].includes(data.seconds)) settings.seconds = data.seconds;
           if (data.game in GAME_NAMES) { settings.game = data.game; render(players, started); }
           showSettings();
           return;

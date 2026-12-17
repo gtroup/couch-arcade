@@ -22,7 +22,12 @@ const HITBOX = 0.35;         // how far (in squares) from a player's center a bl
 
 // players: the lobby's player list (null = empty slot).
 // onEvent(type, info) reports moments for sounds and buzzes: 'hop' {player}, 'cross' {player}.
-export function createLaneDash(players, { onEvent = () => {} } = {}) {
+const END_SPEEDUP = 1.5;     // lanes end the round 50% faster than they start (decided Dec 16)
+
+// settings.seconds: round length. onGameOver(winners) gets the player(s) with the most crossings.
+export function createLaneDash(players, { onEvent = () => {}, onGameOver = () => {}, settings = {} } = {}) {
+  const roundTime = settings.seconds || 60;
+  let timeLeft = roundTime, over = false;
   const racers = players.map((p, i) => p && {
     player: p, col: START_COLS[i], row: 0,
     fromCol: START_COLS[i], fromRow: 0, t: 1,   // t: hop animation progress, 0..1
@@ -61,7 +66,17 @@ export function createLaneDash(players, { onEvent = () => {} } = {}) {
     },
 
     update(dt) {
-      for (const lane of lanes) lane.offset += lane.speed * dt;
+      if (over) return;
+      timeLeft = Math.max(0, timeLeft - dt);
+      if (timeLeft === 0) {
+        over = true;
+        const best = Math.max(...racers.map((r) => r.crossings));
+        onGameOver(racers.filter((r) => r.crossings === best).map((r) => r.player));
+        return;
+      }
+      // Lanes speed up steadily: normal speed at the start, END_SPEEDUP times faster at the end.
+      const boost = 1 + (END_SPEEDUP - 1) * (1 - timeLeft / roundTime);
+      for (const lane of lanes) lane.offset += lane.speed * boost * dt;
       for (const r of racers) {
         r.safe = Math.max(0, r.safe - dt);
         // Hit check, using where the player is right now (also mid-hop).
@@ -139,6 +154,11 @@ export function createLaneDash(players, { onEvent = () => {} } = {}) {
         ctx.textAlign = 'center';
         ctx.fillText(`${r.player.name}: ${r.crossings}`, sw * (k + 1) / (racers.length + 1), sh * 0.05);
       });
+      // Countdown clock, top right. Turns pink in the last 10 seconds.
+      const secs = Math.ceil(timeLeft);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = ctx.shadowColor = secs <= 10 ? '#f0f' : '#fff'; ctx.shadowBlur = 15;
+      ctx.fillText(`${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`, sw * 0.97, sh * 0.05);
       ctx.shadowBlur = 0;
     },
   };
