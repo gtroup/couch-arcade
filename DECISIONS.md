@@ -10,7 +10,7 @@ Newest at the top. One entry per meaningful choice: what was decided, and why.
 
 ## 2026-12-16: Lane Dash polish (L4)
 - **Difficulty setting:** Easy (blocks 25% slower), Normal, Hard (30% faster). The first player picks it in the lobby.
-- **Green ride blocks:** about 1 in 4 blocks, at random. Standing on one carries you safely. If it carries you to the screen edge, you're dropped off with no penalty.
+- **Green ride blocks:** about 1 in 4 blocks, at random. Standing on one carries you safely. If it carries you to the screen edge, that counts as a hit and you go back to START (Greg changed this Dec 16; first version dropped you off safely).
 - **Sparks** on hits and crossings. **No hop trail and no tilt** for Lane Dash (Greg's call; full-screen arrows work better).
 - **Better art later:** the game rules and the drawing are separate, so a later art pass can replace the blocks with more interesting things without touching the rules.
 

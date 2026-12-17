@@ -121,11 +121,16 @@ export function createLaneDash(players, { onEvent = () => {}, onGameOver = () =>
           sendBack(r);
           continue;
         }
-        // Standing on a green block: it carries you. At the screen edge you're dropped off, no penalty.
+        // Standing on a green block: it carries you. Carried off the screen edge counts as a hit (Greg, Dec 16).
         if (at === 'ride' && r.t >= 1) {
           const moved = r.col + lane.speed * diff * boost * lane.dir * dt;
-          r.col = r.fromCol = Math.max(0, Math.min(COLS - 1, moved));
-          if (r.col !== moved) r.safe = Math.max(r.safe, 0.5);   // short grace to hop clear at the edge
+          if (moved < 0 || moved > COLS - 1) {
+            burst(...centerOf(r), '#ff5a3c', 24);
+            onEvent('hit', { player: r.player });
+            sendBack(r);
+            continue;
+          }
+          r.col = r.fromCol = moved;
         }
         if (r.t >= 1) continue;
         r.t = Math.min(1, r.t + dt / HOP_TIME);

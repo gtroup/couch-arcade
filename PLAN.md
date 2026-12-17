@@ -92,7 +92,7 @@ Difficulty: **easy**, the simplest after Pong.
 - **L3. Full game** ✔ DONE (Dec 16, 2026): 60-second round (first player picks 30, 60 or 90 seconds), lanes speed up to 50% faster by the end, winner or tie shown, play again.
   ✅ Check: a full 30-second round ends on its own, shows the right winner on TV and phones, and Play again starts a new round.
 - **L4. Polish** (built, testing): difficulty setting (Easy / Normal / Hard), green ride blocks (about 1 in 4), sparks on hits and crossings. No tilt, no hop trail (Greg, Dec 16).
-  ✅ Check: Easy and Hard feel clearly different; you can ride a green block and hop off; riding to the edge drops you off safely.
+  ✅ Check: Easy and Hard feel clearly different; you can ride a green block and hop off; riding to the edge sends you back to START.
 
 ### Later: Game #3, Bounce Invaders (working title), concept only
 Difficulty: **easy-medium.**
