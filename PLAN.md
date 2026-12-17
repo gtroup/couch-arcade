@@ -91,8 +91,10 @@ Difficulty: **easy**, the simplest after Pong.
   ✅ Check: blocks slide both ways; touching one blinks you back to START (Android buzzes); you can still cross and score.
 - **L3. Full game** ✔ DONE (Dec 16, 2026): 60-second round (first player picks 30, 60 or 90 seconds), lanes speed up to 50% faster by the end, winner or tie shown, play again.
   ✅ Check: a full 30-second round ends on its own, shows the right winner on TV and phones, and Play again starts a new round.
-- **L4. Polish** (built, testing): difficulty setting (Easy / Normal / Hard), green ride blocks (about 1 in 4), sparks on hits and crossings. No tilt, no hop trail (Greg, Dec 16).
+- **L4. Polish** ✔ DONE (Dec 16, 2026): difficulty setting (Easy / Normal / Hard), green ride blocks (about 1 in 4), sparks on hits and crossings. No tilt, no hop trail (Greg, Dec 16).
   ✅ Check: Easy and Hard feel clearly different; you can ride a green block and hop off; riding to the edge sends you back to START.
+
+**Lane Dash is COMPLETE (Dec 16, 2026).** Later, optional: an art pass that turns the blocks into more interesting things (rules stay the same).
 
 ### Later: Game #3, Bounce Invaders (working title), concept only
 Difficulty: **easy-medium.**
