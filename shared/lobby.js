@@ -9,7 +9,8 @@ export const SLOTS = [
   { wall: 'left',   color: '#39ff14', colorName: 'Green' },
   { wall: 'right',  color: '#ffd700', colorName: 'Gold' },
 ];
-const DROP_AFTER_MS = 6000; // phones send a heartbeat every 2s; silence this long = dropped
+const DROP_AFTER_MS = 6000;  // phones send a heartbeat every 2s; silence this long = dropped
+const FREE_AFTER_MS = 60000; // in the lobby, a dropped player's slot is held this long for them
 
 // onChange(players, started) redraws the screen; onStart() begins the game;
 // onInput(player, data) gets every other phone message during play.
@@ -36,8 +37,9 @@ export function createLobby({ onReady, onChange, onStart, onInput }) {
 
   function hello(conn, name) {
     name = String(name || 'Player').trim().slice(0, 12) || 'Player';
-    // Rejoin: a dropped player with the same name gets their old slot back.
-    let i = players.findIndex((p) => p && !p.connected && p.name.toLowerCase() === name.toLowerCase());
+    // Rejoin: a player with the same name gets their old slot back. This also covers a phone
+    // that reconnects before the TV noticed it was gone (the old connection is replaced).
+    let i = players.findIndex((p) => p && p.name.toLowerCase() === name.toLowerCase());
     if (i === -1) {
       // New players can only join before the game starts (decided Dec 12).
       if (started) return conn.send({ type: 'refused', reason: 'The game has already started. Wait for the next one.' });
@@ -52,14 +54,17 @@ export function createLobby({ onReady, onChange, onStart, onInput }) {
   function drop(p) {
     if (!p || !p.connected) return;
     p.connected = false;
-    // In the lobby a dropped player's slot is freed. Mid-game it's kept for rejoining.
-    if (!started) players[p.slot] = null;
+    p.droppedAt = Date.now(); // slot is held for them (see FREE_AFTER_MS)
     update();
   }
 
   // Check for silent phones (closed tab, screen locked, out of range).
   setInterval(() => {
     for (const p of connected()) if (Date.now() - p.lastSeen > DROP_AFTER_MS) drop(p);
+    // In the lobby, free a slot whose player has been gone a full minute. Mid-game it's kept.
+    if (!started) players.forEach((p, i) => {
+      if (p && !p.connected && Date.now() - p.droppedAt > FREE_AFTER_MS) { players[i] = null; update(); }
+    });
   }, 1000);
 
   function start() {
@@ -71,7 +76,7 @@ export function createLobby({ onReady, onChange, onStart, onInput }) {
 
   hostRoom({
     onReady,
-    onLeave: (conn) => drop(find(conn)),
+    onLeave: (conn) => drop(find(conn)), // find() only matches the player's current connection
     onMessage(conn, data) {
       if (data.type === 'hello') return hello(conn, data.name);
       const p = find(conn);
