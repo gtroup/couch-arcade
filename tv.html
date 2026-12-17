@@ -6,6 +6,19 @@
   <title>Couch Arcade – TV</title>
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+  <!-- Always load the newest game files: each visit asks for fresh copies, so a normal refresh shows updates. -->
+  <script>
+    (function () {
+      const files = ['shared/connection.js', 'shared/controls.js', 'shared/lobby.js', 'shared/sound.js',
+                     'games/pong/pong.js', 'games/lanedash/lanedash.js'];   // add new game files here
+      const v = Date.now(), imports = {};
+      for (const f of files) imports['./' + f] = './' + f + '?v=' + v;
+      const map = document.createElement('script');
+      map.type = 'importmap';
+      map.textContent = JSON.stringify({ imports });
+      document.currentScript.after(map);
+    })();
+  </script>
   <style>
     html, body { margin: 0; height: 100%; background: #05010f; color: #fff;
                  font-family: system-ui, sans-serif; overflow: hidden; }
