@@ -14,7 +14,7 @@ A small system for party games that show on the TV and use phones as controllers
 | Built as | Plain web pages (HTML + JavaScript). Any device that can open a web address can be the TV. |
 | Getting it on the TV | HDMI cable from the laptop (Greg's TVs can't cast a Chrome tab). Maybe the TV browser later. The game code doesn't change. |
 | Players | Up to 4 |
-| Controls | Each player picks: drag slider, up/down buttons, or tilt |
+| Controls | Each player picks: drag slider or tilt (buttons dropped Dec 16) |
 | Pong arena | Square, one paddle per wall. Empty walls are solid and bounce the ball. |
 | Winning | First to a set score (host picks the number) |
 | Look | Neon arcade glow |
@@ -55,7 +55,7 @@ Each milestone ends with something you can **see and test yourself**. Don't star
 - ✅ Check: a 3-player game works (one solid wall).
 
 ### M5. Control choices
-- Phone screen lets each player pick slider, buttons, or tilt.
+- Phone screen lets each player pick slider or tilt.
 - ✅ Check: each control type works on an iPhone and an Android if available.
 
 ### M6. Neon polish
