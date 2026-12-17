@@ -3,6 +3,10 @@
 Newest at the top. One entry per meaningful choice: what was decided, and why.
 
 
+
+## 2026-12-16: Hold an arrow to hop repeatedly (Lane Dash)
+- **Holding an arrow button keeps hopping,** so you can cross several lanes in a row without tapping each time (Greg's ask). A short pause before repeating stops a normal tap from turning into two hops. Built in L2.
+
 ## 2026-12-16: Lane Dash rules and controls
 - **Most crossings in a timed round wins. Default round is 1 minute** (Greg's pick), and the host can change it.
 - **Getting hit sends you back to the start.** No lives, so nobody sits out.
