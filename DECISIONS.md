@@ -2,6 +2,13 @@
 
 Newest at the top. One entry per meaningful choice: what was decided, and why.
 
+## 2026-12-16: Four-wall Pong rules (M4)
+- **Scoring: the last player to touch the ball scores** when it gets past anyone's paddle (option A from the plan). Nobody scores if no one touched it, or if it goes into the toucher's own wall. The ball glows in the last toucher's color so everyone can see who's "holding" it.
+- **3 or 4 players play on a square court** in the middle of the TV, so every wall and paddle is the same size. 2 players keep the wide court. Greg raised that a wide court is unfair to top and bottom players.
+- **No dead-straight returns:** every paddle hit leaves at 15° or more, so the ball reaches all walls instead of bouncing between two players.
+- **Serves go diagonally (20° to 40°) toward the player who lost the point.**
+- **Bottom and top players slide left and right on their phone.** Side players slide up and down.
+
 ## 2026-12-16: M3 passed; ball starts 15% faster
 - **M3 passed:** a full two-player game worked on the TV with two phones.
 - **Starting ball speed raised 15%** (600 to 690) after the first playtest felt a bit slow. The speed-up per hit is unchanged.
