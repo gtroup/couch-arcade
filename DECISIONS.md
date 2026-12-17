@@ -4,6 +4,7 @@ Newest at the top. One entry per meaningful choice: what was decided, and why.
 
 ## 2026-12-16: M6 passed; TV options settled (M7)
 - **M6 passed:** effects, sounds, buzz and settings all approved as is.
+- **M4 passed:** a 4-phone game worked (the check asked for 3). All Pong milestones are now done.
 - **M7 result: we use an HDMI cable from the laptop.** Casting a Chrome tab isn't possible on either of Greg's TVs (they only cast from video apps). HDMI has worked smoothly since M1, with no noticeable lag. The TV's own browser wasn't tried. It's optional later, and the game code wouldn't change.
 
 ## 2026-12-16: Neon polish (M6)

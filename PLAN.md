@@ -48,7 +48,7 @@ Each milestone ends with something you can **see and test yourself**. Don't star
 - Slider control only.
 - ✅ Check: play a full game against Lauren.
 
-### M4. Pong, four walls (built; waiting on Greg's 3-player check)
+### M4. Pong, four walls ✔ DONE (Dec 16, 2026, tested with 4 phones)
 - Square arena, up to 4 paddles, empty walls are solid.
 - Scoring rule from "Open questions" decided and built.
 - ✅ Check: a 3-player game works (one solid wall).
