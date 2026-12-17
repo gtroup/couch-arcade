@@ -91,6 +91,10 @@ export function createLobby({ onReady, onChange, onStart, onInput }) {
   // Lets the TV page start the game too (keyboard), and go back to the lobby.
   return {
     start,
+    // Send a message from the game to every connected phone (e.g. "game over").
+    broadcast(msg) { for (const p of connected()) p.conn.send(msg); },
+    // True if this player is the one who can press Start / Play again.
+    isLeader(p) { return p === leader(); },
     backToLobby() {
       started = false;
       players.forEach((p, i) => { if (p && !p.connected) players[i] = null; });

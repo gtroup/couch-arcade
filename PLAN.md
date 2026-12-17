@@ -25,7 +25,7 @@ A small system for party games that show on the TV and use phones as controllers
 
 ## Open questions (decide when we get there)
 - **4-player scoring:** when the ball gets past your paddle, who scores? Proposed: the last player to touch the ball gets the point. Nobody scores if no one touched it.
-- Game settings: target score, ball speed, ball speeding up over time?
+- Game settings: target score, ball speed, ball speeding up over time? *(M3 defaults: first to 7, +6% per hit. Settings screen in M6.)*
 
 ## Milestones
 Each milestone ends with something you can **see and test yourself**. Don't start the next one until the current one passes its checks.
