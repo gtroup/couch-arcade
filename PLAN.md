@@ -87,6 +87,7 @@ Difficulty: **easy**, the simplest after Pong.
 - **L1. Hop around** (built, testing): pick Lane Dash in the lobby; each swipe or arrow tap hops your square one space on the TV. Reaching the goal scores a crossing.
   ✅ Check: 2 phones, one on Swipe and one on Arrows, both hop all four ways and score a crossing.
 - **L2. Lanes and dodging:** moving obstacles in lanes; a hit sends you back to the start.
+  Also: **hold an arrow to keep hopping** (Greg, Dec 16). After a short pause (about a third of a second), you hop again about every 0.2 seconds until you let go.
 - **L3. Full game:** 1-minute timer (host can change), lanes speed up, winner screen, play again.
 - **L4. Polish:** neon look, sounds, phone buzz on a hit, maybe tilt.
 
