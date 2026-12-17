@@ -66,13 +66,14 @@
 
     // Game settings, chosen on the first player's phone in the lobby (M6).
     // game: which game to play ('pong' or 'lanedash'), also picked by the first player.
-    const settings = { game: 'pong', winScore: WIN_SCORE, speed: 'normal', seconds: 60 };  // seconds: Lane Dash round (30, 60 or 90)
+    const settings = { game: 'pong', winScore: WIN_SCORE, speed: 'normal', seconds: 60, difficulty: 'normal' };  // seconds: Lane Dash round (30, 60 or 90)
+    const DIFF_NAMES = { easy: 'Easy', normal: 'Normal', hard: 'Hard' };
     const GAME_NAMES = { pong: 'Pong', lanedash: 'Lane Dash' };
     const SPEED_NAMES = { slow: 'Slow', normal: 'Normal', fast: 'Fast' };
     function showSettings() {
       document.getElementById('settings').textContent = settings.game === 'pong'
         ? `Pong · First to ${settings.winScore} points · ${SPEED_NAMES[settings.speed]} ball`
-        : `Lane Dash · ${settings.seconds}-second round`;
+        : `Lane Dash · ${settings.seconds}-second round · ${DIFF_NAMES[settings.difficulty]}`;
       if (typeof lobby !== 'undefined') lobby.broadcast({ type: 'settings', ...settings });
     }
 
@@ -166,6 +167,7 @@
           if ([3, 5, 7, 11].includes(data.winScore)) settings.winScore = data.winScore;
           if (data.speed in SPEED_NAMES) settings.speed = data.speed;
           if ([30, 60, 90].includes(data.seconds)) settings.seconds = data.seconds;
+          if (data.difficulty in DIFF_NAMES) settings.difficulty = data.difficulty;
           if (data.game in GAME_NAMES) { settings.game = data.game; render(players, started); }
           showSettings();
           return;

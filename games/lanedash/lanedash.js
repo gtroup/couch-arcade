@@ -1,4 +1,5 @@
-// Lane Dash rules and drawing (L2: hop across lanes of moving blocks; a hit sends you back to start).
+// Lane Dash rules and drawing: hop across lanes of moving blocks. Red/orange blocks send you back
+// to start; green blocks are rafts you can ride (L4).
 // Knows nothing about phones: the TV page passes in players and their hops,
 // and calls update() and draw() every frame.
 
@@ -18,6 +19,8 @@ const LANES = [   // slowed down and spaced out after Greg's first try (was too 
   { speed: 0.9, len: 3, gap: 6 }, { speed: 1.7, len: 1, gap: 5 }, { speed: 1.2, len: 2, gap: 6 },
 ];
 const SAFE_AFTER_HIT = 0.8;  // seconds a player can't be hit again after being sent back
+const RIDE_CHANCE = 0.25;    // about 1 in 4 blocks is a green ride block (decided Dec 16)
+export const DIFFICULTY = { easy: 0.75, normal: 1, hard: 1.3 };  // block speed setting (L4)
 const HITBOX = 0.35;         // how far (in squares) from a player's center a block must reach to hit
 
 // players: the lobby's player list (null = empty slot).
@@ -27,6 +30,7 @@ const END_SPEEDUP = 1.5;     // lanes end the round 50% faster than they start (
 // settings.seconds: round length. onGameOver(winners) gets the player(s) with the most crossings.
 export function createLaneDash(players, { onEvent = () => {}, onGameOver = () => {}, settings = {} } = {}) {
   const roundTime = settings.seconds || 60;
+  const diff = DIFFICULTY[settings.difficulty] || 1;
   let timeLeft = roundTime, over = false, result = '', resultColor = '#fff';  // result: winner text shown on the TV
   const racers = players.map((p, i) => p && {
     player: p, col: START_COLS[i], row: 0,
@@ -35,13 +39,34 @@ export function createLaneDash(players, { onEvent = () => {}, onGameOver = () =>
   }).filter(Boolean);
 
   // Lane rows 1..9. Each lane is a moving loop of blocks; offset slides along over time.
-  const lanes = LANES.map((l, k) => ({ ...l, row: k + 1, dir: k % 2 ? -1 : 1, offset: Math.random() * (l.len + l.gap) }));
-  // Is the spot x (in squares, 0 = left edge) inside a block of this lane?
-  function blocked(lane, x) {
-    const period = lane.len + lane.gap;
-    const p = (((x - lane.offset * lane.dir) % period) + period) % period;  // position within one block+gap
-    return p < lane.len + HITBOX || p > period - HITBOX;
+  // Each lane is a loop ("ring") of blocks a bit longer than the screen, so each block keeps its own color.
+  const lanes = LANES.map((l, k) => {
+    const period = l.len + l.gap, count = Math.ceil((COLS + period) / period);
+    const green = Array.from({ length: count }, () => Math.random() < RIDE_CHANCE);
+    return { ...l, row: k + 1, dir: k % 2 ? -1 : 1, period, ring: count * period, green, offset: Math.random() * period };
+  });
+  const mod = (a, n) => ((a % n) + n) % n;
+  // What is at spot x (in squares, 0 = left edge) of this lane? Returns 'ride', 'hit' or null.
+  // A green block must be under the player's middle; a red one only has to touch them (HITBOX).
+  function whatIsAt(lane, x) {
+    const p = mod(x - lane.offset * lane.dir, lane.ring);         // position along the ring
+    const i = Math.floor(p / lane.period), within = p - i * lane.period;
+    if (within < lane.len) return lane.green[i] ? 'ride' : 'hit';
+    // Touching the edge of the next or previous block?
+    const next = (i + 1) % lane.green.length;
+    if (within > lane.period - HITBOX && !lane.green[next]) return 'hit';
+    if (within < lane.len + HITBOX && !lane.green[i]) return 'hit';
+    return null;
   }
+  // Sparks: small glowing bits that fly out on a hit or a crossing (board units).
+  const sparks = [];
+  function burst(x, y, color, count) {
+    for (let k = 0; k < count; k++) {
+      const a = Math.random() * Math.PI * 2, v = 120 + Math.random() * 300;
+      sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0.4 + Math.random() * 0.4, color });
+    }
+  }
+  const centerOf = (r) => [(r.col + 0.5) * CELL, H - (r.row + 0.5) * CELL];
   function sendBack(r) {
     const c = START_COLS[r.player.slot];
     Object.assign(r, { col: c, row: 0, fromCol: c, fromRow: 0, t: 1, safe: SAFE_AFTER_HIT });
@@ -52,10 +77,11 @@ export function createLaneDash(players, { onEvent = () => {}, onGameOver = () =>
     if (r.t < 1) return;                         // still mid-hop; ignore extra swipes
     const d = { up: [0, 1], down: [0, -1], left: [-1, 0], right: [1, 0] }[dir];
     if (!d) return;
-    const col = Math.max(0, Math.min(COLS - 1, r.col + d[0]));
+    const col = Math.max(0, Math.min(COLS - 1, r.col + d[0]));   // col can be fractional after riding
     const row = Math.max(0, Math.min(ROWS - 1, r.row + d[1]));
     if (col === r.col && row === r.row) return;  // edge of the board
-    Object.assign(r, { fromCol: r.col, fromRow: r.row, col, row, t: 0 });
+    // Leaving the lanes (start or goal row): line back up with the squares.
+    Object.assign(r, { fromCol: r.col, fromRow: r.row, col: row === 0 || row === ROWS - 1 ? Math.round(col) : col, row, t: 0 });
     onEvent('hop', { player: r.player });
   }
 
@@ -79,23 +105,34 @@ export function createLaneDash(players, { onEvent = () => {}, onGameOver = () =>
       }
       // Lanes speed up steadily: normal speed at the start, END_SPEEDUP times faster at the end.
       const boost = 1 + (END_SPEEDUP - 1) * (1 - timeLeft / roundTime);
-      for (const lane of lanes) lane.offset += lane.speed * boost * dt;
+      for (const lane of lanes) lane.offset += lane.speed * diff * boost * dt;
+      for (const s of sparks) { s.x += s.vx * dt; s.y += s.vy * dt; s.life -= dt; }
+      while (sparks.length && sparks[0].life <= 0) sparks.shift();
       for (const r of racers) {
         r.safe = Math.max(0, r.safe - dt);
         // Hit check, using where the player is right now (also mid-hop).
         const row = Math.round(r.fromRow + (r.row - r.fromRow) * r.t);
         const lane = lanes.find((l) => l.row === row);
         const x = r.fromCol + (r.col - r.fromCol) * r.t + 0.5;
-        if (lane && r.safe === 0 && blocked(lane, x)) {
+        const at = lane ? whatIsAt(lane, x) : null;
+        if (at === 'hit' && r.safe === 0) {
+          burst(...centerOf(r), '#ff5a3c', 24);
           onEvent('hit', { player: r.player });
           sendBack(r);
           continue;
+        }
+        // Standing on a green block: it carries you. At the screen edge you're dropped off, no penalty.
+        if (at === 'ride' && r.t >= 1) {
+          const moved = r.col + lane.speed * diff * boost * lane.dir * dt;
+          r.col = r.fromCol = Math.max(0, Math.min(COLS - 1, moved));
+          if (r.col !== moved) r.safe = Math.max(r.safe, 0.5);   // short grace to hop clear at the edge
         }
         if (r.t >= 1) continue;
         r.t = Math.min(1, r.t + dt / HOP_TIME);
         // Landed on the goal row: score a crossing and go back to the start.
         if (r.t === 1 && r.row === ROWS - 1) {
           r.crossings++;
+          burst(...centerOf(r), r.player.color, 40);
           onEvent('cross', { player: r.player });
           sendBack(r);
           r.safe = 0;
@@ -121,13 +158,26 @@ export function createLaneDash(players, { onEvent = () => {}, onGameOver = () =>
       // Blocks: draw each lane's loop of blocks, wrapping around the edges.
       ctx.shadowBlur = 18;
       for (const lane of lanes) {
-        const color = lane.dir > 0 ? '#ff2bd6' : '#ff8c1a';
-        ctx.fillStyle = color; ctx.shadowColor = color;
-        const period = lane.len + lane.gap, shift = ((lane.offset * lane.dir) % period + period) % period;
         const y = H - (lane.row + 1) * CELL + CELL * 0.15;
-        for (let x = shift - period; x < COLS; x += period) {
-          ctx.fillRect(x * CELL + 6, y, lane.len * CELL - 12, CELL * 0.7);
-        }
+        const shift = mod(lane.offset * lane.dir, lane.ring);
+        lane.green.forEach((green, i) => {
+          const x0 = mod(i * lane.period + shift, lane.ring);
+          for (const x of [x0, x0 - lane.ring]) {          // draw twice so blocks wrap around smoothly
+            if (x > COLS || x + lane.len < 0) continue;
+            if (green) {
+              // Ride block: green outline with stripes, so it reads as "safe to stand on".
+              ctx.shadowColor = ctx.strokeStyle = ctx.fillStyle = '#7dff4d'; ctx.lineWidth = 5;
+              ctx.strokeRect(x * CELL + 8, y + 2, lane.len * CELL - 16, CELL * 0.7 - 4);
+              ctx.globalAlpha = 0.3;
+              for (let sx = x * CELL + 24; sx < (x + lane.len) * CELL - 16; sx += 24) ctx.fillRect(sx, y + 8, 8, CELL * 0.7 - 16);
+              ctx.globalAlpha = 1;
+            } else {
+              const color = lane.dir > 0 ? '#ff2bd6' : '#ff8c1a';
+              ctx.fillStyle = ctx.shadowColor = color;
+              ctx.fillRect(x * CELL + 6, y, lane.len * CELL - 12, CELL * 0.7);
+            }
+          }
+        });
       }
       ctx.shadowBlur = 20; ctx.shadowColor = '#0ff'; ctx.strokeStyle = '#0ff'; ctx.lineWidth = 4;
       ctx.strokeRect(0, 0, W, H);
@@ -148,6 +198,13 @@ export function createLaneDash(players, { onEvent = () => {}, onGameOver = () =>
         ctx.fillStyle = r.player.color; ctx.shadowColor = r.player.color; ctx.shadowBlur = 25;
         ctx.fillRect(x - size / 2, y - size / 2, size, size);
       }
+      // Sparks fade out as they fly.
+      for (const s of sparks) {
+        ctx.globalAlpha = Math.max(0, Math.min(1, s.life * 2));
+        ctx.fillStyle = ctx.shadowColor = s.color;
+        ctx.fillRect(s.x - 5, s.y - 5, 10, 10);
+      }
+      ctx.globalAlpha = 1;
       ctx.restore();
 
       // Scores along the top: crossings per player.
