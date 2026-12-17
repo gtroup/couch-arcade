@@ -2,6 +2,9 @@
 
 Newest at the top. One entry per meaningful choice: what was decided, and why.
 
+## 2026-12-16: First two players get the side walls
+- **Slot order is now left (cyan), right (pink), bottom (green), top (gold).** Greg's call. Two-player Pong plays across the TV's wide side, the classic layout, with paddles moving up and down.
+
 ## 2026-12-16: Keep players' lobby slots when a phone naps
 - **Problem found in testing:** player 1 was dropped from the lobby a few seconds after player 2 joined. Phones pause web pages when the screen dims or you switch apps, so the "I'm here" signal stopped.
 - **Fix:** phones ask to keep the screen awake, and rejoin automatically, by name, when the page comes back. The lobby now holds a dropped player's slot for 1 minute instead of freeing it at once.
@@ -10,7 +13,7 @@ Newest at the top. One entry per meaningful choice: what was decided, and why.
 ## 2026-12-12: Lobby rules (M2)
 - **New players join only in the lobby.** A player who drops mid-game can rejoin and gets their slot back, matched by name. This keeps games fair and the code simple.
 - **The first player to join presses Start on their phone,** so nobody has to walk to the laptop. Enter on the laptop also works.
-- **Slots are fixed: bottom (cyan), top (pink), left (green), right (gold).** The first two players face each other, which suits 2-player Pong.
+- **Slots are fixed: bottom (cyan), top (pink), left (green), right (gold).** The first two players face each other, which suits 2-player Pong. *(Changed Dec 16, see below.)*
 - **A phone that goes quiet for 6 seconds counts as dropped.** Phones send an "I'm here" signal every 2 seconds, because closed tabs don't always say goodbye.
 
 ## 2026-12-12: Use an HDMI cable for the TV; M1 passed
