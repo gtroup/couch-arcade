@@ -45,7 +45,7 @@
     #hopHint { position: absolute; top: 2vh; width: 100%; text-align: center; font-size: 1.2rem; opacity: 0.8; }
     #arrows { display: none; grid-template-columns: repeat(3, 28vw); grid-template-rows: repeat(3, 28vw); gap: 2vw; }
     #hopPad.arrows #arrows { display: grid; }
-    #arrows button { margin: 0; font-size: 3rem; padding: 0; background: transparent; color: inherit;
+    #arrows button { -webkit-touch-callout: none; -webkit-user-select: none; margin: 0; font-size: 3rem; padding: 0; background: transparent; color: inherit;
                      border: 3px solid currentColor; box-shadow: 0 0 16px currentColor; }
     #arrows button:active { background: currentColor; }
     #swipeArt { font-size: 6rem; opacity: 0.5; pointer-events: none; }
@@ -281,7 +281,20 @@
     // Lane Dash hops: swipes (when Swipe is chosen) and arrow taps both send one hop.
     const sendHop = (dir) => send && send({ type: 'hop', dir });
     startSwipe($('hopPad'), (dir) => { if (hopControl === 'swipe') sendHop(dir); });
-    document.querySelectorAll('#arrows button').forEach((b) => b.onpointerdown = (e) => { e.preventDefault(); sendHop(b.dataset.dir); });
+    // Holding an arrow keeps hopping: one hop right away, then after a short pause, one every 0.2s.
+    let holdTimer = null;
+    const stopHold = () => { clearTimeout(holdTimer); clearInterval(holdTimer); holdTimer = null; };
+    document.querySelectorAll('#arrows button').forEach((b) => {
+      b.onpointerdown = (e) => {
+        e.preventDefault();
+        b.setPointerCapture(e.pointerId);   // keep getting events even if the finger slides a bit
+        stopHold();
+        sendHop(b.dataset.dir);
+        holdTimer = setTimeout(() => { holdTimer = setInterval(() => sendHop(b.dataset.dir), 200); }, 330);
+      };
+      b.onpointerup = b.onpointercancel = b.onlostpointercapture = stopHold;
+      b.oncontextmenu = (e) => e.preventDefault();   // stop the phone's long-press menu
+    });
     document.querySelectorAll('#gameOpts button').forEach((b) => b.onclick = () => send({ type: 'settings', game: b.dataset.v }));
 
     $('recenter').onclick = () => tilt && tilt.recenter();
