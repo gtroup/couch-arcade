@@ -39,6 +39,17 @@
     #recenter { display: none; position: absolute; bottom: 3vh; left: 15%; width: 70%; font-size: 1.2rem;
                 background: transparent; color: inherit; border: 2px solid currentColor; }
     #pad.tilt #recenter { display: block; }
+    /* Hop pad (Lane Dash): swipe anywhere, or tap the big arrows. */
+    #hopPad { display: none; position: absolute; inset: 0; touch-action: none; border: 3px solid #0ff;
+              box-shadow: inset 0 0 40px #0ff; flex-direction: column; align-items: center; justify-content: center; }
+    #hopHint { position: absolute; top: 2vh; width: 100%; text-align: center; font-size: 1.2rem; opacity: 0.8; }
+    #arrows { display: none; grid-template-columns: repeat(3, 28vw); grid-template-rows: repeat(3, 28vw); gap: 2vw; }
+    #hopPad.arrows #arrows { display: grid; }
+    #arrows button { margin: 0; font-size: 3rem; padding: 0; background: transparent; color: inherit;
+                     border: 3px solid currentColor; box-shadow: 0 0 16px currentColor; }
+    #arrows button:active { background: currentColor; }
+    #swipeArt { font-size: 6rem; opacity: 0.5; pointer-events: none; }
+    #hopPad.arrows #swipeArt { display: none; }
     #overScreen h2 { font-size: 2.4rem; }
     #againBtn { font-size: 2.4rem; padding: 1em; }
   </style>
@@ -56,14 +67,24 @@
   <div id="lobbyScreen" class="screen">
     <div id="me"></div>
     <p id="wall"></p>
-    <p class="pickLabel">How do you want to control your paddle?</p>
-    <div id="picks">
+    <!-- Which game: only the first player can change it -->
+    <div id="gameBox" style="display:none">
+      <p class="pickLabel">Game</p>
+      <div class="opts" id="gameOpts"><button data-v="pong">Pong</button><button data-v="lanedash">Lane Dash</button></div>
+    </div>
+    <p id="gameText"></p>
+    <p class="pickLabel" id="pickLabel">How do you want to control your paddle?</p>
+    <div id="picks" class="paddlePicks">
       <button class="pick" data-kind="slider">👆 Slider<small>Drag your finger</small></button>
       <button class="pick" data-kind="tilt">📱 Tilt<small>Tip your phone</small></button>
     </div>
+    <div id="hopPicks" style="display:none; gap:4vw">
+      <button class="pick" data-kind="swipe">👆 Swipe<small>Flick to hop</small></button>
+      <button class="pick" data-kind="arrows">⬆️ Arrows<small>Tap to hop</small></button>
+    </div>
     <p id="tiltMsg"></p>
     <!-- Game settings: only the first player can change them -->
-    <div id="settingsBox">
+    <div id="settingsBox" class="pongOnly">
       <p class="pickLabel">Points to win</p>
       <div class="opts" id="scoreOpts">
         <button data-v="3">3</button><button data-v="5">5</button><button data-v="7">7</button><button data-v="11">11</button>
@@ -79,6 +100,11 @@
   </div>
   <!-- Screen 3: playing. Drag up and down anywhere to move your paddle. -->
   <div id="pad"><div id="padHint">Drag up and down to move your paddle</div><div id="knob"></div><button id="recenter">Re-center tilt</button></div>
+  <!-- Screen 3b: playing Lane Dash. -->
+  <div id="hopPad"><div id="hopHint">Swipe to hop. Up = forward.</div><div id="swipeArt">👆</div>
+    <div id="arrows"><span></span><button data-dir="up">▲</button><span></span>
+      <button data-dir="left">◀</button><span></span><button data-dir="right">▶</button>
+      <span></span><button data-dir="down">▼</button><span></span></div></div>
   <!-- Screen 4: game over -->
   <div id="overScreen" class="screen">
     <h2 id="winner"></h2>
@@ -88,22 +114,48 @@
 
   <script type="module">
     import { joinRoom } from './shared/connection.js';
-    import { askTiltPermission, startTilt } from './shared/controls.js';
+    import { askTiltPermission, startTilt, startSwipe } from './shared/controls.js';
     const $ = (id) => document.getElementById(id);
     const show = (id) => {
       for (const s of ['joinScreen', 'lobbyScreen', 'overScreen']) $(s).style.display = s === id ? 'block' : 'none';
-      $('pad').style.display = id === 'pad' ? 'flex' : 'none';
+      // 'pad' means the play screen: the paddle slider for Pong, the hop pad for Lane Dash.
+      $('pad').style.display = id === 'pad' && game === 'pong' ? 'flex' : 'none';
+      $('hopPad').style.display = id === 'pad' && game === 'lanedash' ? 'flex' : 'none';
       // Tilt only runs while the play screen is showing.
-      if (id === 'pad' && control === 'tilt' && !tilt) tilt = startTilt({ horiz, onPos: setPos });
+      if (id === 'pad' && game === 'pong' && control === 'tilt' && !tilt) tilt = startTilt({ horiz, onPos: setPos });
       if (id !== 'pad' && tilt) { tilt.stop(); tilt = null; }
     };
 
     // Which control this player uses: 'slider' or 'tilt'. Remembered on this phone.
     let control = localStorage.getItem('control') || 'slider', tilt = null;
+    // Lane Dash has its own control choice: 'swipe' or 'arrows'.
+    let game = 'pong', hopControl = localStorage.getItem('hopControl') || 'swipe';
+    function pickHop(kind) {
+      hopControl = kind;
+      localStorage.setItem('hopControl', kind);
+      document.querySelectorAll('#hopPicks .pick').forEach((b) => b.classList.toggle('chosen', b.dataset.kind === kind));
+      $('hopPad').classList.toggle('arrows', kind === 'arrows');
+      $('hopHint').textContent = kind === 'arrows' ? 'Tap an arrow to hop. ▲ = forward.' : 'Swipe to hop. Up = forward.';
+    }
+    document.querySelectorAll('#hopPicks .pick').forEach((b) => b.onclick = () => pickHop(b.dataset.kind));
+    // Show the lobby pieces that fit the chosen game.
+    function setGame(g) {
+      game = g;
+      const pong = g === 'pong';
+      $('picks').style.display = pong ? 'flex' : 'none';
+      $('hopPicks').style.display = pong ? 'none' : 'flex';
+      $('pickLabel').textContent = pong ? 'How do you want to control your paddle?' : 'How do you want to hop?';
+      $('settingsBox').style.visibility = pong ? 'visible' : 'hidden';
+      $('settingsBox').style.height = pong ? '' : '0';
+      $('settingsText').style.visibility = pong ? 'visible' : 'hidden';
+      $('wall').style.display = pong ? 'block' : 'none';
+      document.querySelectorAll('#gameOpts button').forEach((b) => b.classList.toggle('chosen', b.dataset.v === g));
+      $('gameText').textContent = `Game: ${g === 'pong' ? 'Pong' : 'Lane Dash'}`;
+    }
     function pick(kind) {
       control = kind;
       localStorage.setItem('control', kind);
-      document.querySelectorAll('.pick').forEach((b) => b.classList.toggle('chosen', b.dataset.kind === kind));
+      document.querySelectorAll('#picks .pick').forEach((b) => b.classList.toggle('chosen', b.dataset.kind === kind));
       $('pad').classList.toggle('tilt', kind === 'tilt');
       $('padHint').textContent = hintText();
     }
@@ -111,7 +163,7 @@
       if (control === 'tilt') return horiz ? 'Tip your phone left and right' : 'Tip the top of your phone away (up) or toward you (down)';
       return horiz ? 'Drag left and right to move your paddle' : 'Drag up and down to move your paddle';
     }
-    document.querySelectorAll('.pick').forEach((b) => b.onclick = async () => {
+    document.querySelectorAll('#picks .pick').forEach((b) => b.onclick = async () => {
       if (b.dataset.kind === 'tilt') {
         // iPhone asks for permission here; this has to happen on a tap.
         $('tiltMsg').textContent = '';
@@ -153,6 +205,7 @@
       if (m.type === 'newgame') { over = false; show('pad'); return; }
       if (m.type === 'buzz') { if (navigator.vibrate) navigator.vibrate(m.ms); return; } // Android only; iPhones ignore it
       if (m.type === 'settings') {
+        if (m.game) setGame(m.game);
         document.querySelectorAll('#scoreOpts button').forEach((b) => b.classList.toggle('chosen', +b.dataset.v === m.winScore));
         document.querySelectorAll('#speedOpts button').forEach((b) => b.classList.toggle('chosen', b.dataset.v === m.speed));
         $('settingsText').textContent = `First to ${m.winScore} · ${m.speed} ball`;
@@ -162,6 +215,7 @@
       isLeader = m.isLeader;
       if (m.started) {
         $('pad').style.borderColor = m.color; $('pad').style.color = m.color;
+        $('hopPad').style.borderColor = m.color; $('hopPad').style.color = m.color;
         horiz = m.wall === 'bottom' || m.wall === 'top';
         $('pad').classList.toggle('horiz', horiz);
         $('padHint').textContent = hintText();
@@ -174,6 +228,8 @@
       $('wall').textContent = `You're ${m.colorName}, on the ${m.wall} wall.`;
       $('startBtn').style.display = m.isLeader ? 'block' : 'none';
       $('settingsBox').style.display = m.isLeader ? 'block' : 'none';
+      $('gameBox').style.display = m.isLeader ? 'block' : 'none';
+      $('gameText').style.display = m.isLeader ? 'none' : 'block';
       $('settingsText').style.display = m.isLeader ? 'none' : 'block';
       $('wait').textContent = m.isLeader ? `${m.playerCount} player(s) in. Press Start when everyone has joined.`
                                           : 'Waiting for the first player to press Start…';
@@ -222,6 +278,12 @@
       // Side-wall players use finger height; bottom/top players use finger left-right.
       setPos(Math.max(0, Math.min(1, horiz ? e.clientX / innerWidth : e.clientY / innerHeight)));
     }
+    // Lane Dash hops: swipes (when Swipe is chosen) and arrow taps both send one hop.
+    const sendHop = (dir) => send && send({ type: 'hop', dir });
+    startSwipe($('hopPad'), (dir) => { if (hopControl === 'swipe') sendHop(dir); });
+    document.querySelectorAll('#arrows button').forEach((b) => b.onpointerdown = (e) => { e.preventDefault(); sendHop(b.dataset.dir); });
+    document.querySelectorAll('#gameOpts button').forEach((b) => b.onclick = () => send({ type: 'settings', game: b.dataset.v }));
+
     $('recenter').onclick = () => tilt && tilt.recenter();
     $('pad').addEventListener('pointerdown', slide);
     $('pad').addEventListener('pointermove', slide);
@@ -230,6 +292,8 @@
     if (control === 'tilt' && typeof DeviceOrientationEvent !== 'undefined' &&
         typeof DeviceOrientationEvent.requestPermission === 'function') control = 'slider';
     pick(control);
+    pickHop(hopControl);
+    setGame('pong');
   </script>
 </body>
 </html>

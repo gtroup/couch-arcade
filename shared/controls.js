@@ -32,3 +32,20 @@ export function startTilt({ horiz, onPos }) {
     stop() { removeEventListener('deviceorientation', onTilt); },
   };
 }
+
+// Swipe control for hop games: a quick finger flick on `el` calls onHop('up'|'down'|'left'|'right').
+// One swipe = one hop. Tiny touches (under 30 pixels) are ignored.
+export function startSwipe(el, onHop) {
+  let sx = null, sy = null;
+  const down = (e) => { sx = e.clientX; sy = e.clientY; };
+  const up = (e) => {
+    if (sx === null) return;
+    const dx = e.clientX - sx, dy = e.clientY - sy;
+    sx = null;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < 30) return;
+    onHop(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'));
+  };
+  el.addEventListener('pointerdown', down);
+  el.addEventListener('pointerup', up);
+  return { stop() { el.removeEventListener('pointerdown', down); el.removeEventListener('pointerup', up); } };
+}

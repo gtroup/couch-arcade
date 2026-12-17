@@ -73,13 +73,22 @@ Difficulty: **easy**, the simplest after Pong.
 
 - **Idea:** each player hops across the screen, lane by lane, dodging moving obstacles. Reach the far side to score, then start again. Lanes get faster and busier as the game goes on.
 - **Players:** 1 to 4, racing at the same time.
-- **Controls:** move forward, back, left and right. Each player picks swipe, arrow buttons, or tilt. Movement is one hop at a time, so a little lag doesn't hurt.
+- **Controls:** move forward, back, left and right. Each player picks swipe or arrow buttons. Movement is one hop at a time, so a little lag doesn't hurt.
 - **Reuses from shared/:** lobby, connections, controller screens. Adds a 4-way version of the controls.
 
-**Open questions:**
-- Win by most crossings in a time limit, or first to N crossings?
-- What happens when you're hit: back to the start, or lose a life?
-- Can players bump or block each other?
+**Decided (Dec 16, 2026):**
+- **Winning:** most crossings in a timed round. Default 1 minute; the host can change it.
+- **Hit by an obstacle:** back to the start. No lives, nobody is out.
+- **No bumping:** players pass through each other.
+- **Controls:** Swipe or Arrows (big tap buttons), picked on each phone. Tilt may come in L4.
+- **Picking the game:** the first player picks Pong or Lane Dash on their phone in the lobby.
+
+**Milestones:**
+- **L1. Hop around** (built, testing): pick Lane Dash in the lobby; each swipe or arrow tap hops your square one space on the TV. Reaching the goal scores a crossing.
+  ✅ Check: 2 phones, one on Swipe and one on Arrows, both hop all four ways and score a crossing.
+- **L2. Lanes and dodging:** moving obstacles in lanes; a hit sends you back to the start.
+- **L3. Full game:** 1-minute timer (host can change), lanes speed up, winner screen, play again.
+- **L4. Polish:** neon look, sounds, phone buzz on a hit, maybe tilt.
 
 ### Later: Game #3, Bounce Invaders (working title), concept only
 Difficulty: **easy-medium.**

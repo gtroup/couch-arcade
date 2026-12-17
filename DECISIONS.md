@@ -2,6 +2,14 @@
 
 Newest at the top. One entry per meaningful choice: what was decided, and why.
 
+
+## 2026-12-16: Lane Dash rules and controls
+- **Most crossings in a timed round wins. Default round is 1 minute** (Greg's pick), and the host can change it.
+- **Getting hit sends you back to the start.** No lives, so nobody sits out.
+- **No bumping:** players pass through each other. Simpler, and nobody can block a lane.
+- **Arrow buttons are back for Lane Dash** (Greg's call), next to Swipe. Movement is one hop per tap, so buttons fit here even though Pong dropped them.
+- **The first player picks the game** (Pong or Lane Dash) on their phone in the lobby. Same QR, same lobby, for every game.
+
 ## 2026-12-16: M6 passed; TV options settled (M7)
 - **M6 passed:** effects, sounds, buzz and settings all approved as is.
 - **M4 passed:** a 4-phone game worked (the check asked for 3). All Pong milestones are now done.
