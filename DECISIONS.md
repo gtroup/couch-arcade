@@ -2,6 +2,9 @@
 
 Newest at the top. One entry per meaningful choice: what was decided, and why.
 
+## 2026-12-16: Slower ball on the square court
+- **With 3 or 4 players the ball starts about 30% slower** (480 instead of 690), and its top speed is lower too. Greg found the square court gives less time to react. Two-player speed is unchanged.
+
 ## 2026-12-16: Four-wall Pong rules (M4)
 - **Scoring: the last player to touch the ball scores** when it gets past anyone's paddle (option A from the plan). Nobody scores if no one touched it, or if it goes into the toucher's own wall. The ball glows in the last toucher's color so everyone can see who's "holding" it.
 - **3 or 4 players play on a square court** in the middle of the TV, so every wall and paddle is the same size. 2 players keep the wide court. Greg raised that a wide court is unfair to top and bottom players.

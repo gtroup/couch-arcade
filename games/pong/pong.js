@@ -5,7 +5,9 @@ const PADDLE_LEN = 160, PADDLE_THICK = 18, PADDLE_GAP = 40; // gap = distance fr
 const FACE = PADDLE_GAP + PADDLE_THICK;  // how far a paddle's hitting face sits from its wall
 const BALL = 14;                         // ball size
 const START_SPEED = 690;                 // court units per second (raised 15% after first playtest)
+const SQUARE_START_SPEED = 480;          // 3-4 players: ~30% slower, the square court gives less time to react
 const SPEEDUP = 1.06, MAX_SPEED = 1500;  // +6% per paddle hit (decided Dec 16)
+const SQUARE_MAX_SPEED = 1050;
 const MIN_ANGLE = 0.26;                  // ~15°: no dead-straight returns (decided Dec 16)
 const MAX_ANGLE = 1.0;                   // ~57°: hitting the paddle's very end
 export const WIN_SCORE = 7;              // first to 7 wins (decided Dec 16; settings screen in M6)
@@ -25,12 +27,14 @@ export function createPong(players, { onGameOver }) {
   // Two players (left + right only): wide court. Three or four: square court (decided Dec 16).
   const square = !!(players[2] || players[3]);
   const W = square ? 900 : 1600, H = 900;
+  const startSpeed = square ? SQUARE_START_SPEED : START_SPEED;
+  const maxSpeed = square ? SQUARE_MAX_SPEED : MAX_SPEED;
   const sides = [0, 1, 2, 3].map((i) => players[i] || null);
   const active = [0, 1, 2, 3].filter((i) => sides[i]);
   const len = (i) => (WALLS[i].axis === 'y' ? H : W);          // length of wall i
   const paddle = sides.map((_, i) => len(i) / 2);               // paddle centers along each wall
   const score = [0, 0, 0, 0];
-  const ball = { x: W / 2, y: H / 2, vx: 0, vy: 0, speed: START_SPEED };
+  const ball = { x: W / 2, y: H / 2, vx: 0, vy: 0, speed: startSpeed };
   let lastTouch = null;                                         // wall index of last paddle hit
   let wait = SERVE_DELAY, winner = null;
   let serveTo = active[Math.floor(Math.random() * active.length)];
@@ -49,7 +53,7 @@ export function createPong(players, { onGameOver }) {
 
   // Serve from the center toward the player who just lost the point, on a diagonal.
   function serve() {
-    ball.x = W / 2; ball.y = H / 2; ball.speed = START_SPEED; lastTouch = null;
+    ball.x = W / 2; ball.y = H / 2; ball.speed = startSpeed; lastTouch = null;
     const angle = (0.35 + Math.random() * 0.35) * (Math.random() < 0.5 ? -1 : 1); // 20°–40°
     launch(serveTo, angle);
     ball.vx = -ball.vx; ball.vy = -ball.vy;  // launch() points away from the wall; flip toward it
@@ -72,7 +76,7 @@ export function createPong(players, { onGameOver }) {
     const offset = (along(i) - paddle[i]) / (PADDLE_LEN / 2);      // -1 .. 1 along the paddle
     let angle = Math.max(-1, Math.min(1, offset)) * MAX_ANGLE;
     if (Math.abs(angle) < MIN_ANGLE) angle = (angle < 0 || (angle === 0 && Math.random() < 0.5) ? -1 : 1) * MIN_ANGLE;
-    ball.speed = Math.min(ball.speed * SPEEDUP, MAX_SPEED);
+    ball.speed = Math.min(ball.speed * SPEEDUP, maxSpeed);
     lastTouch = i;
     launch(i, angle);
   }
