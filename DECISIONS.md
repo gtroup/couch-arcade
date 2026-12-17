@@ -2,6 +2,10 @@
 
 Newest at the top. One entry per meaningful choice: what was decided, and why.
 
+## 2026-12-16: M3 passed; ball starts 15% faster
+- **M3 passed:** a full two-player game worked on the TV with two phones.
+- **Starting ball speed raised 15%** (600 to 690) after the first playtest felt a bit slow. The speed-up per hit is unchanged.
+
 ## 2026-12-16: Two-player Pong rules (M3)
 - **First to 7 wins** for now. A settings screen to change it comes in M6.
 - **The ball speeds up 6% on every paddle hit** (with a top speed), and resets after each point. Rallies get tense without starting too fast.

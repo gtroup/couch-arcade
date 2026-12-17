@@ -5,7 +5,7 @@
 const W = 1600, H = 900;
 const PADDLE_LEN = 160, PADDLE_THICK = 18, PADDLE_GAP = 40; // gap = distance from the wall
 const BALL = 14;                  // ball size
-const START_SPEED = 600;          // court units per second
+const START_SPEED = 690;          // court units per second (raised 15% after first playtest)
 const SPEEDUP = 1.06, MAX_SPEED = 1500; // +6% per paddle hit (decided Dec 16)
 export const WIN_SCORE = 7;       // first to 7 wins (decided Dec 16; settings screen in M6)
 const SERVE_DELAY = 1.2;          // seconds of pause before each serve
