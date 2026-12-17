@@ -23,6 +23,8 @@
     .slot.on { border-style: solid; color: #fff; }
     .slot.off { opacity: 0.5; }
     #hint { font-size: 2.8vh; color: #f9f; margin-top: 3vh; }
+    #settings { font-size: 2.6vh; color: #0ff; margin-top: 2vh; }
+    #soundNote { position: absolute; bottom: 2vh; width: 100%; text-align: center; font-size: 2.2vh; color: #ff0; }
     #corner { position: absolute; top: 1.5vh; right: 2vw; font-size: 2.2vh; color: #888; display: none; }
   </style>
 </head>
@@ -38,12 +40,32 @@
     <div>
       <div id="slots"></div>
       <div id="hint">Setting up room…</div>
+      <div id="settings"></div>
     </div>
   </div>
   <div id="corner"></div>
+  <div id="soundNote">🔇 Click here or press any key on the laptop to turn sound on</div>
   <script type="module">
     import { createLobby, SLOTS } from './shared/lobby.js';
-    import { createPong } from './games/pong/pong.js';
+    import { createPong, WIN_SCORE } from './games/pong/pong.js';
+    import { sounds, unlockSound, soundOn } from './shared/sound.js';
+
+    // Game settings, chosen on the first player's phone in the lobby (M6).
+    const settings = { winScore: WIN_SCORE, speed: 'normal' };
+    const SPEED_NAMES = { slow: 'Slow', normal: 'Normal', fast: 'Fast' };
+    function showSettings() {
+      document.getElementById('settings').textContent =
+        `First to ${settings.winScore} points · ${SPEED_NAMES[settings.speed]} ball`;
+      if (typeof lobby !== 'undefined') lobby.broadcast({ type: 'settings', ...settings });
+    }
+
+    // Browsers block sound until someone clicks or presses a key on this page.
+    function enableSound() {
+      unlockSound();
+      setTimeout(() => { if (soundOn()) document.getElementById('soundNote').style.display = 'none'; }, 100);
+    }
+    addEventListener('pointerdown', enableSound);
+    addEventListener('keydown', enableSound);
 
     let players = [], started = false;
     let game = null, gameOver = false;   // the running Pong game, if any
@@ -64,15 +86,29 @@
       document.getElementById('hint').textContent = n === 0 ? 'Scan the code to join'
         : 'First player presses Start on their phone (or press Enter here)';
       document.getElementById('corner').textContent = 'Press Esc to return to the lobby';
+      showSettings(); // so newly joined phones see the current settings
     }
 
     // Start (or restart) a game of Pong with the current players.
     function newGame() {
       gameOver = false;
-      game = createPong(players, { onGameOver(winner) {
-        gameOver = true;
-        lobby.broadcast({ type: 'gameover', winner: winner.name });
-      } });
+      game = createPong(players, {
+        settings,
+        onGameOver(winner) {
+          gameOver = true;
+          lobby.broadcast({ type: 'gameover', winner: winner.name });
+        },
+        // Sounds on the TV, buzzes on the phones.
+        onEvent(type, info) {
+          if (type === 'paddle') { sounds.paddle(); lobby.sendTo(info.player, { type: 'buzz', ms: 40 }); }
+          if (type === 'wall') sounds.wall();
+          if (type === 'point') {
+            info.scorer ? sounds.point() : sounds.miss();
+            lobby.sendTo(info.loser, { type: 'buzz', ms: 300 });
+          }
+          if (type === 'win') sounds.win();
+        },
+      });
       lobby.broadcast({ type: 'newgame' });
     }
 
@@ -89,6 +125,13 @@
       onStart: newGame,
       onInput(p, data) {
         if (data.type === 'again') { if (gameOver && lobby.isLeader(p)) newGame(); return; }
+        if (data.type === 'settings') {   // only the first player, only in the lobby
+          if (started || !lobby.isLeader(p)) return;
+          if ([3, 5, 7, 11].includes(data.winScore)) settings.winScore = data.winScore;
+          if (data.speed in SPEED_NAMES) settings.speed = data.speed;
+          showSettings();
+          return;
+        }
         if (game) game.input(p, data);
       },
     });
