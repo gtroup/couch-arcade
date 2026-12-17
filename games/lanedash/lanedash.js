@@ -27,7 +27,7 @@ const END_SPEEDUP = 1.5;     // lanes end the round 50% faster than they start (
 // settings.seconds: round length. onGameOver(winners) gets the player(s) with the most crossings.
 export function createLaneDash(players, { onEvent = () => {}, onGameOver = () => {}, settings = {} } = {}) {
   const roundTime = settings.seconds || 60;
-  let timeLeft = roundTime, over = false;
+  let timeLeft = roundTime, over = false, result = '', resultColor = '#fff';  // result: winner text shown on the TV
   const racers = players.map((p, i) => p && {
     player: p, col: START_COLS[i], row: 0,
     fromCol: START_COLS[i], fromRow: 0, t: 1,   // t: hop animation progress, 0..1
@@ -71,7 +71,10 @@ export function createLaneDash(players, { onEvent = () => {}, onGameOver = () =>
       if (timeLeft === 0) {
         over = true;
         const best = Math.max(...racers.map((r) => r.crossings));
-        onGameOver(racers.filter((r) => r.crossings === best).map((r) => r.player));
+        const winners = racers.filter((r) => r.crossings === best).map((r) => r.player);
+        result = winners.length > 1 ? `Tie: ${winners.map((p) => p.name).join(' & ')}!` : `${winners[0].name} wins!`;
+        resultColor = winners.length > 1 ? '#fff' : winners[0].color;
+        onGameOver(winners);
         return;
       }
       // Lanes speed up steadily: normal speed at the start, END_SPEEDUP times faster at the end.
@@ -159,6 +162,16 @@ export function createLaneDash(players, { onEvent = () => {}, onGameOver = () =>
       ctx.textAlign = 'right';
       ctx.fillStyle = ctx.shadowColor = secs <= 10 ? '#f0f' : '#fff'; ctx.shadowBlur = 15;
       ctx.fillText(`${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`, sw * 0.97, sh * 0.05);
+      // Round over: dim the board and show the winner (or tie) in big glowing letters.
+      if (over) {
+        ctx.shadowBlur = 0; ctx.fillStyle = 'rgba(5, 1, 15, 0.75)'; ctx.fillRect(0, 0, sw, sh);
+        ctx.textAlign = 'center';
+        ctx.font = `bold ${Math.round(sh * 0.12)}px system-ui`;
+        ctx.fillStyle = ctx.shadowColor = resultColor; ctx.shadowBlur = 40;
+        ctx.fillText(result, sw / 2, sh * 0.42);
+        ctx.font = `${Math.round(sh * 0.04)}px system-ui`; ctx.fillStyle = '#aaa'; ctx.shadowBlur = 0;
+        ctx.fillText('First player: tap Play again on your phone (or press Enter)', sw / 2, sh * 0.58);
+      }
       ctx.shadowBlur = 0;
     },
   };
