@@ -128,7 +128,7 @@ Difficulty: **easy-medium.**
 - **Movement:** the block steps sideways, drops a row at a side wall, speeds up as it thins out. Each new wave starts lower and faster.
 - **All cannons stay on the bottom wall.**
 
-**ON HOLD (Dec 19, 2026):** Greg chose to skip Bounce Invaders for now. Still open when it resumes: sharing the bottom (own lanes or free), whether aliens shoot back, lives per player, scoring, time limit length, fire control, milestones.
+**ON HOLD (Dec 19, 2026):** Greg chose to skip Bounce Invaders for now: it doesn't feel multiplayer friendly. Still open when it resumes: sharing the bottom (own lanes or free), whether aliens shoot back, lives per player, scoring, time limit length, fire control, milestones.
 
 ### Later: Game #4, Sharpshooter (working title), concept only
 Difficulty: **medium-hard.**

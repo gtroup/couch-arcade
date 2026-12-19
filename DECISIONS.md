@@ -15,7 +15,7 @@ Newest at the top. One entry per meaningful choice: what was decided, and why.
 - **Rejoining costs no points.** Losing your lives is penalty enough.
 - **Look and movement:** original neon critters in 5 rows of 10, with the classic step-and-drop march that speeds up.
 - **Cannons stay on the bottom wall.** Moving around the whole border would need aliens coming from the center, which is really a different game. Kept as an idea for later.
-- **Bounce Invaders is on hold.** Greg chose to skip it for now; the remaining questions wait until it resumes.
+- **Bounce Invaders is on hold.** Greg chose to skip it for now because it doesn't feel multiplayer friendly (four cannons crowded on one wall); the remaining questions wait until it resumes.
 ## 2026-12-16: Lane Dash polish (L4)
 - **Difficulty setting:** Easy (blocks 25% slower), Normal, Hard (30% faster). The first player picks it in the lobby.
 - **Green ride blocks:** about 1 in 4 blocks, at random. Standing on one carries you safely. If it carries you to the screen edge, that counts as a hit and you go back to START (Greg changed this Dec 16; first version dropped you off safely).
