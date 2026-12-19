@@ -188,3 +188,6 @@ Greg asked for the phone's clock hand to spin at 2x the player's speed and be re
 
 ## 2026-12-19: The Hole, friendly fire costs Team points
 Greg asked that in Team mode, a player shooting another player costs points. It now takes 10 points off the team score (never below 0), as well as freezing the player. Critter hits in Team mode still only freeze.
+
+## 2026-12-19: The Hole won't start until everyone has tilt on
+Greg asked that The Hole refuse to start if any player hasn't turned on tilt. Pressing Start then shows a big red message on the TV naming who still needs to tap "Turn on tilt", and those phones show a reminder too. Phones now tell the TV whether tilt is on every 2 seconds.

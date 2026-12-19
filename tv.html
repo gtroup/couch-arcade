@@ -196,8 +196,21 @@
       },
       onChange: render,
       onStart: newGame,
-      canStart: () => !!settings.game,   // nothing starts until the first player picks a game
+      // Nothing starts until the first player picks a game. The Hole also waits until every phone has tilt on (Greg, Dec 19).
+      canStart: () => {
+        if (!settings.game) return false;
+        if (settings.game !== 'hole') return true;
+        const noTilt = players.filter((p) => p && p.connected && !p.tilt);
+        if (!noTilt.length) return true;
+        const box = document.getElementById('tiltWarn');
+        box.textContent = `Can't start yet: ${noTilt.map((p) => p.name).join(' & ')} must tap "Turn on tilt" on their phone`;
+        box.style.display = 'flex';
+        clearTimeout(box.timer); box.timer = setTimeout(() => box.style.display = 'none', 5000);
+        noTilt.forEach((p) => lobby.sendTo(p, { type: 'needTilt' }));
+        return false;
+      },
       onInput(p, data) {
+        if (data.type === 'tilt') { p.tilt = !!data.ok; return; }   // the phone's tilt switch (also its heartbeat)
         if (data.type === 'again') { if (gameOver && lobby.isLeader(p)) newGame(); return; }
         if (data.type === 'settings') {   // only the first player, only in the lobby
           if (started || !lobby.isLeader(p)) return;
@@ -256,5 +269,7 @@
     }
     requestAnimationFrame(frame);
   </script>
+  <!-- Big warning when Start is pressed but someone hasn't turned on tilt (The Hole). -->
+  <div id="tiltWarn" style="display:none;position:fixed;inset:0;z-index:50;align-items:center;justify-content:center;text-align:center;padding:5vw;background:rgba(0,0,0,.85);color:#ff4060;font:bold 6vw/1.2 sans-serif;"></div>
 </body>
 </html>
