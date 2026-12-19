@@ -18,6 +18,7 @@ Newest at the top. One entry per meaningful choice: what was decided, and why.
 - **Fire taps ignore the screen edges** and show a "TAP HERE TO FIRE" box, because holding the phone sideways put thumbs on the phone's own edge gestures.
 - **H3 passed.**
 - **Everyone for themselves:** 1/2/3-minute round (2 default), 10 per alien, 25 bonus per player hit, 3 lives, back in 3 seconds after losing all lives (points kept), no border health.
+- **Up to 3 shots on screen per player** (Greg), instead of 1. Faster, more forgiving firing.
 - **Sounds and stronger buzzes** (Greg). Buzzes work on Android only; iPhones don't allow web pages to vibrate.
 ## 2026-12-19: The Hole H2 passed; Team mode details (H3)
 - **H2 passed** with 2 players on an iPhone and an Android.

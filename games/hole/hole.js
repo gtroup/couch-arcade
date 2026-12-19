@@ -26,6 +26,7 @@ const SPAWN_EVERY = 2.5;    // seconds between new aliens in wave 1; a bit quick
 const MAX_HEALTH = 10;      // shared team health; each alien that reaches the border takes 1 (Greg, Dec 19)
 const WAVE_HEAL = 2;        // health given back for clearing a wave
 const FIRST_WAVE = 8, WAVE_GROWTH = 3, WAVE_SPEEDUP = 1.1;   // wave 1: 8 aliens; +3 aliens and 10% faster each wave
+const MAX_SHOTS = 3;        // shots on screen per player at once (Greg, Dec 19; was 1)
 const FREEZE = 2;           // seconds a cannon is frozen by alien spit or a teammate's shot
 const SPIT_CHANCE = 0.08;   // chance per second that each alien spits at the nearest cannon
 const SPIT_SPEED = 220;
@@ -43,7 +44,7 @@ const ALIEN_COLORS = ['#ff4fd8', '#7dff4d', '#ffb31a', '#4dc3ff'];
 export function createHole(players, { onEvent = () => {}, onGameOver = () => {}, settings = {} } = {}) {
   const versus = settings.mode === 'versus';
   let timeLeft = settings.holeSeconds || 120, result = '', resultColor = '#fff';
-  const cannons = players.map((p, i) => p && { player: p, s: STARTS[i], steer: 0, shot: null, frozen: 0,
+  const cannons = players.map((p, i) => p && { player: p, s: STARTS[i], steer: 0, shots: [], frozen: 0,
                                                lives: LIVES, score: 0, out: 0, safe: 0 }).filter(Boolean);
   const live = (c) => !c.out;   // out of lives and waiting to come back
   let spin = 0;   // the hole's swirl, just for looks
@@ -72,7 +73,7 @@ export function createHole(players, { onEvent = () => {}, onGameOver = () => {},
     burst(x, y, c.player.color, 30);
     if (shooter) shooter.score += HIT_BONUS;
     c.lives--;
-    if (c.lives <= 0) { c.out = RESPAWN; c.shot = null; onEvent('out', { player: c.player }); }
+    if (c.lives <= 0) { c.out = RESPAWN; c.shots = []; onEvent('out', { player: c.player }); }
     else { c.safe = SAFE; onEvent('hit', { player: c.player }); }
   }
   function freeze(c) {
@@ -88,10 +89,10 @@ export function createHole(players, { onEvent = () => {}, onGameOver = () => {},
     input(p, data) {
       const c = cannons.find((c) => c.player === p);
       if (c && data.type === 'steer') c.steer = Math.max(-1, Math.min(1, Number(data.v) || 0));
-      // Fire: one shot on screen per player, aimed straight at the hole.
-      if (c && data.type === 'fire' && !c.shot && !c.frozen && !c.out && !over) {
+      // Fire: up to MAX_SHOTS on screen per player, aimed straight at the hole.
+      if (c && data.type === 'fire' && c.shots.length < MAX_SHOTS && !c.frozen && !c.out && !over) {
         const [x, y] = borderPoint(c.s), d = Math.hypot(A / 2 - x, A / 2 - y) || 1;
-        c.shot = { x, y, vx: (A / 2 - x) / d * SHOT_SPEED, vy: (A / 2 - y) / d * SHOT_SPEED };
+        c.shots.push({ x, y, vx: (A / 2 - x) / d * SHOT_SPEED, vy: (A / 2 - y) / d * SHOT_SPEED });
         onEvent('fire', { player: p });
       }
     },
@@ -163,19 +164,18 @@ export function createHole(players, { onEvent = () => {}, onGameOver = () => {},
         if (c) { globs.splice(i, 1); hitCannon(c); }
       }
       // Shots fly across; a miss disappears at the far wall. A hit pops the alien (not while it is still hatching).
-      for (const c of cannons) {
-        const sh = c.shot;
-        if (!sh) continue;
+      for (const c of cannons) for (const sh of [...c.shots]) {
+        const gone = () => c.shots.splice(c.shots.indexOf(sh), 1);
         sh.x += sh.vx * dt; sh.y += sh.vy * dt;
-        if (sh.x < -5 || sh.x > A + 5 || sh.y < -5 || sh.y > A + 5) { c.shot = null; continue; }
+        if (sh.x < -5 || sh.x > A + 5 || sh.y < -5 || sh.y > A + 5) { gone(); continue; }
         // Friendly fire: a shot that crosses the arena and hits a teammate freezes them.
         const mate = cannons.find((o) => { if (o === c || !live(o)) return false; const [x, y] = borderPoint(o.s); return Math.hypot(x - sh.x, y - sh.y) < CANNON_R; });
-        if (mate) { c.shot = null; hitCannon(mate, c); continue; }
+        if (mate) { gone(); hitCannon(mate, c); continue; }
         const hit = aliens.findIndex((a) => a.age > 0.6 && Math.hypot(a.x - sh.x, a.y - sh.y) < ALIEN_R + 8);
         if (hit >= 0) {
           const a = aliens[hit];
           burst(a.x, a.y, a.color, 30);
-          aliens.splice(hit, 1); c.shot = null; score += POINTS; c.score += POINTS;
+          aliens.splice(hit, 1); gone(); score += POINTS; c.score += POINTS;
           onEvent('pop', { player: c.player });
         }
       }
@@ -218,10 +218,9 @@ export function createHole(players, { onEvent = () => {}, onGameOver = () => {},
       ctx.fillStyle = ctx.shadowColor = '#d4ff3a'; ctx.shadowBlur = 15;
       for (const g of globs) { ctx.beginPath(); ctx.arc(g.x, g.y, 10 + Math.sin(spin * 12) * 2, 0, Math.PI * 2); ctx.fill(); }
       // Shots: short glowing bolts in the shooter's color.
-      for (const c of cannons) {
-        if (!c.shot) continue;
+      for (const c of cannons) for (const sh of c.shots) {
         ctx.fillStyle = ctx.shadowColor = c.player.color; ctx.shadowBlur = 20;
-        ctx.beginPath(); ctx.arc(c.shot.x, c.shot.y, 9, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(sh.x, sh.y, 9, 0, Math.PI * 2); ctx.fill();
       }
       for (const s of sparks) {
         ctx.globalAlpha = Math.max(0, Math.min(1, s.life * 2));
