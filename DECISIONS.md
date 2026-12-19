@@ -241,3 +241,6 @@ Greg asked for a menu button on the phone while playing. A small ☰ button sits
 
 ## 2026-12-19: Steering and aiming tilt no longer mix
 Greg found tipping the phone forward/back also moved his player. Steering now reads only how much the phone's long side slopes (turning the wheel), and aiming reads only how much the screen faces the sky (tipping toward/away), so tipping only moves the crosshair.
+
+## 2026-12-19: Easier to hold still
+Greg wanted it easier to stay in one place. The steering dead zone is now 10° (was 4°), and speed builds gently just past it (full speed still at 45°).
