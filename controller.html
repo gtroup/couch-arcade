@@ -385,6 +385,18 @@
     // The Hole: steering. tiltOk is true once tilt is allowed (iPhones need the "Turn on tilt" tap).
     let steer = null, tiltOk = typeof DeviceOrientationEvent !== 'undefined' &&
       typeof DeviceOrientationEvent.requestPermission !== 'function' && matchMedia('(pointer: coarse)').matches;
+    // If the phone actually reports tilt readings (and doesn't need the iPhone permission tap), tilt is on.
+    // Don't rely only on "is this a touch screen?", which some Androids answer wrongly.
+    addEventListener('deviceorientation', function seen(e) {
+      if (e.beta == null || e.gamma == null) return;
+      removeEventListener('deviceorientation', seen);
+      if (typeof DeviceOrientationEvent.requestPermission === 'function') return;   // iPhone: still needs the tap
+      tiltOk = true; showTiltOn();
+      if (game === 'hole' && $('holePad').style.display === 'flex' && !steer) {
+        steer = startTiltSteer(sendSteer);
+        $('holeHint').textContent = 'Hold sideways and steer like a wheel. Right = clockwise. Hold steady, then tap Re-center.';
+      }
+    });
     function sendSteer(v) {
       // Show it on the phone: the bar grows right or left from the middle.
       $('steerBar').style.left = (v < 0 ? 50 + v * 50 : 50) + '%';
