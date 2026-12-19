@@ -11,6 +11,11 @@ Newest at the top. One entry per meaningful choice: what was decided, and why.
 
 
 
+
+## 2026-12-19: The Hole H2 passed; Team mode details (H3)
+- **H2 passed** with 2 players on an iPhone and an Android.
+- **No personal lives in Team mode** (Greg). Hits in Team mode only freeze you, so lives would never be used. This replaces "out of lives = out for good" for Team mode. Lives stay in Everyone for themselves.
+- **Team settings:** 10 shared health, waves start at 8 aliens and add 3 each wave at 10% more speed, clearing a wave heals 2, 10 points per alien.
 ## 2026-12-19: The Hole H1 passed; steer with the phone sideways
 - **Hold the phone sideways and turn it like a steering wheel** (Greg, after trying it upright). Turning right = clockwise. Works whichever end is on the left.
 - **Phones without tilt** (like the laptop test window) hold the right or left half of the screen instead.

@@ -144,9 +144,9 @@ Difficulty: **easy-medium.**
 **Milestones (The Hole):**
 - **H1. Ride the border** ✔ DONE (Dec 19, 2026): pick The Hole in the lobby; hold the phone sideways and steer it like a wheel to move your cannon around the square (right = clockwise), with an arrow showing direction.
   ✅ Check: iPhone and Android each ride a full lap both ways; two cannons pass through each other.
-- **H2. Shoot the aliens:** tap fires toward the center; aliens crawl out of the hole and drift outward; a shot kills one.
+- **H2. Shoot the aliens** ✔ DONE (Dec 19, 2026, iPhone + Android): tap fires toward the center; aliens crawl out of the hole and drift outward; a shot kills one.
   ✅ Check: each phone can shoot aliens; your shot disappears at the far wall if it misses.
-- **H3. Team game:** shared health bar, aliens reaching the border drain it, waves get harder, alien spit and friendly fire freeze you, game over and play again.
+- **H3. Team game:** shared health bar (10; each alien that gets through takes 1), waves of 8 aliens +3 per wave and 10% faster, clearing a wave heals 2, alien spit and friendly fire freeze you 2 seconds, team score (10 per alien), game over and play again. No personal lives in Team mode (Greg, Dec 19).
   ✅ Check: 2 phones play until the health bar runs out; Play again works.
 - **H4. Everyone for themselves:** timed round, 3 lives, points for kills and bonus for hitting a player, rejoin after losing lives, winner shown.
   ✅ Check: a full round ends on time with the right winner on TV and phones.
