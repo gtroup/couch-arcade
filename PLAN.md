@@ -136,7 +136,8 @@ Difficulty: **easy-medium.**
 - **Team mode:** one shared health bar; each alien reaching the border takes some. Empty bar = game over.
 - **Everyone for themselves:** no border health; score by kills, timed round, top score wins.
 - **First milestone:** ride the border by tilting, to prove the controls feel right.
-- Still open: name, alien attacks, health amounts, scoring, time limit, milestones.
+- **Name: The Hole** (Greg, Dec 19). Aliens crawl out of a hole in the center.
+- Still open: alien attacks, health amounts, scoring, time limit, milestones.
 
 ### Later: Game #4, Sharpshooter (working title), concept only
 Difficulty: **medium-hard.**
