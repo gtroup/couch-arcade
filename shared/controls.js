@@ -60,17 +60,21 @@ const AIM_DEAD = 5, AIM_FULL = 30;   // fore-aft degrees: ignored wobble, and fu
 const STEER_FULL = 45;   // degrees of turn for full speed (was 25; Greg wanted speed to follow tilt more, Dec 19)
 export function startTiltSteer(onSteer) {
   // onSteer(v, aim): v = wheel turn, aim = fore-aft tip (top edge away = positive), both -1..1.
-  let level = null, pitch0 = null, lastSent = 0, lastV = 0, lastAim = 0;
+  let level = null, pitch0 = null, side = 1, lastSent = 0, lastV = 0, lastAim = 0;
   const rad = Math.PI / 180;
   function onTilt(e) {
     if (e.beta == null || e.gamma == null) return;
-    // "Up" in the phone's own flat plane, from its tilt angles. Its angle is the wheel angle.
+    // "Up" seen from the phone: x = across, y = along the long side, z = out of the screen.
     const ux = -Math.cos(e.beta * rad) * Math.sin(e.gamma * rad), uy = Math.sin(e.beta * rad);
-    const wheel = Math.atan2(ux, uy) / rad;
-    // Fore-aft: how much the screen faces the sky. Tipping the top edge away from you raises it (Greg, Dec 19).
-    const pitch = Math.asin(Math.max(-1, Math.min(1, Math.cos(e.beta * rad) * Math.cos(e.gamma * rad)))) / rad;
+    const uz = Math.cos(e.beta * rad) * Math.cos(e.gamma * rad);
+    // Held sideways, the long side is level. Turning the wheel tips the long side; tipping the top edge
+    // toward/away from you doesn't. So the wheel angle comes only from the long side's slope, and the
+    // fore-aft tip only from how much the screen faces the sky. The two never mix (Greg, Dec 19).
+    if (level === null) { side = ux >= 0 ? 1 : -1; }
+    const wheel = side * Math.asin(Math.max(-1, Math.min(1, uy))) / rad;
+    const pitch = Math.asin(Math.max(-1, Math.min(1, uz))) / rad;
     if (level === null) { level = wheel; pitch0 = pitch; }
-    const d = -((((wheel - level) % 360) + 540) % 360 - 180);   // turned clockwise (right) = positive
+    const d = wheel - level;   // turned clockwise (right) = positive
     const mag = Math.max(0, Math.abs(d) - STEER_DEAD) / (STEER_FULL - STEER_DEAD);
     const v = Math.sign(d) * Math.min(1, mag);
     const p = pitch - pitch0;
