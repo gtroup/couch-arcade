@@ -28,7 +28,7 @@ const WAVE_HEAL = 2;        // health given back for clearing a wave
 const FIRST_WAVE = 8, WAVE_GROWTH = 3, WAVE_SPEEDUP = 1.1;   // wave 1: 8 aliens; +3 aliens and 10% faster each wave
 const MAX_SHOTS = 3;        // shots on screen per player at once (Greg, Dec 19; was 1)
 const FREEZE = 2;           // seconds a cannon is frozen by alien spit or a teammate's shot
-const SPIT_CHANCE = 0.08;   // chance per second that each alien spits at the nearest cannon
+const SPIT_CHANCE = 0.25;   // chance per second that each alien spits at the nearest cannon (raised from 0.08: Greg barely saw any)
 const SPIT_SPEED = 220;
 const CANNON_R = 35;        // cannon size for hits
 const POINTS = 10;          // score per alien
