@@ -50,6 +50,11 @@
     .pad { display: none; position: absolute; inset: 0; touch-action: none; -webkit-touch-callout: none; -webkit-user-select: none;
            border: 3px solid #0ff; box-shadow: inset 0 0 40px #0ff; flex-direction: column; align-items: center; justify-content: center; }
     .pad .hint { position: absolute; top: 2vh; width: 90%; text-align: center; font-size: 1.2rem; opacity: 0.8; }
+    #menuBtn { position: fixed; top: 1.2vh; left: 2vw; width: auto; margin: 0; z-index: 60; display: none; font-size: 1.6rem; padding: 0.15em 0.5em;
+               background: #111; color: #fff; border: 2px solid #888; border-radius: 0.6rem; }
+    #menu { position: fixed; inset: 0; z-index: 70; display: none; flex-direction: column; justify-content: center; gap: 2.5vh;
+            padding: 0 10vw; background: rgba(5, 1, 15, 0.93); }
+    #menu button { font-size: 1.5rem; padding: 0.7em; background: #111; color: #fff; border: 2px solid #0ff; border-radius: 1rem; }
     .pad .recenter { position: absolute; bottom: 3vh; left: 15%; width: 70%; font-size: 1.2rem;
                      background: transparent; color: inherit; border: 2px solid currentColor; }
     #overScreen h2 { font-size: 2.4rem; }
@@ -82,6 +87,14 @@
   </div>
   <!-- Screen 3: playing. Each game adds its own play screen here. -->
   <div id="pads"></div>
+  <!-- In-game menu (Greg, Dec 19): a small button in the corner while playing, kept apart from the game's tap areas. -->
+  <button id="menuBtn" aria-label="Menu">☰</button>
+  <div id="menu">
+    <button id="menuPause">⏸ Pause</button>
+    <button id="menuRecenter">🎯 Re-center tilt</button>
+    <button id="menuEnd">⏹ End game, back to lobby</button>
+    <button id="menuClose">✕ Close menu</button>
+  </div>
   <!-- Screen 4: game over -->
   <div id="overScreen" class="screen">
     <h2 id="winner"></h2>
@@ -124,6 +137,8 @@
       for (const s of ['joinScreen', 'lobbyScreen', 'overScreen']) $(s).style.display = s === id ? 'block' : 'none';
       // 'pad' means the play screen of the picked game.
       for (const g of Object.values(games)) g.pad.style.display = id === 'pad' && g.id === game ? 'flex' : 'none';
+      $('menuBtn').style.display = id === 'pad' ? 'block' : 'none';
+      if (id !== 'pad') $('menu').style.display = 'none';
       if (id === 'pad') hook('playing', true);
       else if (wasPlaying) hook('playing', false);
     };
@@ -178,8 +193,20 @@
         return;
       }
       if (m.type === 'status') return status(m);
+      if (m.type === 'paused') { $('menuPause').textContent = m.on ? '▶ Resume' : '⏸ Pause'; return; }
       hook('message', m);   // anything else belongs to the game (e.g. The Hole's dial)
     }
+
+    // In-game menu: anyone can pause/resume; only the first player can end the game.
+    $('menuBtn').onclick = () => {
+      $('menuEnd').style.display = isLeader ? 'block' : 'none';
+      $('menuRecenter').style.display = games[game] && games[game].pad.querySelector('.recenter') ? 'block' : 'none';
+      $('menu').style.display = 'flex';
+    };
+    $('menuClose').onclick = () => { $('menu').style.display = 'none'; };
+    $('menuPause').onclick = () => { sendSafe({ type: 'menu', action: $('menuPause').textContent.includes('Resume') ? 'resume' : 'pause' }); $('menu').style.display = 'none'; };
+    $('menuRecenter').onclick = () => { const r = games[game] && games[game].pad.querySelector('.recenter'); if (r) r.click(); $('menu').style.display = 'none'; };
+    $('menuEnd').onclick = () => { sendSafe({ type: 'menu', action: 'end' }); $('menu').style.display = 'none'; };
 
     function status(m) {
       isLeader = m.isLeader;

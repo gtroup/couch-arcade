@@ -235,3 +235,6 @@ Greg: aiming is now an On/Off choice on the setup screen (default On). Off = no 
 
 ## 2026-12-19: Keep playing when a player drops (2+ players)
 Greg: with more than one player, if someone drops the game keeps going without them, and they can rejoin from their phone. A small note at the bottom of the TV says who left. The game still pauses (with the 30-second wait) when everyone is gone, such as a one-player game. Applies to all games.
+
+## 2026-12-19: In-game menu on the phone
+Greg asked for a menu button on the phone while playing. A small ☰ button sits in the top corner of every game's play screen. It opens: Pause/Resume (anyone; pauses for everyone, TV says who paused), Re-center tilt (games with tilt), and End game, back to lobby (first player only).
