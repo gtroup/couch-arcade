@@ -2,7 +2,7 @@
 // and the screen locked sideways. The reusable pieces come from shared/controls.js.
 import { tilt as tiltSwitch, startTiltSteer, startTapToFire, lockSideways } from '../../shared/controls.js';
 
-const STEER_HINT = 'Hold sideways and steer like a wheel. Right = clockwise. Hold steady, then tap Re-center.';
+const STEER_HINT = 'Hold sideways and tilt left or right to move. Tilt right = clockwise. Hold steady, then tap Re-center.';
 export default {
   id: 'hole', name: 'The Hole',
   css: `
@@ -20,7 +20,7 @@ export default {
     .waveStep .waveNum { font-size: 2rem; font-weight: bold; min-width: 2ch; text-align: center; }`,
   // The Hole: tilt only. iPhones must allow tilt with a tap, so ask here in the lobby.
   lobbyHtml: `
-    <p class="pickLabel">Turn your phone sideways and steer it like a wheel to ride the border. Tap anywhere to fire.</p>
+    <p class="pickLabel">Hold your phone sideways and tilt it left or right to ride the border. Tap anywhere to fire.</p>
     <button class="tiltOn">📱 Turn on tilt</button>
     <div class="leaderOnly">
       <p class="pickLabel">Mode</p>

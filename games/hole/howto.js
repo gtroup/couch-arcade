@@ -5,7 +5,7 @@ import { drawPhone, drawTap, drawTurnArrow, drawTipHint, caption } from '../../s
 export default {
   title: 'The Hole',
   rules: [
-    { text: 'Hold your phone sideways and turn it like a steering wheel to ride the border. Right = clockwise.' },
+    { text: 'Hold your phone sideways and tilt it left or right to ride the border. Tilt right = clockwise.' },
     { text: 'Tap inside the box on your phone to fire at the critters crawling out of the hole.' },
     { text: 'Aiming on: tip the top edge toward or away from you to swing your crosshair.' },
     { text: 'Critters spit at where you are. Keep moving or you will get hit and frozen.' },
@@ -26,7 +26,7 @@ export default {
     if (i === 0) { drawTurnArrow(ctx, ph.x, ph.y - len * 0.42, len * 0.3, Math.cos(p * Math.PI * 2) > 0 ? 1 : -1);
       caption(ctx, wave > 0.1 ? 'right = clockwise' : wave < -0.1 ? 'left = counter-clockwise' : '', ph.x, ph.y - len * 0.95, Math.round(box.h * 0.045), '#fff'); }
     if (i === 2 && Math.abs(tip) > 0.1) drawTipHint(ctx, ph.x, ph.y - len * 0.5, len * 0.25, tip);
-    const words = ['Turn like a wheel', 'Tap to fire', 'Tip to aim', 'Keep moving!', 'Guard the border', 'Careful where you shoot'][i];
+    const words = ['Tilt left / right to move', 'Tap to fire', 'Tip to aim', 'Keep moving!', 'Guard the border', 'Careful where you shoot'][i];
     caption(ctx, words, ph.x, ph.y + len * 0.45, Math.round(box.h * 0.055), '#ff0');
 
     // Mini arena on the right.
