@@ -74,7 +74,10 @@ export function createHole(players, { onEvent = () => {}, onGameOver = () => {},
 
   // Something hit cannon c (alien spit, a critter, or shooter's shot). Team: freeze 2s. Versus: lose a life.
   function hitCannon(c, shooter = null) {
-    if (!versus) return freeze(c);
+    if (!versus) {   // Team: a player shooting a teammate (or themselves) costs the team points (Greg, Dec 19)
+      if (shooter) score = Math.max(0, score - HIT_PENALTY);
+      return freeze(c);
+    }
     if (c.safe || c.out) return;
     rage = Math.min(RAGE_MAX, rage + RAGE_STEP);
     const [x, y] = borderPoint(c.s);

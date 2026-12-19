@@ -182,3 +182,9 @@ Newest at the top. One entry per meaningful choice: what was decided, and why.
 
 ## 2026-12-19: The Hole, losing points when hit
 Greg asked that being hit costs points. In Everyone for themselves, any hit (critter, spit, another player, or your own shot) now takes away 10 points, and a score never goes below 0. Team mode has no change because it has no personal score.
+
+## 2026-12-19: The Hole, faster red dial hand
+Greg asked for the phone's clock hand to spin at 2x the player's speed and be red. The hand now makes two turns per lap of the border.
+
+## 2026-12-19: The Hole, friendly fire costs Team points
+Greg asked that in Team mode, a player shooting another player costs points. It now takes 10 points off the team score (never below 0), as well as freezing the player. Critter hits in Team mode still only freeze.
