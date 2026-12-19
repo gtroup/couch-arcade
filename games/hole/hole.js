@@ -41,6 +41,13 @@ const RAGE_STEP = 0.05, RAGE_MAX = 2;   // every hit on a player makes all critt
 const TOP_SPEED = 1.5;      // full tilt is 1.5x the old top speed (Greg, Dec 19)
 const SELF_HIT_AFTER = 300; // your own shot can hit you once it has flown this far (you drove into its path)
 const SAFE = 1.5;           // seconds you blink and can't be hit again after losing a life
+// H5: three kinds of critter (size, speed, points, hits to pop). Picked at random as they hatch.
+const KINDS = [
+  { name: 'zip',   chance: 0.25, size: 0.65, speed: 1.5, pts: 20, hp: 1 },   // small and fast
+  { name: 'crawl', chance: 0.55, size: 1,    speed: 1,   pts: 10, hp: 1 },   // the regular one
+  { name: 'brute', chance: 0.20, size: 1.4,  speed: 0.7, pts: 30, hp: 2 },   // big and slow, takes 2 hits
+];
+const STARS = Array.from({ length: 90 }, () => ({ x: Math.random(), y: Math.random(), r: Math.random() * 2 + 0.5, t: Math.random() * 6 }));
 const ALIEN_COLORS = ['#ff4fd8', '#7dff4d', '#ffb31a', '#4dc3ff'];
 
 // settings.mode: 'team' (default) or 'versus' (Everyone for themselves). settings.holeSeconds: versus round length.
@@ -57,7 +64,7 @@ export function createHole(players, { onEvent = () => {}, onGameOver = () => {},
   let rage = 1;   // critter speed multiplier; grows each time a player is hit   // out of lives and waiting to come back
   let spin = 0;   // the hole's swirl, just for looks
   const aliens = [], sparks = [], globs = [];   // globs: alien spit
-  let spawnIn = 1, health = MAX_HEALTH, wave = 1, toSpawn = FIRST_WAVE, banner = 2, score = 0, over = false, hurt = 0;
+  let spawnIn = 1, health = MAX_HEALTH, wave = 1, toSpawn = FIRST_WAVE, banner = 2, score = 0, over = false, hurt = 0, shake = 0;   // shake: screen shake time left (H5)
   function burst(x, y, color, count) {
     for (let k = 0; k < count; k++) {
       const a = Math.random() * Math.PI * 2, v = 100 + Math.random() * 300;
@@ -68,13 +75,17 @@ export function createHole(players, { onEvent = () => {}, onGameOver = () => {},
   function spawn() {
     const [tx, ty] = borderPoint(Math.random() * 4);
     const d = Math.hypot(tx - A / 2, ty - A / 2);
-    const speed = ALIEN_SPEED * critterSpeed * WAVE_SPEEDUP ** (wave - 1);
+    let roll = Math.random(), kind = KINDS[1];
+    for (const k of KINDS) { if (roll < k.chance) { kind = k; break; } roll -= k.chance; }
+    const speed = ALIEN_SPEED * kind.speed * critterSpeed * WAVE_SPEEDUP ** (wave - 1);
     aliens.push({ x: A / 2, y: A / 2, vx: (tx - A / 2) / d * speed, vy: (ty - A / 2) / d * speed,
-                  color: ALIEN_COLORS[Math.floor(Math.random() * ALIEN_COLORS.length)], age: 0 });
+                  color: ALIEN_COLORS[Math.floor(Math.random() * ALIEN_COLORS.length)], age: 0,
+                  r: ALIEN_R * kind.size, hp: kind.hp, pts: kind.pts, flash: 0 });
   }
 
   // Something hit cannon c (alien spit, a critter, or shooter's shot). Team: freeze 2s. Versus: lose a life.
   function hitCannon(c, shooter = null) {
+    shake = 0.3;   // every hit on a player shakes the screen (H5)
     if (!versus) {   // Team: a player shooting a teammate (or themselves) costs the team points (Greg, Dec 19)
       if (shooter) score = Math.max(0, score - HIT_PENALTY);
       return freeze(c);
@@ -121,7 +132,7 @@ export function createHole(players, { onEvent = () => {}, onGameOver = () => {},
       for (const s of sparks) { s.x += s.vx * dt; s.y += s.vy * dt; s.life -= dt; }
       while (sparks.length && sparks[0].life <= 0) sparks.shift();
       if (over) return;
-      banner = Math.max(0, banner - dt); hurt = Math.max(0, hurt - dt);
+      banner = Math.max(0, banner - dt); hurt = Math.max(0, hurt - dt); shake = Math.max(0, shake - dt);
       // Versus: the round clock. Top score when it runs out wins.
       if (versus) {
         timeLeft = Math.max(0, timeLeft - dt);
@@ -153,16 +164,16 @@ export function createHole(players, { onEvent = () => {}, onGameOver = () => {},
       // Aliens drift out. One that reaches the border costs the team 1 health.
       for (let i = aliens.length - 1; i >= 0; i--) {
         const a = aliens[i];
-        a.x += a.vx * rage * dt; a.y += a.vy * rage * dt; a.age += dt;
+        a.x += a.vx * rage * dt; a.y += a.vy * rage * dt; a.age += dt; a.flash = Math.max(0, a.flash - dt);
         // A critter that runs into a cannon stuns it for 2 seconds and is used up (Greg, Dec 19).
         // The player blocked it, so the team loses no health.
-        const bumped = cannons.find((c) => { if (!live(c)) return false; const [x, y] = borderPoint(c.s); return Math.hypot(x - a.x, y - a.y) < CANNON_R + ALIEN_R; });
+        const bumped = cannons.find((c) => { if (!live(c)) return false; const [x, y] = borderPoint(c.s); return Math.hypot(x - a.x, y - a.y) < CANNON_R + a.r; });
         if (bumped && a.age > 0.6) { aliens.splice(i, 1); burst(a.x, a.y, a.color, 20); hitCannon(bumped); continue; }
-        if (a.x < ALIEN_R || a.x > A - ALIEN_R || a.y < ALIEN_R || a.y > A - ALIEN_R) {
+        if (a.x < a.r || a.x > A - a.r || a.y < a.r || a.y > A - a.r) {
           aliens.splice(i, 1);
           if (versus) continue;   // Everyone for themselves has no border health: it just vanishes
           burst(a.x, a.y, '#ff3030', 30);
-          health--; hurt = 0.4;
+          health--; hurt = 0.4; shake = 0.25;
           onEvent('leak', {});
           if (health <= 0) { over = true; onGameOver({ wave, score }); return; }
           continue;
@@ -192,11 +203,13 @@ export function createHole(players, { onEvent = () => {}, onGameOver = () => {},
         const flown = Math.hypot(sh.x - sh.ox, sh.y - sh.oy);
         const mate = cannons.find((o) => { if (!live(o) || (o === c && flown < SELF_HIT_AFTER)) return false; const [x, y] = borderPoint(o.s); return Math.hypot(x - sh.x, y - sh.y) < CANNON_R; });
         if (mate) { gone(); hitCannon(mate, c); continue; }
-        const hit = aliens.findIndex((a) => a.age > 0.6 && Math.hypot(a.x - sh.x, a.y - sh.y) < ALIEN_R + 8);
+        const hit = aliens.findIndex((a) => a.age > 0.6 && Math.hypot(a.x - sh.x, a.y - sh.y) < a.r + 8);
         if (hit >= 0) {
           const a = aliens[hit];
-          burst(a.x, a.y, a.color, 30);
-          aliens.splice(hit, 1); gone(); score += POINTS; c.score += POINTS;
+          gone();
+          if (--a.hp > 0) { a.flash = 0.2; burst(a.x, a.y, '#fff', 10); continue; }   // a brute takes 2 hits
+          burst(a.x, a.y, a.color, a.r > ALIEN_R ? 50 : 30);
+          aliens.splice(hit, 1); score += a.pts; c.score += a.pts;
           onEvent('pop', { player: c.player });
         }
       }
@@ -204,6 +217,12 @@ export function createHole(players, { onEvent = () => {}, onGameOver = () => {},
 
     draw(ctx, sw, sh) {
       ctx.fillStyle = '#05010f'; ctx.fillRect(0, 0, sw, sh);
+      // H5: a slowly twinkling starfield behind everything.
+      ctx.fillStyle = '#fff';
+      for (const st of STARS) { ctx.globalAlpha = 0.3 + 0.5 * Math.abs(Math.sin(spin * 0.8 + st.t)); ctx.fillRect(st.x * sw, st.y * sh, st.r, st.r); }
+      ctx.globalAlpha = 1;
+      ctx.save();
+      if (shake) ctx.translate((Math.random() - 0.5) * 30 * shake / 0.3, (Math.random() - 0.5) * 30 * shake / 0.3);   // H5: screen shake
       // Fit the square in the middle of the screen with a margin for the cannons.
       const scale = Math.min(sw, sh) * 0.86 / A;
       ctx.save(); ctx.translate(sw / 2, sh / 2); ctx.scale(scale, scale); ctx.translate(-A / 2, -A / 2);
@@ -211,7 +230,7 @@ export function createHole(players, { onEvent = () => {}, onGameOver = () => {},
       // The hole: a dark swirl of glowing rings in the center.
       for (let k = 6; k >= 1; k--) {
         ctx.beginPath();
-        ctx.arc(A / 2, A / 2, k * 14, spin * (k % 2 ? 1.5 : -1) , spin * (k % 2 ? 1.5 : -1) + Math.PI * 1.4);
+        ctx.arc(A / 2, A / 2, k * 14 * (1 + 0.12 * Math.sin(spin * 3 - k * 0.5)), spin * (k % 2 ? 1.5 : -1) , spin * (k % 2 ? 1.5 : -1) + Math.PI * 1.4);
         ctx.strokeStyle = ctx.shadowColor = k % 2 ? '#a020ff' : '#3a0a80'; ctx.shadowBlur = 20; ctx.lineWidth = 6;
         ctx.stroke();
       }
@@ -222,9 +241,9 @@ export function createHole(players, { onEvent = () => {}, onGameOver = () => {},
       // Aliens: original neon critters, a round body with two big eyes and wiggling legs.
       for (const a of aliens) {
         const grow = Math.min(1, a.age / 0.6);              // they swell up as they crawl out of the hole
-        const r = ALIEN_R * grow, wig = Math.sin(a.age * 10) * 6;
+        const r = a.r * grow, wig = Math.sin(a.age * 10) * 6;
         ctx.save(); ctx.translate(a.x, a.y);
-        ctx.strokeStyle = ctx.fillStyle = ctx.shadowColor = a.color; ctx.shadowBlur = 20; ctx.lineWidth = 5;
+        ctx.strokeStyle = ctx.fillStyle = ctx.shadowColor = a.flash ? '#fff' : a.color; ctx.shadowBlur = 20; ctx.lineWidth = 5;
         for (let k = 0; k < 6; k++) {                        // legs all around
           const ang = k * Math.PI / 3 + wig * 0.03;
           ctx.beginPath(); ctx.moveTo(Math.cos(ang) * r * 0.8, Math.sin(ang) * r * 0.8);
@@ -277,6 +296,7 @@ export function createHole(players, { onEvent = () => {}, onGameOver = () => {},
       // Red flash around the border when an alien gets through.
       if (hurt) { ctx.strokeStyle = ctx.shadowColor = '#ff3030'; ctx.globalAlpha = hurt / 0.4; ctx.lineWidth = 16; ctx.strokeRect(0, 0, A, A); ctx.globalAlpha = 1; }
       ctx.restore();
+      ctx.restore();   // end of screen shake
 
       const fs = Math.round(sh * 0.04);
       if (versus) {
