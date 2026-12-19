@@ -12,6 +12,13 @@ Newest at the top. One entry per meaningful choice: what was decided, and why.
 
 
 
+
+## 2026-12-19: The Hole H3 passed; Everyone for themselves details (H4)
+- **A critter that runs into a cannon stuns it** for 2 seconds (Greg). The critter is used up and the team loses no health.
+- **Fire taps ignore the screen edges** and show a "TAP HERE TO FIRE" box, because holding the phone sideways put thumbs on the phone's own edge gestures.
+- **H3 passed.**
+- **Everyone for themselves:** 1/2/3-minute round (2 default), 10 per alien, 25 bonus per player hit, 3 lives, back in 3 seconds after losing all lives (points kept), no border health.
+- **Sounds and stronger buzzes** (Greg). Buzzes work on Android only; iPhones don't allow web pages to vibrate.
 ## 2026-12-19: The Hole H2 passed; Team mode details (H3)
 - **H2 passed** with 2 players on an iPhone and an Android.
 - **No personal lives in Team mode** (Greg). Hits in Team mode only freeze you, so lives would never be used. This replaces "out of lives = out for good" for Team mode. Lives stay in Everyone for themselves.

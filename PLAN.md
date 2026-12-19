@@ -146,9 +146,9 @@ Difficulty: **easy-medium.**
   ✅ Check: iPhone and Android each ride a full lap both ways; two cannons pass through each other.
 - **H2. Shoot the aliens** ✔ DONE (Dec 19, 2026, iPhone + Android): tap fires toward the center; aliens crawl out of the hole and drift outward; a shot kills one.
   ✅ Check: each phone can shoot aliens; your shot disappears at the far wall if it misses.
-- **H3. Team game:** shared health bar (10; each alien that gets through takes 1), waves of 8 aliens +3 per wave and 10% faster, clearing a wave heals 2, alien spit and friendly fire freeze you 2 seconds, team score (10 per alien), game over and play again. No personal lives in Team mode (Greg, Dec 19).
+- **H3. Team game** ✔ DONE (Dec 19, 2026): shared health bar (10; each alien that gets through takes 1), waves of 8 aliens +3 per wave and 10% faster, clearing a wave heals 2, alien spit and friendly fire freeze you 2 seconds, team score (10 per alien), game over and play again. No personal lives in Team mode (Greg, Dec 19).
   ✅ Check: 2 phones play until the health bar runs out; Play again works.
-- **H4. Everyone for themselves:** timed round, 3 lives, points for kills and bonus for hitting a player, rejoin after losing lives, winner shown.
+- **H4. Everyone for themselves:** first player picks the mode and a 1, 2 (default) or 3-minute round; 10 points per alien, 25 bonus for hitting a player; 3 lives (spit, critters and other players each cost 1); out of lives = back in 3 seconds with full lives and points kept; aliens that reach the border just vanish; top score wins. Also new sounds and stronger buzzes (Greg, Dec 19).
   ✅ Check: a full round ends on time with the right winner on TV and phones.
 - **H5. Polish:** neon look for the hole and aliens, sounds, Android buzz, lobby settings.
   ✅ Check: it looks and feels like an arcade game on the TV.
