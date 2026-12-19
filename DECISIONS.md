@@ -238,3 +238,6 @@ Greg: with more than one player, if someone drops the game keeps going without t
 
 ## 2026-12-19: In-game menu on the phone
 Greg asked for a menu button on the phone while playing. A small ☰ button sits in the top corner of every game's play screen. It opens: Pause/Resume (anyone; pauses for everyone, TV says who paused), Re-center tilt (games with tilt), and End game, back to lobby (first player only).
+
+## 2026-12-19: Steering and aiming tilt no longer mix
+Greg found tipping the phone forward/back also moved his player. Steering now reads only how much the phone's long side slopes (turning the wheel), and aiming reads only how much the screen faces the sky (tipping toward/away), so tipping only moves the crosshair.
