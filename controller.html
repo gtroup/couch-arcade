@@ -305,8 +305,9 @@
       }
       over = false;
       show('lobbyScreen');
-      $('me').textContent = m.name; $('me').style.color = m.color;
-      $('wall').textContent = `You're ${m.colorName}, on the ${m.wall} wall.`;
+      $('me').style.color = m.color;
+      $('wall').textContent = `In Pong you're on the ${m.wall} wall.`;
+      $('me').textContent = `${m.name} · Player ${m.slot + 1}`;
       $('startBtn').style.display = m.isLeader ? 'block' : 'none';
       $('settingsBox').style.display = m.isLeader ? 'block' : 'none';
       $('gameBox').style.display = m.isLeader ? 'block' : 'none';

@@ -100,7 +100,8 @@
       document.getElementById('corner').style.display = started ? 'block' : 'none';
       document.getElementById('slots').innerHTML = SLOTS.map((s, i) => {
         const p = list[i];
-        const where = settings.game === 'pong' ? `${s.wall} wall` : `Player ${i + 1}`;  // walls only matter in Pong
+        // Always "Player N"; Pong also shows which wall you defend (Greg, Dec 19).
+        const where = settings.game === 'pong' ? `Player ${i + 1} (${s.wall} wall)` : `Player ${i + 1}`;
         if (!p) return `<div class="slot">${where}: open</div>`;
         return `<div class="slot on ${p.connected ? '' : 'off'}" style="border-color:${p.color};box-shadow:0 0 2vh ${p.color}">
                   <b style="color:${p.color}">${p.name}</b> · ${where}${p.connected ? '' : ' (reconnecting…)'}</div>`;
