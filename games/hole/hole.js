@@ -35,6 +35,8 @@ const POINTS = 10;          // score per alien
 const LIVES = 3;            // Everyone for themselves: lives per player (decided Dec 19)
 const HIT_BONUS = 25;       // Everyone for themselves: bonus for hitting another player
 const RESPAWN = 3;          // seconds out after losing your last life; you come back with full lives and keep your points
+const RAGE_STEP = 0.05, RAGE_MAX = 2;   // every hit on a player makes all critters 5% faster, up to double (Greg, Dec 19)
+const SELF_HIT_AFTER = 300; // your own shot can hit you once it has flown this far (you drove into its path)
 const SAFE = 1.5;           // seconds you blink and can't be hit again after losing a life
 const ALIEN_COLORS = ['#ff4fd8', '#7dff4d', '#ffb31a', '#4dc3ff'];
 
@@ -46,7 +48,8 @@ export function createHole(players, { onEvent = () => {}, onGameOver = () => {},
   let timeLeft = settings.holeSeconds || 120, result = '', resultColor = '#fff';
   const cannons = players.map((p, i) => p && { player: p, s: STARTS[i], steer: 0, shots: [], frozen: 0,
                                                lives: LIVES, score: 0, out: 0, safe: 0 }).filter(Boolean);
-  const live = (c) => !c.out;   // out of lives and waiting to come back
+  const live = (c) => !c.out;
+  let rage = 1;   // critter speed multiplier; grows each time a player is hit   // out of lives and waiting to come back
   let spin = 0;   // the hole's swirl, just for looks
   const aliens = [], sparks = [], globs = [];   // globs: alien spit
   let spawnIn = 1, health = MAX_HEALTH, wave = 1, toSpawn = FIRST_WAVE, banner = 2, score = 0, over = false, hurt = 0;
@@ -69,9 +72,10 @@ export function createHole(players, { onEvent = () => {}, onGameOver = () => {},
   function hitCannon(c, shooter = null) {
     if (!versus) return freeze(c);
     if (c.safe || c.out) return;
+    rage = Math.min(RAGE_MAX, rage + RAGE_STEP);
     const [x, y] = borderPoint(c.s);
     burst(x, y, c.player.color, 30);
-    if (shooter) shooter.score += HIT_BONUS;
+    if (shooter && shooter !== c) shooter.score += HIT_BONUS;
     c.lives--;
     if (c.lives <= 0) { c.out = RESPAWN; c.shots = []; onEvent('out', { player: c.player }); }
     else { c.safe = SAFE; onEvent('hit', { player: c.player }); }
@@ -79,6 +83,7 @@ export function createHole(players, { onEvent = () => {}, onGameOver = () => {},
   function freeze(c) {
     if (c.frozen) return;
     c.frozen = FREEZE;
+    rage = Math.min(RAGE_MAX, rage + RAGE_STEP);
     const [x, y] = borderPoint(c.s);
     burst(x, y, '#bff', 20);
     onEvent('frozen', { player: c.player });
@@ -92,7 +97,7 @@ export function createHole(players, { onEvent = () => {}, onGameOver = () => {},
       // Fire: up to MAX_SHOTS on screen per player, aimed straight at the hole.
       if (c && data.type === 'fire' && c.shots.length < MAX_SHOTS && !c.frozen && !c.out && !over) {
         const [x, y] = borderPoint(c.s), d = Math.hypot(A / 2 - x, A / 2 - y) || 1;
-        c.shots.push({ x, y, vx: (A / 2 - x) / d * SHOT_SPEED, vy: (A / 2 - y) / d * SHOT_SPEED });
+        c.shots.push({ x, y, ox: x, oy: y, vx: (A / 2 - x) / d * SHOT_SPEED, vy: (A / 2 - y) / d * SHOT_SPEED });
         onEvent('fire', { player: p });
       }
     },
@@ -134,7 +139,7 @@ export function createHole(players, { onEvent = () => {}, onGameOver = () => {},
       // Aliens drift out. One that reaches the border costs the team 1 health.
       for (let i = aliens.length - 1; i >= 0; i--) {
         const a = aliens[i];
-        a.x += a.vx * dt; a.y += a.vy * dt; a.age += dt;
+        a.x += a.vx * rage * dt; a.y += a.vy * rage * dt; a.age += dt;
         // A critter that runs into a cannon stuns it for 2 seconds and is used up (Greg, Dec 19).
         // The player blocked it, so the team loses no health.
         const bumped = cannons.find((c) => { if (!live(c)) return false; const [x, y] = borderPoint(c.s); return Math.hypot(x - a.x, y - a.y) < CANNON_R + ALIEN_R; });
@@ -169,7 +174,9 @@ export function createHole(players, { onEvent = () => {}, onGameOver = () => {},
         sh.x += sh.vx * dt; sh.y += sh.vy * dt;
         if (sh.x < -5 || sh.x > A + 5 || sh.y < -5 || sh.y > A + 5) { gone(); continue; }
         // Friendly fire: a shot that crosses the arena and hits a teammate freezes them.
-        const mate = cannons.find((o) => { if (o === c || !live(o)) return false; const [x, y] = borderPoint(o.s); return Math.hypot(x - sh.x, y - sh.y) < CANNON_R; });
+        // Your own shot counts too, once it has flown far enough (you drove into its path; Greg, Dec 19).
+        const flown = Math.hypot(sh.x - sh.ox, sh.y - sh.oy);
+        const mate = cannons.find((o) => { if (!live(o) || (o === c && flown < SELF_HIT_AFTER)) return false; const [x, y] = borderPoint(o.s); return Math.hypot(x - sh.x, y - sh.y) < CANNON_R; });
         if (mate) { gone(); hitCannon(mate, c); continue; }
         const hit = aliens.findIndex((a) => a.age > 0.6 && Math.hypot(a.x - sh.x, a.y - sh.y) < ALIEN_R + 8);
         if (hit >= 0) {
