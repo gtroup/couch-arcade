@@ -99,6 +99,10 @@ export function createHole(players, { onEvent = () => {}, onGameOver = () => {} 
       for (let i = aliens.length - 1; i >= 0; i--) {
         const a = aliens[i];
         a.x += a.vx * dt; a.y += a.vy * dt; a.age += dt;
+        // A critter that runs into a cannon stuns it for 2 seconds and is used up (Greg, Dec 19).
+        // The player blocked it, so the team loses no health.
+        const bumped = cannons.find((c) => { const [x, y] = borderPoint(c.s); return Math.hypot(x - a.x, y - a.y) < CANNON_R + ALIEN_R; });
+        if (bumped && a.age > 0.6) { aliens.splice(i, 1); burst(a.x, a.y, a.color, 20); freeze(bumped); continue; }
         if (a.x < ALIEN_R || a.x > A - ALIEN_R || a.y < ALIEN_R || a.y > A - ALIEN_R) {
           aliens.splice(i, 1);
           burst(a.x, a.y, '#ff3030', 30);
