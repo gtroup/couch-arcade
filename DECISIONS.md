@@ -223,3 +223,6 @@ Greg asked to pick which wave The Hole starts on, so players can jump ahead to h
 
 ## 2026-12-19: The Hole, steeper difficulty between waves
 Greg found wave 8 too slow. Each wave is now 20% faster than the last (was 10%) and adds 4 critters (was 3). Wave 8 is now about 3.6x wave 1's speed with 36 critters (was about 2x with 29).
+
+## 2026-12-19: Sound stays standard; bigger reminder
+Greg asked for sound on by default. Browsers don't allow that without one click or key press, and Greg didn't want a special laptop setup that other players wouldn't have. Instead the TV's "turn sound on" reminder is now a big pulsing yellow banner.

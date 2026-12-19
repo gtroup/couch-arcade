@@ -39,7 +39,10 @@
     .slot.off { opacity: 0.5; }
     #hint { font-size: 2.8vh; color: #f9f; margin-top: 3vh; }
     #settings { font-size: 2.6vh; color: #0ff; margin-top: 2vh; }
-    #soundNote { position: absolute; bottom: 2vh; width: 100%; text-align: center; font-size: 2.2vh; color: #ff0; }
+    /* Sound reminder: big and pulsing so nobody misses it (Greg, Dec 19). Browsers need one click or key press before any sound. */
+    #soundNote { position: absolute; bottom: 3vh; left: 50%; transform: translateX(-50%); padding: 1.2vh 3vw; text-align: center; font-size: 5vh; font-weight: bold;
+                 color: #000; background: #ff0; border-radius: 2vh; box-shadow: 0 0 4vh #ff0; cursor: pointer; z-index: 40; animation: notePulse 1.2s ease-in-out infinite; }
+    @keyframes notePulse { 50% { box-shadow: 0 0 1vh #ff0; opacity: 0.8; } }
     #corner { position: absolute; top: 1.5vh; right: 2vw; font-size: 2.2vh; color: #888; display: none; }
   </style>
 </head>
