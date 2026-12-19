@@ -66,14 +66,15 @@
     import { sounds, unlockSound, soundOn } from './shared/sound.js';
 
     // Game settings, chosen on the first player's phone in the lobby (M6).
-    // game: which game to play ('pong' or 'lanedash'), also picked by the first player.
-    const settings = { game: 'pong', winScore: WIN_SCORE, speed: 'normal', seconds: 60, difficulty: 'normal',
+    // game: which game to play ('pong', 'lanedash' or 'hole'), picked by the first player. '' = not picked yet.
+    const settings = { game: '', winScore: WIN_SCORE, speed: 'normal', seconds: 60, difficulty: 'normal',
                        mode: 'team', holeSeconds: 120 };   // The Hole: 'team' or 'versus'; versus round 60/120/180 s  // seconds: Lane Dash round (30, 60 or 90)
     const DIFF_NAMES = { easy: 'Easy', normal: 'Normal', hard: 'Hard' };
     const GAME_NAMES = { pong: 'Pong', lanedash: 'Lane Dash', hole: 'The Hole' };
     const SPEED_NAMES = { slow: 'Slow', normal: 'Normal', fast: 'Fast' };
     function showSettings() {
-      document.getElementById('settings').textContent = settings.game === 'pong'
+      document.getElementById('settings').textContent = !settings.game ? 'No game picked yet'
+        : settings.game === 'pong'
         ? `Pong · First to ${settings.winScore} points · ${SPEED_NAMES[settings.speed]} ball`
         : settings.game === 'hole' ? (settings.mode === 'versus'
             ? `The Hole · Everyone for themselves · ${settings.holeSeconds / 60}-minute round` : 'The Hole · Team')
@@ -108,7 +109,7 @@
       }).join('');
       const n = list.filter((p) => p && p.connected).length;
       document.getElementById('hint').textContent = n === 0 ? 'Scan the code to join'
-        : 'First player presses Start on their phone (or press Enter here)';
+        : !settings.game ? 'First player: pick a game on your phone' : 'First player presses Start on their phone (or press Enter here)';
       document.getElementById('corner').textContent = 'Press Esc to return to the lobby';
       showSettings(); // so newly joined phones see the current settings
     }
@@ -187,6 +188,7 @@
       },
       onChange: render,
       onStart: newGame,
+      canStart: () => !!settings.game,   // nothing starts until the first player picks a game
       onInput(p, data) {
         if (data.type === 'again') { if (gameOver && lobby.isLeader(p)) newGame(); return; }
         if (data.type === 'settings') {   // only the first player, only in the lobby

@@ -13,8 +13,8 @@ const DROP_AFTER_MS = 6000;  // phones send a heartbeat every 2s; silence this l
 const FREE_AFTER_MS = 60000; // in the lobby, a dropped player's slot is held this long for them
 
 // onChange(players, started) redraws the screen; onStart() begins the game;
-// onInput(player, data) gets every other phone message during play.
-export function createLobby({ onReady, onChange, onStart, onInput }) {
+// onInput(player, data) gets every other phone message during play. canStart() can block Start (optional).
+export function createLobby({ onReady, onChange, onStart, onInput, canStart = () => true }) {
   // players[i] belongs to SLOTS[i], or is null if empty.
   const players = SLOTS.map(() => null);
   let started = false;
@@ -68,7 +68,7 @@ export function createLobby({ onReady, onChange, onStart, onInput }) {
   }, 1000);
 
   function start() {
-    if (started || connected().length === 0) return;
+    if (started || connected().length === 0 || !canStart()) return;   // canStart: e.g. a game has been picked
     started = true;
     update();
     onStart(players);

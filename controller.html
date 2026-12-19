@@ -194,7 +194,7 @@
     // Which control this player uses: 'slider' or 'tilt'. Remembered on this phone.
     let control = localStorage.getItem('control') || 'slider', tilt = null;
     // Lane Dash has its own control choice: 'swipe' or 'arrows'.
-    let isLeaderNow = false, game = 'pong', hopControl = localStorage.getItem('hopControl') || 'swipe';
+    let isLeaderNow = false, game = '', hopControl = localStorage.getItem('hopControl') || 'swipe';
     function pickHop(kind) {
       hopControl = kind;
       localStorage.setItem('hopControl', kind);
@@ -211,7 +211,7 @@
       $('hopPicks').style.display = g === 'lanedash' ? 'flex' : 'none';
       $('holeBox').style.display = hole ? 'block' : 'none';
       $('holeOpts').style.display = hole && isLeaderNow ? 'block' : 'none';
-      $('pickLabel').style.display = hole ? 'none' : 'block';
+      $('pickLabel').style.display = hole || !g ? 'none' : 'block';
       $('pickLabel').textContent = pong ? 'How do you want to control your paddle?' : 'How do you want to hop?';
       $('settingsBox').style.visibility = pong ? 'visible' : 'hidden';
       $('settingsBox').style.height = pong ? '' : '0';
@@ -221,7 +221,10 @@
       document.querySelectorAll('#minuteOpts button').forEach((b) => b.onclick = () => send({ type: 'settings', seconds: +b.dataset.v }));
     document.querySelectorAll('#diffOpts button').forEach((b) => b.onclick = () => send({ type: 'settings', difficulty: b.dataset.v }));
     document.querySelectorAll('#gameOpts button').forEach((b) => b.classList.toggle('chosen', b.dataset.v === g));
-      $('gameText').textContent = `Game: ${{ pong: 'Pong', lanedash: 'Lane Dash', hole: 'The Hole' }[g]}`;
+      $('gameText').textContent = g ? `Game: ${{ pong: 'Pong', lanedash: 'Lane Dash', hole: 'The Hole' }[g]}` : 'Waiting for the first player to pick a game…';
+      // Start only works once a game is picked.
+      $('startBtn').disabled = !g; $('startBtn').textContent = g ? 'Start' : 'Pick a game first';
+      $('startBtn').style.opacity = g ? 1 : 0.5;
     }
     function pick(kind) {
       control = kind;
@@ -278,7 +281,7 @@
       if (m.type === 'settings') {
         // If the game changed while the play screen is up (e.g. this phone rejoined mid-game and
         // heard about the game after it was already shown a play screen), switch to the right controls.
-        if (m.game) { const changed = m.game !== game; setGame(m.game); if (changed && screen === 'pad') show('pad'); }
+        if ('game' in m) { const changed = m.game !== game; setGame(m.game); if (changed && screen === 'pad') show('pad'); }
         document.querySelectorAll('#modeOpts button').forEach((b) => b.classList.toggle('chosen', b.dataset.v === m.mode));
         document.querySelectorAll('#holeTimeOpts button').forEach((b) => b.classList.toggle('chosen', +b.dataset.v === m.holeSeconds));
         $('holeTimeBox').style.display = m.mode === 'versus' ? 'block' : 'none';
@@ -448,7 +451,7 @@
         typeof DeviceOrientationEvent.requestPermission === 'function') control = 'slider';
     pick(control);
     pickHop(hopControl);
-    setGame('pong');
+    setGame('');
   </script>
 </body>
 </html>
