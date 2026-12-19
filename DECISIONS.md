@@ -17,6 +17,7 @@ Newest at the top. One entry per meaningful choice: what was decided, and why.
 ## 2026-12-19: The Hole H4 passed; self-hits and angrier critters
 - **H4 passed.** Lobby tweaks (Player 1-4, no game picked by default, no big room code) and lobby sounds also passed.
 - **Shooting yourself counts as a hit** (Greg): if you drive into your own shot on the far wall, it freezes you (Team) or costs a life (Versus), with no bonus.
+- **The Hole is tilt only on phones** (Greg): no touch or slider steering. The first tap turns tilt on if it wasn't switched on in the lobby. Critters spit about 3 times as often (Greg saw too few).
 - **Every hit on a player makes all critters 5% faster,** up to double speed, for the rest of the game (Greg).
 ## 2026-12-19: The Hole H3 passed; Everyone for themselves details (H4)
 - **A critter that runs into a cannon stuns it** for 2 seconds (Greg). The critter is used up and the team loses no health.
