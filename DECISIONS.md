@@ -220,3 +220,6 @@ Greg said go on H5. Added three critter kinds: small fast ones (20 pts), regular
 
 ## 2026-12-19: The Hole, starting-wave picker (finishes H5)
 Greg asked to pick which wave The Hole starts on, so players can jump ahead to harder play. The lobby has one box with up/down arrows, waves 1 to 8 (default 1). Starting later gives that wave's critter count and speed. This replaces the planned Easy/Normal/Hard picker, and with it H5 is done.
+
+## 2026-12-19: The Hole, steeper difficulty between waves
+Greg found wave 8 too slow. Each wave is now 20% faster than the last (was 10%) and adds 4 critters (was 3). Wave 8 is now about 3.6x wave 1's speed with 36 critters (was about 2x with 29).

@@ -25,7 +25,7 @@ const ALIEN_R = 30;         // alien size (radius) for hits
 const SPAWN_EVERY = 2.5;    // seconds between new aliens in wave 1; a bit quicker each wave
 const MAX_HEALTH = 10;      // shared team health; each alien that reaches the border takes 1 (Greg, Dec 19)
 const WAVE_HEAL = 2;        // health given back for clearing a wave
-const FIRST_WAVE = 8, WAVE_GROWTH = 3, WAVE_SPEEDUP = 1.1;   // wave 1: 8 aliens; +3 aliens and 10% faster each wave
+const FIRST_WAVE = 8, WAVE_GROWTH = 4, WAVE_SPEEDUP = 1.2;   // wave 1: 8 aliens; +4 aliens and 20% faster each wave (was +3 and 10%; Greg wanted a steeper climb, Dec 19)
 const MAX_SHOTS = 3;        // default shots on screen per player; the lobby can pick 1-3 (Greg, Dec 19)
 export const SPEEDS = { slow: 0.7, normal: 1, fast: 1.35 };   // lobby choices for player and critter speed
 const FREEZE = 2;           // seconds a cannon is frozen by alien spit or a teammate's shot
