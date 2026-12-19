@@ -9,8 +9,9 @@
   <script>
     (function () {
       const files = ['shared/connection.js', 'shared/controls.js', 'shared/lobby.js', 'shared/sound.js',
-                     'games/index.js', 'games/pong/pong.js', 'games/pong/meta.js',
-                     'games/lanedash/lanedash.js', 'games/lanedash/meta.js', 'games/hole/hole.js', 'games/hole/meta.js'];   // add new game files here
+                     'games/index.js', 'games/phones.js', 'games/pong/pong.js', 'games/pong/meta.js', 'games/pong/phone.js',
+                     'games/lanedash/lanedash.js', 'games/lanedash/meta.js', 'games/lanedash/phone.js',
+                     'games/hole/hole.js', 'games/hole/meta.js', 'games/hole/phone.js'];   // add new game files here
       const v = Date.now(), imports = {};
       for (const f of files) imports['./' + f] = './' + f + '?v=' + v;
       const map = document.createElement('script');
@@ -30,55 +31,27 @@
     button { background: #0ff; color: #000; font-weight: bold; }
     #me { font-size: 2.6rem; font-weight: bold; margin: 2vh 0; }
     #startBtn { font-size: 2.4rem; padding: 1em; display: none; }
-    #pad { display: none; position: absolute; inset: 0; touch-action: none;
-           border: 3px solid #0ff; box-shadow: inset 0 0 40px #0ff; }
-    /* The slider: a glowing bar showing where your paddle is. */
-    #knob { position: absolute; left: 20%; right: 20%; height: 18%; top: 41%; border-radius: 1rem;
-            background: currentColor; box-shadow: 0 0 30px currentColor; pointer-events: none; }
-    /* Bottom/top players slide left-right, so their bar stands upright and moves sideways. */
-    #pad.horiz #knob { left: 41%; right: auto; width: 18%; top: 20%; height: 60%; }
-    #padHint { position: absolute; top: 2vh; width: 100%; text-align: center; font-size: 1.2rem; opacity: 0.8; }
-    /* Control picker in the lobby */
+    /* Pieces every game's lobby can use: control picks, option rows, leader-only parts. */
     .pickLabel { margin-top: 3vh; }
-    #picks { display: flex; gap: 4vw; }
+    .picks { display: flex; gap: 4vw; }
     .pick { flex: 1; background: #111; color: #fff; font-size: 1.6rem; padding: 0.8em 0.2em; }
     .pick small { display: block; font-size: 0.9rem; font-weight: normal; opacity: 0.7; margin-top: 0.3em; }
-    .pick.chosen { background: #0ff; color: #000; box-shadow: 0 0 20px #0ff; }
+    .pick.chosen, button.tiltOn.chosen { background: #0ff; color: #000; box-shadow: 0 0 20px #0ff; }
     .opts { display: flex; gap: 2vw; }
     .opts button { flex: 1; font-size: 1.3rem; padding: 0.5em 0; margin-top: 0.3rem; background: #111; color: #fff; }
     .opts button.chosen { background: #f0f; color: #000; border-color: #f0f; box-shadow: 0 0 14px #f0f; }
-    #settingsBox { display: none; }
+    .gameLobby { display: none; }
+    .leaderOnly { display: none; }
+    body.leader .leaderOnly { display: block; }
+    body.leader #settingsText, body.leader #gameText { display: none; }
     #settingsText { color: #aaa; }
     #tiltMsg { color: #f9f; min-height: 1.2em; }
-    #recenter { display: none; position: absolute; bottom: 3vh; left: 15%; width: 70%; font-size: 1.2rem;
-                background: transparent; color: inherit; border: 2px solid currentColor; }
-    #pad.tilt #recenter { display: block; }
-    /* Hop pad (Lane Dash): swipe anywhere, or tap the big arrows. */
-    #hopPad { display: none; position: absolute; inset: 0; touch-action: none; -webkit-touch-callout: none; -webkit-user-select: none; border: 3px solid #0ff;
-              box-shadow: inset 0 0 40px #0ff; flex-direction: column; align-items: center; justify-content: center; }
-    #hopHint { position: absolute; top: 2vh; width: 100%; text-align: center; font-size: 1.2rem; opacity: 0.8; }
-    /* Arrows: the whole screen is split into 4 triangles (an X). Tap a triangle to hop that way. */
-    #arrows { display: none; position: absolute; inset: 0; pointer-events: none; }
-    #hopPad.arrows #arrows { display: block; }
-    #arrows svg { width: 100%; height: 100%; }
-    #arrows .zone { fill: currentColor; opacity: 0; }
-    #arrows .zone.lit { opacity: 0.35; }
-    #arrows text { fill: currentColor; font-size: 14px; text-anchor: middle; dominant-baseline: middle; }
-    #swipeArt { font-size: 6rem; opacity: 0.5; pointer-events: none; }
-    #hopPad.arrows #swipeArt { display: none; }
-    /* The Hole: tip to steer around the border. The bar shows how hard you're steering. */
-    #holePad { display: none; position: absolute; inset: 0; touch-action: none; -webkit-touch-callout: none; -webkit-user-select: none; border: 3px solid #0ff;
-               box-shadow: inset 0 0 40px #0ff; flex-direction: column; align-items: center; justify-content: center; }
-    #holeHint { position: absolute; top: 2vh; width: 90%; text-align: center; font-size: 1.2rem; opacity: 0.8; }
-    /* Clock dial: the hand points where your cannon is on the TV's square; one lap = two turns, red hand (Greg, Dec 19). */
-    #dial { width: 42vmin; height: 42vmin; pointer-events: none; }
-    #steerWords { margin-top: 1vh; font-size: 1.2rem; }
-    #holeRecenter { position: absolute; bottom: 3vh; left: 15%; width: 70%; font-size: 1.2rem;
-                    background: transparent; color: inherit; border: 2px solid currentColor; }
-    #holeBox { display: none; }
-    /* Fire zone: a big glowing area kept away from the screen edges, where phones have their own swipe gestures. */
-    #fireZone { position: absolute; inset: 14% 14%; border: 3px dashed currentColor; border-radius: 2rem; opacity: 0.5;
-                display: flex; align-items: flex-start; justify-content: center; padding-top: 0.6rem; box-sizing: border-box; font-size: 1.6rem; font-weight: bold; pointer-events: none; }
+    /* Each game's play screen fills the phone. */
+    .pad { display: none; position: absolute; inset: 0; touch-action: none; -webkit-touch-callout: none; -webkit-user-select: none;
+           border: 3px solid #0ff; box-shadow: inset 0 0 40px #0ff; flex-direction: column; align-items: center; justify-content: center; }
+    .pad .hint { position: absolute; top: 2vh; width: 90%; text-align: center; font-size: 1.2rem; opacity: 0.8; }
+    .pad .recenter { position: absolute; bottom: 3vh; left: 15%; width: 70%; font-size: 1.2rem;
+                     background: transparent; color: inherit; border: 2px solid currentColor; }
     #overScreen h2 { font-size: 2.4rem; }
     #againBtn { font-size: 2.4rem; padding: 1em; }
   </style>
@@ -92,86 +65,23 @@
     <button id="go">Join</button>
     <p id="msg"></p>
   </div>
-  <!-- Screen 2: waiting in the lobby -->
+  <!-- Screen 2: waiting in the lobby. Each game adds its own part (from games/<name>/phone.js). -->
   <div id="lobbyScreen" class="screen">
     <div id="me"></div>
-    <p id="wall"></p>
     <!-- Which game: only the first player can change it -->
-    <div id="gameBox" style="display:none">
+    <div class="leaderOnly">
       <p class="pickLabel">Game</p>
-      <div class="opts" id="gameOpts"><button data-v="pong">Pong</button><button data-v="lanedash">Lane Dash</button><button data-v="hole">The Hole</button></div>
+      <div class="opts" id="gameOpts" data-key="game"></div>
     </div>
     <p id="gameText"></p>
-    <p class="pickLabel" id="pickLabel">How do you want to control your paddle?</p>
-    <div id="picks" class="paddlePicks">
-      <button class="pick" data-kind="slider">👆 Slider<small>Drag your finger</small></button>
-      <button class="pick" data-kind="tilt">📱 Tilt<small>Tip your phone</small></button>
-    </div>
-    <div id="hopPicks" style="display:none; gap:4vw">
-      <button class="pick" data-kind="swipe">👆 Swipe<small>Flick to hop</small></button>
-      <button class="pick" data-kind="arrows">⬆️ Arrows<small>Tap to hop</small></button>
-    </div>
-    <!-- The Hole: tilt only. iPhones must allow tilt with a tap, so ask here in the lobby. -->
-    <div id="holeBox">
-      <p class="pickLabel">Turn your phone sideways and steer it like a wheel to ride the border. Tap anywhere to fire.</p>
-      <button id="tiltOn">📱 Turn on tilt</button>
-      <!-- Mode and round length: only the first player can change them -->
-      <div id="holeOpts" style="display:none">
-        <p class="pickLabel">Mode</p>
-        <div class="opts" id="modeOpts"><button data-v="team">Team</button><button data-v="versus">Everyone for themselves</button></div>
-        <div id="holeTimeBox"><p class="pickLabel">Round length</p>
-        <div class="opts" id="holeTimeOpts"><button data-v="60">1 min</button><button data-v="120">2 min</button><button data-v="180">3 min</button></div></div>
-        <p class="pickLabel">Shots on screen per player</p>
-        <div class="opts" id="shotOpts"><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button></div>
-        <p class="pickLabel">Player speed</p>
-        <div class="opts" id="pSpeedOpts"><button data-v="slow">Slow</button><button data-v="normal">Normal</button><button data-v="fast">Fast</button></div>
-        <p class="pickLabel">Critter speed</p>
-        <div class="opts" id="cSpeedOpts"><button data-v="slow">Slow</button><button data-v="normal">Normal</button><button data-v="fast">Fast</button></div>
-      </div>
-      <p id="holeText"></p>
-    </div>
+    <div id="gameLobbies"></div>
     <p id="tiltMsg"></p>
-    <!-- Game settings: only the first player can change them -->
-    <div id="settingsBox" class="pongOnly">
-      <p class="pickLabel">Points to win</p>
-      <div class="opts" id="scoreOpts">
-        <button data-v="3">3</button><button data-v="5">5</button><button data-v="7">7</button><button data-v="11">11</button>
-      </div>
-      <p class="pickLabel">Ball speed</p>
-      <div class="opts" id="speedOpts">
-        <button data-v="slow">Slow</button><button data-v="normal">Normal</button><button data-v="fast">Fast</button>
-      </div>
-    </div>
-    <!-- Lane Dash round length: only the first player can change it -->
-    <div id="laneBox" style="display:none">
-      <p class="pickLabel">Round length</p>
-      <div class="opts" id="minuteOpts"><button data-v="30">30 sec</button><button data-v="60">60 sec</button><button data-v="90">90 sec</button></div>
-      <p class="pickLabel">Difficulty</p>
-      <div class="opts" id="diffOpts"><button data-v="easy">Easy</button><button data-v="normal">Normal</button><button data-v="hard">Hard</button></div>
-    </div>
     <p id="settingsText"></p>
     <button id="startBtn">Start</button>
     <p id="wait"></p>
   </div>
-  <!-- Screen 3: playing. Drag up and down anywhere to move your paddle. -->
-  <div id="pad"><div id="padHint">Drag up and down to move your paddle</div><div id="knob"></div><button id="recenter">Re-center tilt</button></div>
-  <!-- Screen 3b: playing Lane Dash. -->
-  <div id="hopPad"><div id="hopHint">Swipe to hop. Up = forward.</div><div id="swipeArt">👆</div>
-    <div id="arrows"><svg viewBox="0 0 100 100" preserveAspectRatio="none">
-      <polygon class="zone" data-dir="up" points="0,0 100,0 50,50"/><polygon class="zone" data-dir="down" points="0,100 100,100 50,50"/>
-      <polygon class="zone" data-dir="left" points="0,0 0,100 50,50"/><polygon class="zone" data-dir="right" points="100,0 100,100 50,50"/>
-      <line x1="0" y1="0" x2="100" y2="100" stroke="currentColor" stroke-width="0.6"/><line x1="100" y1="0" x2="0" y2="100" stroke="currentColor" stroke-width="0.6"/>
-      <text x="50" y="16">▲</text><text x="50" y="86">▼</text><text x="14" y="50">◀</text><text x="86" y="50">▶</text>
-    </svg></div></div>
-  <!-- Screen 3c: playing The Hole. -->
-  <div id="holePad"><div id="holeHint">Hold sideways, steer like a wheel. Tap anywhere to fire.</div>
-    <svg id="dial" viewBox="-50 -50 100 100"><circle r="46" fill="none" stroke="currentColor" stroke-width="3"/>
-      <g fill="currentColor"><circle cx="0" cy="-40" r="2.5"/><circle cx="40" cy="0" r="2.5"/><circle cx="0" cy="40" r="2.5"/><circle cx="-40" cy="0" r="2.5"/></g>
-      <line id="hand" x1="0" y1="0" x2="36" y2="0" stroke="#ff2a2a" stroke-width="6" stroke-linecap="round"/>
-      <circle r="5" fill="currentColor"/></svg>
-    <div id="steerWords">Hold level to stop</div>
-    <div id="fireZone">TAP HERE TO FIRE</div>
-    <button id="holeRecenter">Re-center tilt</button></div>
+  <!-- Screen 3: playing. Each game adds its own play screen here. -->
+  <div id="pads"></div>
   <!-- Screen 4: game over -->
   <div id="overScreen" class="screen">
     <h2 id="winner"></h2>
@@ -181,83 +91,54 @@
 
   <script type="module">
     import { joinRoom } from './shared/connection.js';
-    import { tilt as tiltSwitch, startTilt, startSwipe, startTiltSteer, startTapToFire, lockSideways } from './shared/controls.js';
+    import { tilt as tiltSwitch } from './shared/controls.js';
+    import { PHONES } from './games/phones.js';
     const $ = (id) => document.getElementById(id);
-    let screen = 'joinScreen';   // which screen is showing now
+    let send = null, heartbeat, attempt = 0; // attempt: ignore close events from older connections
+    const sendSafe = (msg) => { if (send) send(msg); };
+    let screen = 'joinScreen', game = '', isLeader = false, over = false;
+
+    // Build each game's lobby part and play screen from its phone.js, then let it set itself up.
+    const games = {};
+    for (const g of PHONES) {
+      const lobby = document.createElement('div'); lobby.className = 'gameLobby'; lobby.innerHTML = g.lobbyHtml;
+      const pad = document.createElement('div'); pad.className = 'pad'; pad.id = 'pad-' + g.id; pad.innerHTML = g.padHtml;
+      const style = document.createElement('style'); style.textContent = g.css || '';
+      $('gameLobbies').append(lobby); $('pads').append(pad); document.head.append(style);
+      $('gameOpts').insertAdjacentHTML('beforeend', `<button data-v="${g.id}">${g.name}</button>`);
+      games[g.id] = { ...g, lobby, pad, hooks: g.init({ lobby, pad, send: sendSafe, say: (t) => { $('tiltMsg').textContent = t; } }) || {} };
+    }
+    const hook = (name, ...args) => { const h = games[game] && games[game].hooks[name]; return h ? h(...args) : undefined; };
+
+    // Option rows (data-key) anywhere in the lobby: a tap tells the TV, which replies with the new settings for everyone.
+    $('lobbyScreen').addEventListener('click', (e) => {
+      const b = e.target.closest('.opts[data-key] button');
+      if (!b) return;
+      const row = b.parentElement;
+      sendSafe({ type: 'settings', [row.dataset.key]: row.dataset.num ? +b.dataset.v : b.dataset.v });
+    });
+
     const show = (id) => {
+      const wasPlaying = screen === 'pad';
       screen = id;
       for (const s of ['joinScreen', 'lobbyScreen', 'overScreen']) $(s).style.display = s === id ? 'block' : 'none';
-      // 'pad' means the play screen: the paddle slider for Pong, the hop pad for Lane Dash.
-      $('pad').style.display = id === 'pad' && game === 'pong' ? 'flex' : 'none';
-      $('hopPad').style.display = id === 'pad' && game === 'lanedash' ? 'flex' : 'none';
-      $('holePad').style.display = id === 'pad' && game === 'hole' ? 'flex' : 'none';
-      // The Hole: tilt steering runs only while playing. Without tilt (e.g. a laptop), hold the left or right half.
-      if (id === 'pad' && game === 'hole' && !steer && tiltOkNow()) steer = startTiltSteer(sendSteer);
-      if ((id !== 'pad' || game !== 'hole') && steer) { steer.stop(); steer = null; }
-      if (id === 'pad' && game === 'hole') $('holeHint').textContent = tiltOkNow()
-        ? 'Hold sideways and steer like a wheel. Right = clockwise. Hold steady, then tap Re-center.' : (matchMedia('(pointer: coarse)').matches ? 'Tap once to turn on tilt' : 'Laptop: hold the right third (clockwise) or left third; click the middle to fire');
-      // Tilt only runs while the play screen is showing.
-      if (id === 'pad' && game === 'pong' && control === 'tilt' && !tilt) tilt = startTilt({ horiz, onPos: setPos });
-      if (id !== 'pad' && tilt) { tilt.stop(); tilt = null; }
+      // 'pad' means the play screen of the picked game.
+      for (const g of Object.values(games)) g.pad.style.display = id === 'pad' && g.id === game ? 'flex' : 'none';
+      if (id === 'pad') hook('playing', true);
+      else if (wasPlaying) hook('playing', false);
     };
 
-    // Which control this player uses: 'slider' or 'tilt'. Remembered on this phone.
-    let control = localStorage.getItem('control') || 'slider', tilt = null;
-    // Lane Dash has its own control choice: 'swipe' or 'arrows'.
-    let isLeaderNow = false, game = '', hopControl = localStorage.getItem('hopControl') || 'swipe';
-    function pickHop(kind) {
-      hopControl = kind;
-      localStorage.setItem('hopControl', kind);
-      document.querySelectorAll('#hopPicks .pick').forEach((b) => b.classList.toggle('chosen', b.dataset.kind === kind));
-      $('hopPad').classList.toggle('arrows', kind === 'arrows');
-      $('hopHint').textContent = kind === 'arrows' ? 'Tap the top, bottom, left or right of the screen. Hold to keep hopping.' : 'Swipe to hop. Up = forward.';
-    }
-    document.querySelectorAll('#hopPicks .pick').forEach((b) => b.onclick = () => pickHop(b.dataset.kind));
-    // Show the lobby pieces that fit the chosen game.
+    // Show the lobby part of the picked game.
     function setGame(g) {
+      if (g !== game && screen === 'pad') hook('playing', false);
       game = g;
-      const pong = g === 'pong', hole = g === 'hole';
-      $('picks').style.display = pong ? 'flex' : 'none';
-      $('hopPicks').style.display = g === 'lanedash' ? 'flex' : 'none';
-      $('holeBox').style.display = hole ? 'block' : 'none';
-      $('holeOpts').style.display = hole && isLeaderNow ? 'block' : 'none';
-      $('pickLabel').style.display = hole || !g ? 'none' : 'block';
-      $('pickLabel').textContent = pong ? 'How do you want to control your paddle?' : 'How do you want to hop?';
-      $('settingsBox').style.visibility = pong ? 'visible' : 'hidden';
-      $('settingsBox').style.height = pong ? '' : '0';
-      $('settingsText').style.visibility = pong ? 'visible' : 'hidden';
-      $('laneBox').style.display = g === 'lanedash' && isLeaderNow ? 'block' : 'none';
-      $('wall').style.display = pong ? 'block' : 'none';
-      document.querySelectorAll('#minuteOpts button').forEach((b) => b.onclick = () => send({ type: 'settings', seconds: +b.dataset.v }));
-    document.querySelectorAll('#diffOpts button').forEach((b) => b.onclick = () => send({ type: 'settings', difficulty: b.dataset.v }));
-    document.querySelectorAll('#gameOpts button').forEach((b) => b.classList.toggle('chosen', b.dataset.v === g));
-      $('gameText').textContent = g ? `Game: ${{ pong: 'Pong', lanedash: 'Lane Dash', hole: 'The Hole' }[g]}` : 'Waiting for the first player to pick a game…';
+      for (const x of Object.values(games)) x.lobby.style.display = x.id === g ? 'block' : 'none';
+      $('gameText').textContent = g ? `Game: ${games[g].name}` : 'Waiting for the first player to pick a game…';
       // Start only works once a game is picked.
       $('startBtn').disabled = !g; $('startBtn').textContent = g ? 'Start' : 'Pick a game first';
       $('startBtn').style.opacity = g ? 1 : 0.5;
+      if (screen === 'pad') show('pad');   // e.g. rejoined mid-game and only now heard which game it is
     }
-    function pick(kind) {
-      control = kind;
-      localStorage.setItem('control', kind);
-      document.querySelectorAll('#picks .pick').forEach((b) => b.classList.toggle('chosen', b.dataset.kind === kind));
-      $('pad').classList.toggle('tilt', kind === 'tilt');
-      $('padHint').textContent = hintText();
-    }
-    function hintText() {
-      if (control === 'tilt') return horiz ? 'Tip your phone left and right' : 'Tip the top of your phone away (up) or toward you (down)';
-      return horiz ? 'Drag left and right to move your paddle' : 'Drag up and down to move your paddle';
-    }
-    document.querySelectorAll('#picks .pick').forEach((b) => b.onclick = async () => {
-      if (b.dataset.kind === 'tilt') {
-        // iPhone asks for permission here; this has to happen on a tap.
-        $('tiltMsg').textContent = '';
-        if (!(await tiltSwitch.ask())) {
-          $('tiltMsg').textContent = "Tilt isn't allowed on this phone. Using the slider.";
-          return pick('slider');
-        }
-      }
-      pick(b.dataset.kind);
-    });
 
     // Remember the name on this phone, so rejoining is one tap.
     $('name').value = localStorage.getItem('playerName') || '';
@@ -265,19 +146,17 @@
     $('room').value = fromQr || '';
     if (fromQr) $('room').style.display = 'none';
 
-    let send, heartbeat, attempt = 0; // attempt: ignore close events from older connections
-
     // Ask the phone not to dim its screen while this page is open (supported on most phones).
     async function keepAwake() {
       try { if (navigator.wakeLock) await navigator.wakeLock.request('screen'); } catch (e) { /* not allowed; fine */ }
     }
     // Phones pause pages when the screen locks or you switch apps. When we come back,
-    // quietly rejoin with the same name so the player gets their slot back.
+    // quietly rejoin so the player gets their slot back.
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'hidden' && send) { try { send({ type: 'away' }); } catch (e) {} }   // pauses the game
       if (document.visibilityState === 'visible' && send) join();
     });
-    let isLeader = false, over = false, horiz = false; // horiz: paddle on bottom/top wall
+
     function onMessage(m) {
       if (m.type === 'refused') { $('msg').textContent = m.reason; show('joinScreen'); return; }
       if (m.type === 'gameover') {
@@ -288,53 +167,33 @@
         return;
       }
       if (m.type === 'newgame') { over = false; show('pad'); return; }
-      if (m.type === 'needTilt') { $('tiltMsg').textContent = '👉 Tap "Turn on tilt" so the game can start!'; return; }
-      if (m.type === 'pos') { $('hand').setAttribute('transform', `rotate(${m.deg * 2})`); return; }   // The Hole clock dial: hand turns twice per lap (Greg, Dec 19)
       if (m.type === 'buzz') { if (navigator.vibrate) navigator.vibrate(m.ms); return; } // Android only; iPhones ignore it
       if (m.type === 'settings') {
-        // If the game changed while the play screen is up (e.g. this phone rejoined mid-game and
-        // heard about the game after it was already shown a play screen), switch to the right controls.
-        if ('game' in m) { const changed = m.game !== game; setGame(m.game); if (changed && screen === 'pad') show('pad'); }
-        document.querySelectorAll('#modeOpts button').forEach((b) => b.classList.toggle('chosen', b.dataset.v === m.mode));
-        document.querySelectorAll('#holeTimeOpts button').forEach((b) => b.classList.toggle('chosen', +b.dataset.v === m.holeSeconds));
-        document.querySelectorAll('#shotOpts button').forEach((b) => b.classList.toggle('chosen', +b.dataset.v === m.shots));
-        document.querySelectorAll('#pSpeedOpts button').forEach((b) => b.classList.toggle('chosen', b.dataset.v === m.playerSpeed));
-        document.querySelectorAll('#cSpeedOpts button').forEach((b) => b.classList.toggle('chosen', b.dataset.v === m.critterSpeed));
-        $('holeTimeBox').style.display = m.mode === 'versus' ? 'block' : 'none';
-        $('holeText').textContent = m.mode === 'versus' ? `Everyone for themselves · ${m.holeSeconds / 60}-minute round` : 'Team game';
-        document.querySelectorAll('#minuteOpts button').forEach((b) => b.classList.toggle('chosen', +b.dataset.v === m.seconds));
-        document.querySelectorAll('#diffOpts button').forEach((b) => b.classList.toggle('chosen', b.dataset.v === m.difficulty));
-        if (m.game === 'lanedash') { $('settingsText').textContent = `${m.seconds}-second round · ${m.difficulty}`; $('settingsText').style.visibility = 'visible'; }
-        document.querySelectorAll('#scoreOpts button').forEach((b) => b.classList.toggle('chosen', +b.dataset.v === m.winScore));
-        document.querySelectorAll('#speedOpts button').forEach((b) => b.classList.toggle('chosen', b.dataset.v === m.speed));
-        $('settingsText').textContent = `First to ${m.winScore} · ${m.speed} ball`;
+        if ('game' in m && m.game !== game) setGame(m.game);
+        // Light up the chosen button in every option row.
+        document.querySelectorAll('.opts[data-key]').forEach((row) => row.querySelectorAll('button').forEach((b) =>
+          b.classList.toggle('chosen', String(m[row.dataset.key]) === b.dataset.v)));
+        hook('settings', m);
+        $('settingsText').textContent = hook('summary', m) || '';
         return;
       }
-      if (m.type !== 'status') return;
+      if (m.type === 'status') return status(m);
+      hook('message', m);   // anything else belongs to the game (e.g. The Hole's dial)
+    }
+
+    function status(m) {
       isLeader = m.isLeader;
-      if (m.started) {
-        $('pad').style.borderColor = m.color; $('pad').style.color = m.color;
-        $('hopPad').style.borderColor = m.color; $('hopPad').style.color = m.color;
-        $('holePad').style.borderColor = m.color; $('holePad').style.color = m.color;
-        horiz = m.wall === 'bottom' || m.wall === 'top';
-        $('pad').classList.toggle('horiz', horiz);
-        $('padHint').textContent = hintText();
-        if (!over) show('pad');
-        return;
-      }
+      document.body.classList.toggle('leader', m.isLeader);
+      for (const g of Object.values(games)) { g.pad.style.borderColor = m.color; g.pad.style.color = m.color; }
+      for (const g of Object.values(games)) if (g.hooks.status) g.hooks.status(m);
+      if (m.started) { if (!over) show('pad'); return; }
       over = false;
       show('lobbyScreen');
       $('me').style.color = m.color;
-      $('wall').textContent = `In Pong you're on the ${m.wall} wall.`;
       $('me').textContent = `${m.name} · Player ${m.slot + 1}`;
       $('startBtn').style.display = m.isLeader ? 'block' : 'none';
-      $('settingsBox').style.display = m.isLeader ? 'block' : 'none';
-      $('gameBox').style.display = m.isLeader ? 'block' : 'none';
-      isLeaderNow = m.isLeader; setGame(game);
-      $('gameText').style.display = m.isLeader ? 'none' : 'block';
-      $('settingsText').style.display = m.isLeader ? 'none' : 'block';
       $('wait').textContent = m.isLeader ? `${m.playerCount} player(s) in. Press Start when everyone has joined.`
-                                          : 'Waiting for the first player to press Start…';
+                                         : 'Waiting for the first player to press Start…';
     }
 
     async function join() {
@@ -352,7 +211,8 @@
         if (!id) { id = Math.random().toString(36).slice(2, 10); localStorage.setItem('phoneId', id); }
         send({ type: 'hello', name, id });
         clearInterval(heartbeat);
-        heartbeat = setInterval(() => send({ type: 'tilt', ok: tiltOkNow() }), 2000); // heartbeat so the TV knows we're here, and whether tilt is on (The Hole won't start without it)
+        // Heartbeat so the TV knows we're here, and whether tilt is on (The Hole won't start without it).
+        heartbeat = setInterval(() => send({ type: 'tilt', ok: tiltSwitch.ok }), 2000);
         keepAwake();
       } catch (err) {
         if (err.type === 'peer-unavailable') $('msg').textContent = 'No TV room with that code. Check the code on the TV.';
@@ -363,115 +223,8 @@
     $('go').onclick = join;
     // Opened from the QR code with a name already saved (e.g. the page reloaded after leaving it): rejoin by itself.
     if (fromQr && $('name').value.trim()) join();
-    $('startBtn').onclick = () => send({ type: 'start' });
-
-    $('againBtn').onclick = () => send({ type: 'again' });
-    // Settings taps: tell the TV; it replies with the new settings for everyone.
-    document.querySelectorAll('#scoreOpts button').forEach((b) => b.onclick = () => send({ type: 'settings', winScore: +b.dataset.v }));
-    document.querySelectorAll('#speedOpts button').forEach((b) => b.onclick = () => send({ type: 'settings', speed: b.dataset.v }));
-
-    // Move the on-screen bar and tell the TV where the paddle is (pos 0..1 along the wall).
-    function setPos(pos) {
-      const at = Math.min(82, Math.max(0, pos * 100 - 9)) + '%';   // move the on-screen bar to match
-      if (horiz) { $('knob').style.left = at; $('knob').style.top = ''; }
-      else       { $('knob').style.top = at;  $('knob').style.left = ''; }
-      send({ type: 'paddle', pos });
-    }
-
-    // Slider: finger position on the screen = paddle position along its wall on the TV.
-    function slide(e) {
-      if (control !== 'slider') return;
-      if (e.pointerType === 'mouse' && !e.buttons) return;
-      // Side-wall players use finger height; bottom/top players use finger left-right.
-      setPos(Math.max(0, Math.min(1, horiz ? e.clientX / innerWidth : e.clientY / innerHeight)));
-    }
-    // Lane Dash hops: swipes (when Swipe is chosen) and arrow taps both send one hop.
-    const sendHop = (dir) => send && send({ type: 'hop', dir });
-    startSwipe($('hopPad'), (dir) => { if (hopControl === 'swipe') sendHop(dir); });
-    // Holding an arrow keeps hopping: one hop right away, then after a short pause, one every 0.2s.
-    let holdTimer = null;
-    const stopHold = () => { clearTimeout(holdTimer); clearInterval(holdTimer); holdTimer = null; };
-    // Which quarter of the screen a finger is in: compare it to the screen's two diagonals.
-    function quarter(e) {
-      const x = e.clientX / innerWidth - 0.5, y = e.clientY / innerHeight - 0.5;
-      return Math.abs(x) > Math.abs(y) ? (x > 0 ? 'right' : 'left') : (y > 0 ? 'down' : 'up');
-    }
-    const light = (dir) => document.querySelectorAll('#arrows .zone').forEach((z) => z.classList.toggle('lit', z.dataset.dir === dir));
-    $('hopPad').addEventListener('pointerdown', (e) => {
-      if (hopControl !== 'arrows') return;
-      e.preventDefault();
-      const dir = quarter(e);
-      stopHold(); light(dir);
-      sendHop(dir);
-      holdTimer = setTimeout(() => { holdTimer = setInterval(() => sendHop(dir), 200); }, 330);
-    });
-    for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) $('hopPad').addEventListener(ev, () => { stopHold(); light(null); });
-    $('hopPad').oncontextmenu = (e) => e.preventDefault();   // stop the phone's long-press menu
-    document.querySelectorAll('#gameOpts button').forEach((b) => b.onclick = () => send({ type: 'settings', game: b.dataset.v }));
-
-    $('recenter').onclick = () => tilt && tilt.recenter();
-
-    // The Hole: steering. Whether tilt is on lives in the shared tilt switch (one place for every game).
-    let steer = null;
-    const tiltOkNow = () => tiltSwitch.ok;
-    // When tilt turns on (Android: by itself; iPhone: after a tap), tell the TV and start steering if playing.
-    tiltSwitch.onChange((ok) => {
-      showTiltOn();
-      if (ok && game === 'hole' && screen === 'pad' && !steer) {
-        steer = startTiltSteer(sendSteer);
-        $('holeHint').textContent = 'Tilt is on. Hold sideways and steer like a wheel. Right = clockwise. Tap to fire.';
-      }
-    });
-    // The Hole's screen is LOCKED sideways (Greg, Dec 19); the shared helper does the turning.
-    lockSideways($('holePad'));
-    function sendSteer(v) {
-      // Show it on the phone: the bar grows right or left from the middle.
-      $('steerWords').textContent = v > 0.05 ? 'Clockwise ↻' : v < -0.05 ? '↺ Counter-clockwise' : 'Hold level to stop';
-      if (send) send({ type: 'steer', v });
-    }
-    function showTiltOn() {
-      if (send) send({ type: 'tilt', ok: tiltOkNow() });   // tell the TV right away
-      $('tiltOn').textContent = tiltOkNow() ? '✅ Tilt is on' : '📱 Turn on tilt';
-      $('tiltOn').classList.toggle('chosen', tiltOkNow());
-    }
-    $('tiltOn').onclick = async () => {
-      $('tiltMsg').textContent = '';
-      if (!(await tiltSwitch.ask())) $('tiltMsg').textContent = "Tilt isn't allowed on this phone. You can hold the left or right half of the screen instead.";
-      showTiltOn();
-    };
-    showTiltOn();
-    document.querySelectorAll('#modeOpts button').forEach((b) => b.onclick = () => send({ type: 'settings', mode: b.dataset.v }));
-    document.querySelectorAll('#holeTimeOpts button').forEach((b) => b.onclick = () => send({ type: 'settings', holeSeconds: +b.dataset.v }));
-    document.querySelectorAll('#shotOpts button').forEach((b) => b.onclick = () => send({ type: 'settings', shots: +b.dataset.v }));
-    document.querySelectorAll('#pSpeedOpts button').forEach((b) => b.onclick = () => send({ type: 'settings', playerSpeed: b.dataset.v }));
-    document.querySelectorAll('#cSpeedOpts button').forEach((b) => b.onclick = () => send({ type: 'settings', critterSpeed: b.dataset.v }));
-    $('holeRecenter').onclick = () => steer && steer.recenter();
-    // Tap anywhere to fire (shared tap-to-fire: edge taps ignored, first tap goes full screen).
-    startTapToFire($('holePad'), {
-      landscape: true,
-      skip: (e) => e.target.id === 'holeRecenter',
-      onTap(e) {
-        // Phones steer by tilt only (Greg). If tilt isn't on yet, this tap asks for it (iPhone needs a tap to ask).
-        if (!tiltOkNow() && e.pointerType !== 'mouse') {
-          tiltSwitch.ask().then((ok) => {
-            if (!ok) $('holeHint').textContent = 'Tilt is blocked. In Settings > Safari, allow Motion & Orientation Access.';
-          });
-        }
-        // Laptop test window only (a mouse, no tilt): hold the right third (clockwise) or left third.
-        const third = e.clientX / innerWidth;
-        if (!tiltOkNow() && e.pointerType === 'mouse' && third > 2 / 3) { sendSteer(1); return false; }
-        if (!tiltOkNow() && e.pointerType === 'mouse' && third < 1 / 3) { sendSteer(-1); return false; }
-      },
-      onFire: () => send && send({ type: 'fire' }),
-    });
-    for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) $('holePad').addEventListener(ev, () => { if (!tiltOkNow()) sendSteer(0); });
-    $('pad').addEventListener('pointerdown', slide);
-    $('pad').addEventListener('pointermove', slide);
-
-    // Show the saved choice. iPhones forget tilt permission between visits, so start them on the slider.
-    if (control === 'tilt' && tiltSwitch.needsTap) control = 'slider';
-    pick(control);
-    pickHop(hopControl);
+    $('startBtn').onclick = () => sendSafe({ type: 'start' });
+    $('againBtn').onclick = () => sendSafe({ type: 'again' });
     setGame('');
   </script>
 </body>
