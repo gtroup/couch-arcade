@@ -56,7 +56,7 @@ export function startSwipe(el, onHop) {
 // It works out which way is "up" as seen by the phone, so it works held sideways either way round
 // (or upright). The angle you hold the phone at when it starts counts as "level"; recenter() resets it.
 const STEER_DEAD = 4;    // degrees of wobble ignored around level, so a still hand doesn't drift
-const STEER_FULL = 25;   // degrees of turn for full speed
+const STEER_FULL = 45;   // degrees of turn for full speed (was 25; Greg wanted speed to follow tilt more, Dec 19)
 export function startTiltSteer(onSteer) {
   let level = null, lastSent = 0, lastV = 0;
   const rad = Math.PI / 180;

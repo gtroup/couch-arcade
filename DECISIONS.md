@@ -204,3 +204,6 @@ Greg asked that The Hole refuse to start if any player hasn't turned on tilt. Pr
 
 ## 2026-12-19: The Hole's phone screen locked sideways
 Greg didn't want the phone screen flipping with how it's held. The Hole's phone screen is now locked to the standard sideways view (phone turned a quarter turn left, right long side on top), so tilt always steers the same way. The red hand still turns twice per lap.
+
+## 2026-12-19: The Hole, speed follows tilt more
+Greg wanted speed to follow how far the phone is tilted. Full speed now comes at 45° of tilt (was 25°), and top speed is 1.5x faster than before. Under 4° you still don't move.
