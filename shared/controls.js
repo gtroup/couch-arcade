@@ -49,3 +49,26 @@ export function startSwipe(el, onHop) {
   el.addEventListener('pointerup', up);
   return { stop() { el.removeEventListener('pointerdown', down); el.removeEventListener('pointerup', up); } };
 }
+
+// Tilt steering for games where you keep moving while the phone is tipped (The Hole).
+// Tip the phone like a steering wheel: onSteer(v) gets -1 (full left) .. 0 (level) .. 1 (full right).
+// The angle you hold the phone at when it starts counts as "level"; recenter() resets it.
+const STEER_DEAD = 4;    // degrees of wobble ignored around level, so a still hand doesn't drift
+const STEER_FULL = 25;   // degrees of tip for full speed
+export function startTiltSteer(onSteer) {
+  let level = null, lastSent = 0, lastV = 0;
+  function onTilt(e) {
+    if (e.gamma == null) return;
+    if (level === null) level = e.gamma;
+    const d = e.gamma - level, mag = Math.max(0, Math.abs(d) - STEER_DEAD) / (STEER_FULL - STEER_DEAD);
+    const v = Math.sign(d) * Math.min(1, mag);
+    // Send at most ~20 times a second, unless the value changed a lot.
+    const now = performance.now();
+    if (Math.abs(v - lastV) > 0.15 || now - lastSent > 50) { lastSent = now; lastV = v; onSteer(v); }
+  }
+  addEventListener('deviceorientation', onTilt);
+  return {
+    recenter() { level = null; },
+    stop() { removeEventListener('deviceorientation', onTilt); onSteer(0); },
+  };
+}
