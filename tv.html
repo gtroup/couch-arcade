@@ -95,8 +95,13 @@
     let game = null, gameOver = false;   // the running Pong game, if any
 
     // Redraw the lobby list whenever someone joins, leaves, or the game starts.
+    let wasHere = new Set();   // names connected at the last redraw, to spot new arrivals
     function render(list, isStarted) {
       players = list; started = isStarted;
+      // Someone joined (or came back): teleport sound.
+      const here = new Set(list.filter((p) => p && p.connected).map((p) => p.name));
+      if ([...here].some((n) => !wasHere.has(n))) sounds.teleport();
+      wasHere = here;
       if (!started) game = null;
       document.getElementById('lobby').style.display = started ? 'none' : 'flex';
       document.getElementById('corner').style.display = started ? 'block' : 'none';
@@ -194,6 +199,7 @@
         if (data.type === 'again') { if (gameOver && lobby.isLeader(p)) newGame(); return; }
         if (data.type === 'settings') {   // only the first player, only in the lobby
           if (started || !lobby.isLeader(p)) return;
+          sounds.select();   // a click for every menu pick
           if ([3, 5, 7, 11].includes(data.winScore)) settings.winScore = data.winScore;
           if (data.speed in SPEED_NAMES) settings.speed = data.speed;
           if ([30, 60, 90].includes(data.seconds)) settings.seconds = data.seconds;

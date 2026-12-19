@@ -34,5 +34,9 @@ export const sounds = {
   stun:   () => { tone(1500, 0.3, 'sine', 0.12, 400); tone(1000, 0.3, 'sine', 0.08, 250, 0.08); },
   ouch:   () => { tone(220, 0.25, 'sawtooth', 0.14, 70); tone(110, 0.35, 'square', 0.1, 50, 0.1); },
   wave:   () => [392, 523, 659].forEach((f, k) => tone(f, 0.18, 'triangle', 0.14, null, k * 0.12)),
+  // Lobby (Dec 19): a sci-fi "teleport in" shimmer when someone joins, and a click for each menu pick.
+  teleport: () => { tone(200, 0.5, 'sine', 0.12, 1600); tone(400, 0.5, 'triangle', 0.06, 2400, 0.05);
+                    [0.1, 0.2, 0.3, 0.4].forEach((d, k) => tone(1200 + k * 300, 0.06, 'square', 0.04, null, d)); },
+  select: () => { tone(880, 0.05, 'square', 0.1); tone(1320, 0.07, 'square', 0.08, null, 0.05); },
   win:    () => [523, 659, 784, 1047].forEach((f, k) => tone(f, k === 3 ? 0.5 : 0.15, 'square', 0.13, null, k * 0.14)),
 };
