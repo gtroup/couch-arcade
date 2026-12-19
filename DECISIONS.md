@@ -207,3 +207,6 @@ Greg didn't want the phone screen flipping with how it's held. The Hole's phone 
 
 ## 2026-12-19: The Hole, speed follows tilt more
 Greg wanted speed to follow how far the phone is tilted. Full speed now comes at 45° of tilt (was 25°), and top speed is 1.5x faster than before. Under 4° you still don't move.
+
+## 2026-12-19: The Hole H5 polish (part 1)
+Greg said go on H5. Added three critter kinds: small fast ones (20 pts), regular (10 pts), and big slow ones that take 2 hits (30 pts). Also a twinkling starfield, a pulsing hole, and a screen shake when a player is hit or a critter reaches the border. The Easy/Normal/Hard picker comes after the phone-page cleanup lands, because it needs the setup screen.
