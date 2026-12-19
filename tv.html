@@ -74,7 +74,7 @@
     function showSettings() {
       document.getElementById('settings').textContent = settings.game === 'pong'
         ? `Pong · First to ${settings.winScore} points · ${SPEED_NAMES[settings.speed]} ball`
-        : settings.game === 'hole' ? 'The Hole · tip your phone to ride the border'
+        : settings.game === 'hole' ? 'The Hole · steer sideways, tap to fire'
         : `Lane Dash · ${settings.seconds}-second round · ${DIFF_NAMES[settings.difficulty]}`;
       if (typeof lobby !== 'undefined') lobby.broadcast({ type: 'settings', ...settings });
     }
@@ -114,7 +114,12 @@
     function newGame() {
       gameOver = false;
       if (settings.game === 'hole') {   // H1: riding the border only, no game over yet
-        game = createHole(players);
+        game = createHole(players, {
+          onEvent(type, info) {
+            if (type === 'fire') sounds.wall();
+            if (type === 'pop') { sounds.point(); lobby.sendTo(info.player, { type: 'buzz', ms: 60 }); }
+          },
+        });
         lobby.broadcast({ type: 'newgame' });
         return;
       }

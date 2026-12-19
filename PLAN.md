@@ -142,7 +142,7 @@ Difficulty: **easy-medium.**
 - **Setup:** laptop on HDMI to the TV, as with Pong and Lane Dash. The laptop screen alone works too.
 
 **Milestones (The Hole):**
-- **H1. Ride the border:** pick The Hole in the lobby; tilting moves your cannon around the square (right = clockwise), with an arrow showing direction.
+- **H1. Ride the border** ✔ DONE (Dec 19, 2026): pick The Hole in the lobby; hold the phone sideways and steer it like a wheel to move your cannon around the square (right = clockwise), with an arrow showing direction.
   ✅ Check: iPhone and Android each ride a full lap both ways; two cannons pass through each other.
 - **H2. Shoot the aliens:** tap fires toward the center; aliens crawl out of the hole and drift outward; a shot kills one.
   ✅ Check: each phone can shoot aliens; your shot disappears at the far wall if it misses.
