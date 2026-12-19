@@ -2,7 +2,9 @@
 // The TV page reads this instead of having Pong's details written into it.
 import { createPong, WIN_SCORE } from './pong.js';
 const SPEED_NAMES = { slow: 'Slow', normal: 'Normal', fast: 'Fast' };
+import howto from './howto.js';   // the TV's How to play demo (Greg, Dec 19)
 export default {
+  howto,
   id: 'pong', name: 'Pong',
   defaults: { winScore: WIN_SCORE, speed: 'normal' },
   // Copy only allowed values from a lobby tap into the settings.

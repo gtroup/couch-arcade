@@ -1,7 +1,9 @@
 // Lane Dash's setup for the TV page: name, lobby settings, sounds and buzzes (audit, Dec 19).
 import { createLaneDash } from './lanedash.js';
 const DIFF_NAMES = { easy: 'Easy', normal: 'Normal', hard: 'Hard' };
+import howto from './howto.js';   // the TV's How to play demo (Greg, Dec 19)
 export default {
+  howto,
   id: 'lanedash', name: 'Lane Dash',
   defaults: { seconds: 60, difficulty: 'normal' },
   accept(d, s) {

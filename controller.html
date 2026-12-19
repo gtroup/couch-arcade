@@ -8,10 +8,10 @@
   <!-- Always load the newest game files: each visit asks for fresh copies, so a normal refresh shows updates. -->
   <script>
     (function () {
-      const files = ['shared/connection.js', 'shared/controls.js', 'shared/lobby.js', 'shared/sound.js',
-                     'games/index.js', 'games/phones.js', 'games/pong/pong.js', 'games/pong/meta.js', 'games/pong/phone.js',
-                     'games/lanedash/lanedash.js', 'games/lanedash/meta.js', 'games/lanedash/phone.js',
-                     'games/hole/hole.js', 'games/hole/meta.js', 'games/hole/phone.js'];   // add new game files here
+      const files = ['shared/connection.js', 'shared/controls.js', 'shared/lobby.js', 'shared/sound.js', 'shared/howto.js',
+                     'games/index.js', 'games/phones.js', 'games/pong/pong.js', 'games/pong/meta.js', 'games/pong/phone.js', 'games/pong/howto.js',
+                     'games/lanedash/lanedash.js', 'games/lanedash/meta.js', 'games/lanedash/phone.js', 'games/lanedash/howto.js',
+                     'games/hole/hole.js', 'games/hole/meta.js', 'games/hole/phone.js', 'games/hole/howto.js'];   // add new game files here
       const v = Date.now(), imports = {};
       for (const f of files) imports['./' + f] = './' + f + '?v=' + v;
       const map = document.createElement('script');
@@ -82,6 +82,8 @@
     <div id="gameLobbies"></div>
     <p id="tiltMsg"></p>
     <p id="settingsText"></p>
+    <!-- How to play (Greg, Dec 19): plays a demo on the TV only when someone taps it. -->
+    <button id="howtoBtn" style="display:none">❓ How to play</button>
     <button id="startBtn">Start</button>
     <p id="wait"></p>
   </div>
@@ -150,6 +152,7 @@
       for (const x of Object.values(games)) x.lobby.style.display = x.id === g ? 'block' : 'none';
       $('gameText').textContent = g ? `Game: ${games[g].name}` : 'Waiting for the first player to pick a game…';
       // Start only works once a game is picked.
+      $('howtoBtn').style.display = g ? 'block' : 'none';
       $('startBtn').disabled = !g; $('startBtn').textContent = g ? 'Start' : 'Pick a game first';
       $('startBtn').style.opacity = g ? 1 : 0.5;
       if (screen === 'pad') show('pad');   // e.g. rejoined mid-game and only now heard which game it is
@@ -193,6 +196,7 @@
         return;
       }
       if (m.type === 'status') return status(m);
+      if (m.type === 'howto') { $('howtoBtn').textContent = m.on ? '✓ Got it' : '❓ How to play'; $('howtoBtn').dataset.on = m.on ? '1' : ''; return; }
       if (m.type === 'paused') { $('menuPause').textContent = m.on ? '▶ Resume' : '⏸ Pause'; return; }
       hook('message', m);   // anything else belongs to the game (e.g. The Hole's dial)
     }
@@ -207,6 +211,8 @@
     $('menuPause').onclick = () => { sendSafe({ type: 'menu', action: $('menuPause').textContent.includes('Resume') ? 'resume' : 'pause' }); $('menu').style.display = 'none'; };
     $('menuRecenter').onclick = () => { const r = games[game] && games[game].pad.querySelector('.recenter'); if (r) r.click(); $('menu').style.display = 'none'; };
     $('menuEnd').onclick = () => { sendSafe({ type: 'menu', action: 'end' }); $('menu').style.display = 'none'; };
+
+    $('howtoBtn').onclick = () => sendSafe({ type: 'howto', on: !$('howtoBtn').dataset.on });
 
     function status(m) {
       isLeader = m.isLeader;

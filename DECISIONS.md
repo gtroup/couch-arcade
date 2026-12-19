@@ -247,3 +247,6 @@ Greg wanted it easier to stay in one place. The steering dead zone is now 10° (
 
 ## 2026-12-19: Wider aim
 Greg: the crosshair can now swing up to 70° either side of straight at the hole (was 45°). Full tip still comes at 30° of fore-aft tilt.
+
+## 2026-12-19: How to play demos
+Greg asked for an instructions demo for each game that only plays when a player asks. Once a game is picked, every phone's lobby shows "❓ How to play". Tapping it shows a looping demo on the TV: a cartoon phone doing the controls next to a mini game, plus the game's rules. "✓ Got it" closes it; pressing Start also closes it. Each game keeps its demo in games/<name>/howto.js; the drawing helpers are in shared/howto.js.
