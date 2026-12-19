@@ -69,7 +69,8 @@
     // Game settings, chosen on the first player's phone in the lobby (M6).
     // game: which game to play ('pong', 'lanedash' or 'hole'), picked by the first player. '' = not picked yet.
     const settings = { game: '', winScore: WIN_SCORE, speed: 'normal', seconds: 60, difficulty: 'normal',
-                       mode: 'team', holeSeconds: 120 };   // The Hole: 'team' or 'versus'; versus round 60/120/180 s  // seconds: Lane Dash round (30, 60 or 90)
+                       mode: 'team', holeSeconds: 120,
+                       shots: 3, playerSpeed: 'normal', critterSpeed: 'normal' };   // The Hole setup (Greg, Dec 19)   // The Hole: 'team' or 'versus'; versus round 60/120/180 s  // seconds: Lane Dash round (30, 60 or 90)
     const DIFF_NAMES = { easy: 'Easy', normal: 'Normal', hard: 'Hard' };
     const GAME_NAMES = { pong: 'Pong', lanedash: 'Lane Dash', hole: 'The Hole' };
     const SPEED_NAMES = { slow: 'Slow', normal: 'Normal', fast: 'Fast' };
@@ -79,6 +80,7 @@
         ? `Pong · First to ${settings.winScore} points · ${SPEED_NAMES[settings.speed]} ball`
         : settings.game === 'hole' ? (settings.mode === 'versus'
             ? `The Hole · Everyone for themselves · ${settings.holeSeconds / 60}-minute round` : 'The Hole · Team')
+            + ` · ${settings.shots} shot${settings.shots > 1 ? 's' : ''} · players ${settings.playerSpeed} · critters ${settings.critterSpeed}`
         : `Lane Dash · ${settings.seconds}-second round · ${DIFF_NAMES[settings.difficulty]}`;
       if (typeof lobby !== 'undefined') lobby.broadcast({ type: 'settings', ...settings });
     }
@@ -206,6 +208,9 @@
           if (data.difficulty in DIFF_NAMES) settings.difficulty = data.difficulty;
           if (['team', 'versus'].includes(data.mode)) settings.mode = data.mode;
           if ([60, 120, 180].includes(data.holeSeconds)) settings.holeSeconds = data.holeSeconds;
+          if ([1, 2, 3].includes(data.shots)) settings.shots = data.shots;
+          if (['slow', 'normal', 'fast'].includes(data.playerSpeed)) settings.playerSpeed = data.playerSpeed;
+          if (['slow', 'normal', 'fast'].includes(data.critterSpeed)) settings.critterSpeed = data.critterSpeed;
           if (data.game in GAME_NAMES) { settings.game = data.game; render(players, started); }
           showSettings();
           return;
@@ -222,12 +227,17 @@
     // Game loop: move things, then draw, about 60 times a second.
     const canvas = document.getElementById('game');
     const ctx = canvas.getContext('2d');
-    let last = performance.now();
+    let last = performance.now(), lastPos = 0;
     function frame(now) {
       const dt = Math.min((now - last) / 1000, 0.05); // seconds since last frame (capped)
       last = now;
       canvas.width = innerWidth; canvas.height = innerHeight;
       if (game) { game.update(dt); game.draw(ctx, canvas.width, canvas.height); }
+      // The Hole: about 10 times a second, tell each phone where its cannon is (for the clock dial).
+      if (game && game.positions && now - lastPos > 100) {
+        lastPos = now;
+        for (const { player, deg } of game.positions()) lobby.sendTo(player, { type: 'pos', deg });
+      }
       requestAnimationFrame(frame);
     }
     requestAnimationFrame(frame);
