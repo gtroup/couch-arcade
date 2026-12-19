@@ -128,7 +128,15 @@ Difficulty: **easy-medium.**
 - **Movement:** the block steps sideways, drops a row at a side wall, speeds up as it thins out. Each new wave starts lower and faster.
 - **All cannons stay on the bottom wall.**
 
-**ON HOLD (Dec 19, 2026):** Greg chose to skip Bounce Invaders for now: it doesn't feel multiplayer friendly. Still open when it resumes: sharing the bottom (own lanes or free), whether aliens shoot back, lives per player, scoring, time limit length, fire control, milestones.
+**REDESIGN (Dec 19, 2026, Greg):** the bottom-wall version was put on hold as not multiplayer friendly. New version, replacing the bottom-wall layout, bouncing shots and shields above where they conflict:
+- **Aliens hatch from the center** of the arena and drift outward toward the border in waves.
+- **Cannons ride the whole border,** always facing the center. Players pass through each other.
+- **Controls:** tilt the phone to move (tilt right = clockwise, always; an arrow on the TV shows your direction). Tap anywhere on the phone to fire.
+- **No bouncing shots.** A miss disappears at the far wall. Friendly fire stays (freeze in Team, lose a life in Versus).
+- **Team mode:** one shared health bar; each alien reaching the border takes some. Empty bar = game over.
+- **Everyone for themselves:** no border health; score by kills, timed round, top score wins.
+- **First milestone:** ride the border by tilting, to prove the controls feel right.
+- Still open: name, alien attacks, health amounts, scoring, time limit, milestones.
 
 ### Later: Game #4, Sharpshooter (working title), concept only
 Difficulty: **medium-hard.**

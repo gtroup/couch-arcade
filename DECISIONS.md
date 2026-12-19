@@ -9,6 +9,13 @@ Newest at the top. One entry per meaningful choice: what was decided, and why.
 
 
 
+
+## 2026-12-19: Bounce Invaders redesigned around the whole border
+- **Aliens spawn in the center and move out; cannons ride the whole border.** Fixes the crowding of four cannons on one wall, so every player gets room.
+- **Tilt to move (right = clockwise, always), tap anywhere to fire.** Greg chose this over an on-screen ring dial because it needs less finger skill. One fixed rule is easy to learn; the TV arrow helps.
+- **No bouncing shots,** since a miss now flies toward the far wall where other players are.
+- **Players pass through each other** on the border, so nobody gets stuck.
+- **Team mode shares one health bar** that aliens drain when they reach the border. **Everyone for themselves** scores kills in a timed round with no border health, which is simpler and fair.
 ## 2026-12-19: Bounce Invaders open rules settled
 - **Team mode: out of lives means out for good.** It keeps the stakes high and the rule simple.
 - **Everyone for themselves ends on a time limit,** like Lane Dash, so a round has a known length.
