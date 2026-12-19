@@ -259,3 +259,6 @@ Greg: each rule in the How to play demo now stays highlighted for 6 seconds (was
 
 ## 2026-12-19: How to play phone motions fixed
 Greg found the demo phone didn't match the rules. Fixed: in The Hole, turning right now moves the cannon clockwise (left along the bottom wall), and tipping is drawn in perspective with a "top edge tips AWAY / TOWARD you" label, with the crosshair leaning the same way as in the game. Pong's tilt demo now shows tipping forward/back (how Pong tilt really works) instead of turning.
+
+## 2026-12-19: The Hole says "tilt", not "turn like a wheel"
+Greg: steering is by tilt, so the demo rule, demo caption and phone hints now say "tilt left or right" (tilt right = clockwise). Controls unchanged.
