@@ -34,6 +34,7 @@ const SPIT_SPEED = 220;
 const CANNON_R = 35;        // cannon size for hits
 const POINTS = 10;          // score per alien
 const LIVES = 3;            // Everyone for themselves: lives per player (decided Dec 19)
+const HIT_PENALTY = 10;     // Everyone for themselves: points lost when you are hit by anything, never below 0 (Greg, Dec 19)
 const HIT_BONUS = 25;       // Everyone for themselves: bonus for hitting another player
 const RESPAWN = 3;          // seconds out after losing your last life; you come back with full lives and keep your points
 const RAGE_STEP = 0.05, RAGE_MAX = 2;   // every hit on a player makes all critters 5% faster, up to double (Greg, Dec 19)
@@ -79,6 +80,7 @@ export function createHole(players, { onEvent = () => {}, onGameOver = () => {},
     const [x, y] = borderPoint(c.s);
     burst(x, y, c.player.color, 30);
     if (shooter && shooter !== c) shooter.score += HIT_BONUS;
+    c.score = Math.max(0, c.score - HIT_PENALTY);
     c.lives--;
     if (c.lives <= 0) { c.out = RESPAWN; c.shots = []; onEvent('out', { player: c.player }); }
     else { c.safe = SAFE; c.frozen = FREEZE; onEvent('hit', { player: c.player }); }   // also frozen 2s (Greg, Dec 19)

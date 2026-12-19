@@ -179,3 +179,6 @@ Newest at the top. One entry per meaningful choice: what was decided, and why.
 - **Players choose their own control type** (slider, buttons, tilt).
 - **Neon arcade look.**
 - **Build as a reusable "Couch Arcade" system with Pong as game #1,** because a tank game is planned.
+
+## 2026-12-19: The Hole, losing points when hit
+Greg asked that being hit costs points. In Everyone for themselves, any hit (critter, spit, another player, or your own shot) now takes away 10 points, and a score never goes below 0. Team mode has no change because it has no personal score.
