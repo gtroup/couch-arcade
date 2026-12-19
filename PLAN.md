@@ -119,9 +119,39 @@ Difficulty: **easy-medium.**
 - **Team mode friendly fire:** a hit from a teammate freezes you for 2 seconds. No life is lost.
 - **Everyone for themselves friendly fire:** hitting another player costs them a life and earns you bonus points.
 
-**Still open:**
-- Team mode: what happens to a player who is out of lives (watch until the next wave, or out for good)?
-- Everyone for themselves: when does the game end (when the aliens win, a set number of waves, or a time limit)? Does a rejoining player lose points?
+**Decided (Dec 19, 2026):**
+- **Team mode, out of lives:** that player is out for good for the rest of the game.
+- **Everyone for themselves ends on a time limit.** Top score when time runs out wins.
+- **Rejoining in Everyone for themselves costs no points.**
+- **Aliens:** three original neon pixel "critters" (jellyfish blob 30 pts, crab-ish walker 20, round eyeball 10), each wiggling between two poses.
+- **Wave 1:** 5 rows of 10 aliens.
+- **Movement:** the block steps sideways, drops a row at a side wall, speeds up as it thins out. Each new wave starts lower and faster.
+- **All cannons stay on the bottom wall.**
+
+**REDESIGN (Dec 19, 2026, Greg):** the bottom-wall version was put on hold as not multiplayer friendly. New version, replacing the bottom-wall layout, bouncing shots and shields above where they conflict:
+- **Aliens hatch from the center** of the arena and drift outward toward the border in waves.
+- **Cannons ride the whole border,** always facing the center. Players pass through each other.
+- **Controls:** tilt the phone to move (tilt right = clockwise, always; an arrow on the TV shows your direction). Tap anywhere on the phone to fire.
+- **No bouncing shots.** A miss disappears at the far wall. Friendly fire stays (freeze in Team, lose a life in Versus).
+- **Team mode:** one shared health bar; each alien reaching the border takes some. Empty bar = game over.
+- **Everyone for themselves:** no border health; score by kills, timed round, top score wins.
+- **First milestone:** ride the border by tilting, to prove the controls feel right.
+- **Name: The Hole** (Greg, Dec 19). Aliens crawl out of a hole in the center.
+- **Square arena** in the middle of the TV, so every wall is the same length.
+- **Aliens fight back lightly:** some spit slow shots outward. Team: a hit freezes you 2 seconds. Versus: a hit costs a life (3 lives, rejoin with no point loss).
+- **Setup:** laptop on HDMI to the TV, as with Pong and Lane Dash. The laptop screen alone works too.
+
+**Milestones (The Hole):**
+- **H1. Ride the border:** pick The Hole in the lobby; tilting moves your cannon around the square (right = clockwise), with an arrow showing direction.
+  ✅ Check: iPhone and Android each ride a full lap both ways; two cannons pass through each other.
+- **H2. Shoot the aliens:** tap fires toward the center; aliens crawl out of the hole and drift outward; a shot kills one.
+  ✅ Check: each phone can shoot aliens; your shot disappears at the far wall if it misses.
+- **H3. Team game:** shared health bar, aliens reaching the border drain it, waves get harder, alien spit and friendly fire freeze you, game over and play again.
+  ✅ Check: 2 phones play until the health bar runs out; Play again works.
+- **H4. Everyone for themselves:** timed round, 3 lives, points for kills and bonus for hitting a player, rejoin after losing lives, winner shown.
+  ✅ Check: a full round ends on time with the right winner on TV and phones.
+- **H5. Polish:** neon look for the hole and aliens, sounds, Android buzz, lobby settings.
+  ✅ Check: it looks and feels like an arcade game on the TV.
 
 ### Later: Game #4, Sharpshooter (working title), concept only
 Difficulty: **medium-hard.**
