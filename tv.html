@@ -67,14 +67,16 @@
 
     // Game settings, chosen on the first player's phone in the lobby (M6).
     // game: which game to play ('pong' or 'lanedash'), also picked by the first player.
-    const settings = { game: 'pong', winScore: WIN_SCORE, speed: 'normal', seconds: 60, difficulty: 'normal' };  // seconds: Lane Dash round (30, 60 or 90)
+    const settings = { game: 'pong', winScore: WIN_SCORE, speed: 'normal', seconds: 60, difficulty: 'normal',
+                       mode: 'team', holeSeconds: 120 };   // The Hole: 'team' or 'versus'; versus round 60/120/180 s  // seconds: Lane Dash round (30, 60 or 90)
     const DIFF_NAMES = { easy: 'Easy', normal: 'Normal', hard: 'Hard' };
     const GAME_NAMES = { pong: 'Pong', lanedash: 'Lane Dash', hole: 'The Hole' };
     const SPEED_NAMES = { slow: 'Slow', normal: 'Normal', fast: 'Fast' };
     function showSettings() {
       document.getElementById('settings').textContent = settings.game === 'pong'
         ? `Pong · First to ${settings.winScore} points · ${SPEED_NAMES[settings.speed]} ball`
-        : settings.game === 'hole' ? 'The Hole · steer sideways, tap to fire'
+        : settings.game === 'hole' ? (settings.mode === 'versus'
+            ? `The Hole · Everyone for themselves · ${settings.holeSeconds / 60}-minute round` : 'The Hole · Team')
         : `Lane Dash · ${settings.seconds}-second round · ${DIFF_NAMES[settings.difficulty]}`;
       if (typeof lobby !== 'undefined') lobby.broadcast({ type: 'settings', ...settings });
     }
@@ -115,17 +117,21 @@
       gameOver = false;
       if (settings.game === 'hole') {   // The Hole: Team game (H3)
         game = createHole(players, {
-          onGameOver({ wave, score }) {
+          settings,
+          onGameOver({ wave, score, text }) {
             gameOver = true;
-            sounds.miss();
-            lobby.broadcast({ type: 'gameover', text: `The Hole wins! Wave ${wave}, score ${score}` });
+            text ? sounds.win() : sounds.miss();
+            lobby.broadcast({ type: 'gameover', text: text || `The Hole wins! Wave ${wave}, score ${score}` });
           },
+          // Sounds on the TV; stronger buzz patterns on the phones (Android only; iPhones can't vibrate from a web page).
           onEvent(type, info) {
             if (type === 'leak') sounds.miss();
-            if (type === 'wave') sounds.win();
-            if (type === 'frozen') lobby.sendTo(info.player, { type: 'buzz', ms: 300 });
-            if (type === 'fire') sounds.wall();
-            if (type === 'pop') { sounds.point(); lobby.sendTo(info.player, { type: 'buzz', ms: 60 }); }
+            if (type === 'wave') sounds.wave();
+            if (type === 'fire') sounds.pew();
+            if (type === 'pop') { sounds.pop(); lobby.sendTo(info.player, { type: 'buzz', ms: 80 }); }
+            if (type === 'frozen') { sounds.stun(); lobby.sendTo(info.player, { type: 'buzz', ms: [250, 100, 250, 100, 250] }); }
+            if (type === 'hit') { sounds.ouch(); lobby.sendTo(info.player, { type: 'buzz', ms: [400, 100, 200] }); }
+            if (type === 'out') { sounds.ouch(); lobby.sendTo(info.player, { type: 'buzz', ms: [600, 150, 600] }); }
           },
         });
         lobby.broadcast({ type: 'newgame' });
@@ -188,6 +194,8 @@
           if (data.speed in SPEED_NAMES) settings.speed = data.speed;
           if ([30, 60, 90].includes(data.seconds)) settings.seconds = data.seconds;
           if (data.difficulty in DIFF_NAMES) settings.difficulty = data.difficulty;
+          if (['team', 'versus'].includes(data.mode)) settings.mode = data.mode;
+          if ([60, 120, 180].includes(data.holeSeconds)) settings.holeSeconds = data.holeSeconds;
           if (data.game in GAME_NAMES) { settings.game = data.game; render(players, started); }
           showSettings();
           return;

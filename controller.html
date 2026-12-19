@@ -115,6 +115,14 @@
     <div id="holeBox">
       <p class="pickLabel">Turn your phone sideways and steer it like a wheel to ride the border. Tap anywhere to fire.</p>
       <button id="tiltOn">📱 Turn on tilt</button>
+      <!-- Mode and round length: only the first player can change them -->
+      <div id="holeOpts" style="display:none">
+        <p class="pickLabel">Mode</p>
+        <div class="opts" id="modeOpts"><button data-v="team">Team</button><button data-v="versus">Everyone for themselves</button></div>
+        <div id="holeTimeBox"><p class="pickLabel">Round length</p>
+        <div class="opts" id="holeTimeOpts"><button data-v="60">1 min</button><button data-v="120">2 min</button><button data-v="180">3 min</button></div></div>
+      </div>
+      <p id="holeText"></p>
     </div>
     <p id="tiltMsg"></p>
     <!-- Game settings: only the first player can change them -->
@@ -200,6 +208,7 @@
       $('picks').style.display = pong ? 'flex' : 'none';
       $('hopPicks').style.display = g === 'lanedash' ? 'flex' : 'none';
       $('holeBox').style.display = hole ? 'block' : 'none';
+      $('holeOpts').style.display = hole && isLeaderNow ? 'block' : 'none';
       $('pickLabel').style.display = hole ? 'none' : 'block';
       $('pickLabel').textContent = pong ? 'How do you want to control your paddle?' : 'How do you want to hop?';
       $('settingsBox').style.visibility = pong ? 'visible' : 'hidden';
@@ -266,6 +275,10 @@
       if (m.type === 'buzz') { if (navigator.vibrate) navigator.vibrate(m.ms); return; } // Android only; iPhones ignore it
       if (m.type === 'settings') {
         if (m.game) setGame(m.game);
+        document.querySelectorAll('#modeOpts button').forEach((b) => b.classList.toggle('chosen', b.dataset.v === m.mode));
+        document.querySelectorAll('#holeTimeOpts button').forEach((b) => b.classList.toggle('chosen', +b.dataset.v === m.holeSeconds));
+        $('holeTimeBox').style.display = m.mode === 'versus' ? 'block' : 'none';
+        $('holeText').textContent = m.mode === 'versus' ? `Everyone for themselves · ${m.holeSeconds / 60}-minute round` : 'Team game';
         document.querySelectorAll('#minuteOpts button').forEach((b) => b.classList.toggle('chosen', +b.dataset.v === m.seconds));
         document.querySelectorAll('#diffOpts button').forEach((b) => b.classList.toggle('chosen', b.dataset.v === m.difficulty));
         if (m.game === 'lanedash') { $('settingsText').textContent = `${m.seconds}-second round · ${m.difficulty}`; $('settingsText').style.visibility = 'visible'; }
@@ -390,6 +403,8 @@
       showTiltOn();
     };
     showTiltOn();
+    document.querySelectorAll('#modeOpts button').forEach((b) => b.onclick = () => send({ type: 'settings', mode: b.dataset.v }));
+    document.querySelectorAll('#holeTimeOpts button').forEach((b) => b.onclick = () => send({ type: 'settings', holeSeconds: +b.dataset.v }));
     $('holeRecenter').onclick = () => steer && steer.recenter();
     // Tap anywhere to fire. Without tilt: hold the right third (clockwise) or left third; the middle fires.
     $('holePad').addEventListener('pointerdown', (e) => {
