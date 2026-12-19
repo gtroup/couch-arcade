@@ -229,3 +229,6 @@ Greg asked for sound on by default. Browsers don't allow that without one click 
 
 ## 2026-12-19: The Hole, aim with fore-aft tilt
 Greg's idea: tipping the phone's top edge away from or toward you aims your shots, up to 45° either side; a level phone fires straight at the hole as before. Tipping away leans the shot the same way as steering right (clockwise along the border). The TV shows a crosshair and faint aim line in each player's color. Re-center resets both steering and aim.
+
+## 2026-12-19: The Hole, aiming is a lobby option; no aim line
+Greg: aiming is now an On/Off choice on the setup screen (default On). Off = no tilt aiming, shots go straight at the hole like before, and no crosshair. The faint line from the cannon to the crosshair is gone.
