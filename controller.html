@@ -173,7 +173,9 @@
     import { joinRoom } from './shared/connection.js';
     import { askTiltPermission, startTilt, startSwipe, startTiltSteer } from './shared/controls.js';
     const $ = (id) => document.getElementById(id);
+    let screen = 'joinScreen';   // which screen is showing now
     const show = (id) => {
+      screen = id;
       for (const s of ['joinScreen', 'lobbyScreen', 'overScreen']) $(s).style.display = s === id ? 'block' : 'none';
       // 'pad' means the play screen: the paddle slider for Pong, the hop pad for Lane Dash.
       $('pad').style.display = id === 'pad' && game === 'pong' ? 'flex' : 'none';
@@ -274,7 +276,9 @@
       if (m.type === 'newgame') { over = false; show('pad'); return; }
       if (m.type === 'buzz') { if (navigator.vibrate) navigator.vibrate(m.ms); return; } // Android only; iPhones ignore it
       if (m.type === 'settings') {
-        if (m.game) setGame(m.game);
+        // If the game changed while the play screen is up (e.g. this phone rejoined mid-game and
+        // heard about the game after it was already shown a play screen), switch to the right controls.
+        if (m.game) { const changed = m.game !== game; setGame(m.game); if (changed && screen === 'pad') show('pad'); }
         document.querySelectorAll('#modeOpts button').forEach((b) => b.classList.toggle('chosen', b.dataset.v === m.mode));
         document.querySelectorAll('#holeTimeOpts button').forEach((b) => b.classList.toggle('chosen', +b.dataset.v === m.holeSeconds));
         $('holeTimeBox').style.display = m.mode === 'versus' ? 'block' : 'none';
@@ -385,6 +389,18 @@
     // The Hole: steering. tiltOk is true once tilt is allowed (iPhones need the "Turn on tilt" tap).
     let steer = null, tiltOk = typeof DeviceOrientationEvent !== 'undefined' &&
       typeof DeviceOrientationEvent.requestPermission !== 'function' && matchMedia('(pointer: coarse)').matches;
+    // If the phone actually reports tilt readings (and doesn't need the iPhone permission tap), tilt is on.
+    // Don't rely only on "is this a touch screen?", which some Androids answer wrongly.
+    addEventListener('deviceorientation', function seen(e) {
+      if (e.beta == null || e.gamma == null) return;
+      removeEventListener('deviceorientation', seen);
+      if (typeof DeviceOrientationEvent.requestPermission === 'function') return;   // iPhone: still needs the tap
+      tiltOk = true; showTiltOn();
+      if (game === 'hole' && $('holePad').style.display === 'flex' && !steer) {
+        steer = startTiltSteer(sendSteer);
+        $('holeHint').textContent = 'Hold sideways and steer like a wheel. Right = clockwise. Hold steady, then tap Re-center.';
+      }
+    });
     function sendSteer(v) {
       // Show it on the phone: the bar grows right or left from the middle.
       $('steerBar').style.left = (v < 0 ? 50 + v * 50 : 50) + '%';
