@@ -5,26 +5,36 @@
 // Draw a cartoon phone. cx, cy = center; len = long side; turn = wheel turn in radians;
 // sideways = held landscape; tip = -1..1 fore-aft tip (drawn as a squash, like the top edge leaning).
 // screen(ctx, w, h) draws what's on its screen, in the phone's own upright frame.
-export function drawPhone(ctx, cx, cy, len, { turn = 0, sideways = false, tip = 0, color = '#0ff', screen } = {}) {
+// dip = -1..1: the left (-) or right (+) end dips down, phone lying nearly flat (Greg, Dec 19). Drawn in 3D:
+// the dipping end looks shorter and lower.
+export function drawPhone(ctx, cx, cy, len, { turn = 0, sideways = false, tip = 0, dip = 0, color = '#0ff', screen } = {}) {
   const w = sideways ? len : len * 0.5, h = sideways ? len * 0.5 : len;
   ctx.save();
   ctx.translate(cx, cy); ctx.rotate(turn);
   // Tip toward/away: shown in perspective. The far edge looks narrower and the phone looks shorter.
   const k = Math.abs(tip) * 0.35, far = tip > 0 ? -1 : 1;   // tip > 0 = top edge away from you
   ctx.scale(1, 1 - k * 0.8);
+  const kd = Math.abs(dip) * 0.35; if (dip) ctx.scale(1 - kd * 0.5, 1);
+  const shape = (W, H) => dip ? sideQuad(ctx, W, H, Math.sign(dip), kd) : trapezoid(ctx, W, H, tip ? far : 0, k);
   ctx.shadowColor = color; ctx.shadowBlur = 25;
   ctx.fillStyle = '#111'; ctx.strokeStyle = color; ctx.lineWidth = len * 0.025;
-  trapezoid(ctx, w, h, tip ? far : 0, k); ctx.fill(); ctx.stroke();
+  shape(w, h); ctx.fill(); ctx.stroke();
   ctx.shadowBlur = 0;
   const m = len * 0.05;
-  ctx.fillStyle = '#05010f'; trapezoid(ctx, w - 2 * m, h - 2 * m, tip ? far : 0, k); ctx.fill();
-  if (screen) { ctx.save(); trapezoid(ctx, w - 2 * m, h - 2 * m, tip ? far : 0, k); ctx.clip(); ctx.translate(-w / 2 + m, -h / 2 + m); screen(ctx, w - 2 * m, h - 2 * m); ctx.restore(); }
+  ctx.fillStyle = '#05010f'; shape(w - 2 * m, h - 2 * m); ctx.fill();
+  if (screen) { ctx.save(); shape(w - 2 * m, h - 2 * m); ctx.clip(); ctx.translate(-w / 2 + m, -h / 2 + m); screen(ctx, w - 2 * m, h - 2 * m); ctx.restore(); }
   ctx.restore();
 }
 // A phone outline centered on 0,0. narrow = -1 shrinks the top edge, 1 the bottom edge, by fraction k.
 function trapezoid(ctx, w, h, narrow, k) {
   const top = narrow < 0 ? w * (1 - k) : w, bot = narrow > 0 ? w * (1 - k) : w;
   ctx.beginPath(); ctx.moveTo(-top / 2, -h / 2); ctx.lineTo(top / 2, -h / 2); ctx.lineTo(bot / 2, h / 2); ctx.lineTo(-bot / 2, h / 2); ctx.closePath();
+}
+
+// A phone outline whose left (side -1) or right (side 1) end is shorter and lower: that end dips away.
+function sideQuad(ctx, w, h, side, k) {
+  const L = side < 0 ? h * (1 - k) : h, R = side > 0 ? h * (1 - k) : h, dl = side < 0 ? h * k * 0.6 : 0, dr = side > 0 ? h * k * 0.6 : 0;
+  ctx.beginPath(); ctx.moveTo(-w / 2, -L / 2 + dl); ctx.lineTo(w / 2, -R / 2 + dr); ctx.lineTo(w / 2, R / 2 + dr); ctx.lineTo(-w / 2, L / 2 + dl); ctx.closePath();
 }
 
 // A small up/down arrow above the phone with words, for tipping the top edge away (dir 1) or toward you (dir -1).

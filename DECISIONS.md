@@ -265,3 +265,6 @@ Greg: steering is by tilt, so the demo rule, demo caption and phone hints now sa
 
 ## 2026-12-19: How to play shows one rule at a time
 Greg: only one rule on screen, then the next, cycling until Got it. Applies to all games.
+
+## 2026-12-19: The Hole demo phone dips instead of spinning
+Greg: tilting left/right means the phone lies nearly flat and the left or right end dips. The demo now shows that in 3D.
