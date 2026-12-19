@@ -204,3 +204,6 @@ Greg asked that The Hole refuse to start if any player hasn't turned on tilt. Pr
 
 ## 2026-12-19: The Hole's phone screen locked sideways
 Greg didn't want the phone screen flipping with how it's held. The Hole's phone screen is now locked to the standard sideways view (phone turned a quarter turn left, right long side on top), so tilt always steers the same way. The red hand still turns twice per lap.
+
+## 2026-12-19: Audit batch 2, shared tilt switch, tap-to-fire and sideways screen
+Tilt permission, tap-to-fire (edge taps ignored, full screen on first tap) and the locked sideways screen moved from The Hole's part of the phone page into `shared/controls.js`, so Sharpshooter and Tanks can reuse them. Pong and The Hole now share one tilt switch, so turning tilt on for one counts for the other. Side fix: the Android "hold the sideways view" request never actually ran before (a name clash on the phone page); it now does.

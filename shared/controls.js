@@ -79,3 +79,70 @@ export function startTiltSteer(onSteer) {
     stop() { removeEventListener('deviceorientation', onTilt); onSteer(0); },
   };
 }
+
+// ---- Shared tilt switch (audit, Dec 19) ----
+// One place that knows whether this phone's tilt is on, for every game.
+// iPhones must allow tilt with a tap (tilt.ask() from a tap handler). Androids are on as soon as
+// the phone reports a tilt reading. tilt.onChange(fn) runs fn(ok) whenever it changes.
+const needsTap = () => typeof DeviceOrientationEvent !== 'undefined' &&
+                       typeof DeviceOrientationEvent.requestPermission === 'function';
+const listeners = [];
+export const tilt = {
+  ok: false,
+  needsTap: needsTap(),   // true on iPhone / iPad
+  async ask() {
+    set(await askTiltPermission());
+    return tilt.ok;
+  },
+  onChange(fn) { listeners.push(fn); },
+};
+function set(ok) {
+  if (ok === tilt.ok) return;
+  tilt.ok = ok;
+  listeners.forEach((fn) => fn(ok));
+}
+// Android and others: turn on by itself once real readings arrive (don't trust "is it a touch screen?").
+addEventListener('deviceorientation', function seen(e) {
+  if (e.beta == null || e.gamma == null || needsTap()) return;
+  removeEventListener('deviceorientation', seen);
+  set(true);
+});
+
+// ---- Tap to fire (audit, Dec 19) ----
+// Any tap on `el` fires, except taps near the screen edges, where phones start their own swipe
+// gestures (going home, notifications). The first tap also goes full screen (Android; iPhones ignore it).
+// Options: landscape: true also asks Android to hold the standard sideways view.
+// skip(e): return true to ignore a tap (e.g. it landed on a button).
+// onTap(e): runs for every accepted tap before onFire, and can return false to not fire (e.g. it was used to turn on tilt).
+export function startTapToFire(el, { onFire, onTap = () => true, skip = () => false, landscape = false, edge = 0.1 }) {
+  function down(e) {
+    if (skip(e)) return;
+    e.preventDefault();
+    if (document.documentElement.requestFullscreen && !document.fullscreenElement)
+      document.documentElement.requestFullscreen().catch(() => {});
+    if (landscape) setTimeout(() => { try { screen.orientation.lock('landscape-primary').catch(() => {}); } catch (err) {} }, 500);
+    const fx = e.clientX / innerWidth, fy = e.clientY / innerHeight;
+    if (fx < edge || fx > 1 - edge || fy < edge || fy > 1 - edge) return;
+    if (onTap(e) === false) return;
+    onFire();
+  }
+  const menu = (e) => e.preventDefault();   // stop the phone's long-press menu
+  el.addEventListener('pointerdown', down);
+  el.addEventListener('contextmenu', menu);
+  return { stop() { el.removeEventListener('pointerdown', down); el.removeEventListener('contextmenu', menu); } };
+}
+
+// ---- Locked sideways screen (audit, Dec 19) ----
+// Shows `el` sideways the standard way: phone turned a quarter turn left, so its top is on your left
+// (Greg, Dec 19). With rotation lock on, the page stays upright, so we turn the content ourselves.
+export function lockSideways(el) {
+  function fit() {
+    for (const k of ['inset', 'width', 'height', 'top', 'left', 'transform']) el.style[k] = '';
+    if (innerHeight <= innerWidth) return;   // the browser already shows it sideways
+    Object.assign(el.style, { inset: 'auto', width: innerHeight + 'px', height: innerWidth + 'px',
+      top: (innerHeight - innerWidth) / 2 + 'px', left: (innerWidth - innerHeight) / 2 + 'px', transform: 'rotate(90deg)' });
+  }
+  fit();
+  addEventListener('resize', fit);
+  return { stop() { removeEventListener('resize', fit); } };
+}
