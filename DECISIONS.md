@@ -20,6 +20,7 @@ Newest at the top. One entry per meaningful choice: what was decided, and why.
 - **The Hole is tilt only on phones** (Greg): no touch or slider steering. The first tap turns tilt on if it wasn't switched on in the lobby. Critters spit about 3 times as often (Greg saw too few).
 - **In Everyone for themselves, a hit also freezes you for 2 seconds** (Greg), on top of losing a life.
 - **Phone shows a clock dial instead of a steering bar** (Greg): one hand pointing where your cannon is on the square, so one lap = one turn.
+- **The game pauses when a player leaves their phone's game page** (Greg), for example by touching outside it, and carries on when they come back. The phone rejoins by itself. Applies to every game.
 - **The Hole setup options** (Greg): shots on screen per player 1-3 (default 3), player speed and critter speed Slow/Normal/Fast. The first player sets them in the lobby.
 - **Every hit on a player makes all critters 5% faster,** up to double speed, for the rest of the game (Greg).
 ## 2026-12-19: The Hole H3 passed; Everyone for themselves details (H4)
