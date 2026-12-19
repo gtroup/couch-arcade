@@ -226,3 +226,6 @@ Greg found wave 8 too slow. Each wave is now 20% faster than the last (was 10%) 
 
 ## 2026-12-19: Sound stays standard; bigger reminder
 Greg asked for sound on by default. Browsers don't allow that without one click or key press, and Greg didn't want a special laptop setup that other players wouldn't have. Instead the TV's "turn sound on" reminder is now a big pulsing yellow banner.
+
+## 2026-12-19: The Hole, aim with fore-aft tilt
+Greg's idea: tipping the phone's top edge away from or toward you aims your shots, up to 45° either side; a level phone fires straight at the hole as before. Tipping away leans the shot the same way as steering right (clockwise along the border). The TV shows a crosshair and faint aim line in each player's color. Re-center resets both steering and aim.

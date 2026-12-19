@@ -49,9 +49,9 @@ export default {
   init(ui) {
     const pad = ui.pad, q = (sel) => ui.lobby.querySelector(sel) || pad.querySelector(sel);
     let steer = null, playing = false;
-    function sendSteer(v) {
+    function sendSteer(v, aim = 0) {
       q('.steerWords').textContent = v > 0.05 ? 'Clockwise ↻' : v < -0.05 ? '↺ Counter-clockwise' : 'Hold level to stop';
-      ui.send({ type: 'steer', v });
+      ui.send({ type: 'steer', v, aim });   // aim: tip the top edge away/toward you (Greg, Dec 19)
     }
     function showTiltOn() {
       ui.send({ type: 'tilt', ok: tiltSwitch.ok });   // tell the TV right away (Start waits for everyone's tilt)

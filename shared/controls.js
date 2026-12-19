@@ -56,27 +56,33 @@ export function startSwipe(el, onHop) {
 // It works out which way is "up" as seen by the phone, so it works held sideways either way round
 // (or upright). The angle you hold the phone at when it starts counts as "level"; recenter() resets it.
 const STEER_DEAD = 4;    // degrees of wobble ignored around level, so a still hand doesn't drift
+const AIM_DEAD = 5, AIM_FULL = 30;   // fore-aft degrees: ignored wobble, and full aim (The Hole, Greg Dec 19)
 const STEER_FULL = 45;   // degrees of turn for full speed (was 25; Greg wanted speed to follow tilt more, Dec 19)
 export function startTiltSteer(onSteer) {
-  let level = null, lastSent = 0, lastV = 0;
+  // onSteer(v, aim): v = wheel turn, aim = fore-aft tip (top edge away = positive), both -1..1.
+  let level = null, pitch0 = null, lastSent = 0, lastV = 0, lastAim = 0;
   const rad = Math.PI / 180;
   function onTilt(e) {
     if (e.beta == null || e.gamma == null) return;
     // "Up" in the phone's own flat plane, from its tilt angles. Its angle is the wheel angle.
     const ux = -Math.cos(e.beta * rad) * Math.sin(e.gamma * rad), uy = Math.sin(e.beta * rad);
     const wheel = Math.atan2(ux, uy) / rad;
-    if (level === null) level = wheel;
+    // Fore-aft: how much the screen faces the sky. Tipping the top edge away from you raises it (Greg, Dec 19).
+    const pitch = Math.asin(Math.max(-1, Math.min(1, Math.cos(e.beta * rad) * Math.cos(e.gamma * rad)))) / rad;
+    if (level === null) { level = wheel; pitch0 = pitch; }
     const d = -((((wheel - level) % 360) + 540) % 360 - 180);   // turned clockwise (right) = positive
     const mag = Math.max(0, Math.abs(d) - STEER_DEAD) / (STEER_FULL - STEER_DEAD);
     const v = Math.sign(d) * Math.min(1, mag);
-    // Send at most ~20 times a second, unless the value changed a lot.
+    const p = pitch - pitch0;
+    const aim = Math.sign(p) * Math.min(1, Math.max(0, Math.abs(p) - AIM_DEAD) / (AIM_FULL - AIM_DEAD));
+    // Send at most ~20 times a second, unless a value changed a lot.
     const now = performance.now();
-    if (Math.abs(v - lastV) > 0.15 || now - lastSent > 50) { lastSent = now; lastV = v; onSteer(v); }
+    if (Math.abs(v - lastV) > 0.15 || Math.abs(aim - lastAim) > 0.15 || now - lastSent > 50) { lastSent = now; lastV = v; lastAim = aim; onSteer(v, aim); }
   }
   addEventListener('deviceorientation', onTilt);
   return {
     recenter() { level = null; },
-    stop() { removeEventListener('deviceorientation', onTilt); onSteer(0); },
+    stop() { removeEventListener('deviceorientation', onTilt); onSteer(0, 0); },
   };
 }
 
