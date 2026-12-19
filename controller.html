@@ -346,7 +346,10 @@
         send = await joinRoom($('room').value, { onMessage,
           onClose: () => { if (mine !== attempt) return; show('joinScreen'); $('msg').textContent = 'Lost connection. Tap Join to rejoin.'; },
           onStep: (t) => { $('msg').textContent = t; } });
-        send({ type: 'hello', name });
+        // A hidden ID for this phone, kept forever, so the TV recognizes it on rejoin.
+        let id = localStorage.getItem('phoneId');
+        if (!id) { id = Math.random().toString(36).slice(2, 10); localStorage.setItem('phoneId', id); }
+        send({ type: 'hello', name, id });
         clearInterval(heartbeat);
         heartbeat = setInterval(() => send({ type: 'tilt', ok: tiltOk }), 2000); // heartbeat so the TV knows we're here, and whether tilt is on (The Hole won't start without it)
         keepAwake();

@@ -138,7 +138,7 @@ export function createHole(players, { onEvent = () => {}, onGameOver = () => {},
       for (const c of cannons) {
         c.frozen = Math.max(0, c.frozen - dt); c.safe = Math.max(0, c.safe - dt);
         if (c.out) { c.out = Math.max(0, c.out - dt); if (!c.out) { c.lives = LIVES; c.safe = SAFE; } continue; }
-        if (!c.frozen) c.s = (((c.s + c.steer * playerSpeed * 4 / LAP_TIME * dt) % 4) + 4) % 4;
+        if (!c.frozen) c.s = (((c.s + (c.player.connected ? c.steer : 0) * playerSpeed * 4 / LAP_TIME * dt) % 4) + 4) % 4;
       }
       // Waves: let this wave's aliens out one by one; when they're all gone, the next, bigger wave starts.
       spawnIn -= dt;

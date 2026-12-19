@@ -233,7 +233,7 @@
     });
 
     addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') { if (!started) lobby.start(); else if (gameOver) newGame(); }
+      if (e.key === 'Enter') { if (!started) lobby.start(); else if (gameOver) newGame(); else skipWait = true; }
       if (e.key === 'Escape') lobby.backToLobby();
     });
 
@@ -241,13 +241,22 @@
     const canvas = document.getElementById('game');
     const ctx = canvas.getContext('2d');
     let last = performance.now(), lastPos = 0;
+    const WAIT_SECS = 30;                  // how long the pause screen waits for a missing player
+    let pausedAt = null, skipWait = false; // when the pause began; true = Enter pressed, go on now
     function frame(now) {
       const dt = Math.min((now - last) / 1000, 0.05); // seconds since last frame (capped)
       last = now;
-      canvas.width = innerWidth; canvas.height = innerHeight;
+      // Resize the drawing area only when the window size changes (resizing clears it and costs time).
+      if (canvas.width !== innerWidth || canvas.height !== innerHeight) { canvas.width = innerWidth; canvas.height = innerHeight; }
+      else ctx.clearRect(0, 0, canvas.width, canvas.height);
       // Pause while any player in the game has left (e.g. touched outside the game on their phone),
       // and carry on where we left off when they come back (Greg, Dec 19).
-      const missing = started && !gameOver ? players.filter((p) => p && !p.connected) : [];
+      // After 30 seconds (or Enter) the game goes on without them; they can still rejoin later (audit, Dec 19).
+      const away = started && !gameOver ? players.filter((p) => p && !p.connected) : [];
+      if (!away.length) pausedAt = null; else if (pausedAt === null) pausedAt = now;
+      const waited = pausedAt === null ? 0 : (now - pausedAt) / 1000;
+      const missing = skipWait || waited > WAIT_SECS ? [] : away;
+      if (!away.length) skipWait = false;
       if (game) {
         if (!missing.length) game.update(dt);
         game.draw(ctx, canvas.width, canvas.height);
@@ -258,6 +267,8 @@
           ctx.fillText('PAUSED', canvas.width / 2, canvas.height * 0.4);
           ctx.font = `${Math.round(canvas.height * 0.045)}px system-ui`; ctx.fillStyle = '#fff'; ctx.shadowBlur = 0;
           ctx.fillText(`Waiting for ${missing.map((p) => p.name).join(' & ')} to come back…`, canvas.width / 2, canvas.height * 0.55);
+          ctx.fillStyle = '#aaa';
+          ctx.fillText(`Going on without them in ${Math.ceil(WAIT_SECS - waited)}s · press Enter to go on now`, canvas.width / 2, canvas.height * 0.65);
         }
       }
       // The Hole: about 10 times a second, tell each phone where its cannon is (for the clock dial).
