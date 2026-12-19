@@ -1,6 +1,6 @@
 // The Hole's "How to play" demo for the TV (Greg, Dec 19). Each rule is highlighted for 3 seconds
 // while the cartoon phone and the mini arena act it out.
-import { drawPhone, drawTap, drawTurnArrow, drawTipHint, caption } from '../../shared/howto.js';
+import { drawPhone, drawTap, drawTipHint, caption } from '../../shared/howto.js';
 
 export default {
   title: 'The Hole',
@@ -16,15 +16,14 @@ export default {
   draw(ctx, box, i, p, t) {
     const wave = Math.sin(p * Math.PI * 2);
     const ph = { x: box.x + box.w * 0.24, y: box.y + box.h * 0.45 }, len = Math.min(box.w * 0.4, box.h * 0.5);
-    const turn = i === 0 ? wave * 0.45 : 0, tip = i === 2 ? wave : 0, tapping = i === 1 || i === 5;
-    drawPhone(ctx, ph.x, ph.y, len, { sideways: true, turn, tip, screen(c, w, h) {
+    const dip = i === 0 ? wave : 0, tip = i === 2 ? wave : 0, tapping = i === 1 || i === 5;
+    drawPhone(ctx, ph.x, ph.y, len, { sideways: true, dip, tip, screen(c, w, h) {
       c.strokeStyle = '#0ff'; c.setLineDash([8, 8]); c.lineWidth = 3; c.strokeRect(w * 0.15, h * 0.15, w * 0.7, h * 0.7); c.setLineDash([]);
       c.fillStyle = '#0ff'; c.font = `bold ${Math.round(h * 0.11)}px system-ui`; c.textAlign = 'center'; c.fillText('TAP HERE TO FIRE', w / 2, h * 0.3);
       if (tapping) drawTap(c, w / 2, h * 0.6, h * 0.15, Math.min(1, p * 3));
     } });
     // Turning right (clockwise) and the cannon moves clockwise: on the bottom wall that is to the LEFT.
-    if (i === 0) { drawTurnArrow(ctx, ph.x, ph.y - len * 0.42, len * 0.3, Math.cos(p * Math.PI * 2) > 0 ? 1 : -1);
-      caption(ctx, wave > 0.1 ? 'right = clockwise' : wave < -0.1 ? 'left = counter-clockwise' : '', ph.x, ph.y - len * 0.95, Math.round(box.h * 0.045), '#fff'); }
+    if (i === 0) caption(ctx, wave > 0.1 ? 'right end dips ⤵ = clockwise' : wave < -0.1 ? '⤵ left end dips = counter-clockwise' : '', ph.x, ph.y - len * 0.6, Math.round(box.h * 0.045), '#fff');
     if (i === 2 && Math.abs(tip) > 0.1) drawTipHint(ctx, ph.x, ph.y - len * 0.5, len * 0.25, tip);
     const words = ['Tilt left / right to move', 'Tap to fire', 'Tip to aim', 'Keep moving!', 'Guard the border', 'Careful where you shoot'][i];
     caption(ctx, words, ph.x, ph.y + len * 0.45, Math.round(box.h * 0.055), '#ff0');
