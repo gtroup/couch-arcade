@@ -56,14 +56,15 @@ export function roundRect(ctx, x, y, w, h, r) {
 // The whole screen: title, the demo on the left, the rules on the right. Each rule gets RULE_SECS seconds:
 // it is highlighted and the demo acts it out (Greg, Dec 19). howto.rules = [{ text, ... }],
 // howto.draw(ctx, box, i, p, t): i = which rule, p = 0..1 through its turn, t = total seconds.
-export const RULE_SECS = 3;
+export const RULE_SECS = 6;   // each rule shows this long (was 3; Greg, Dec 19). Its 3-second action plays twice.
+const ACT_SECS = 3;
 export function drawHowto(ctx, W, H, howto, t) {
   ctx.fillStyle = '#05010f'; ctx.fillRect(0, 0, W, H);
   ctx.textAlign = 'center'; ctx.textBaseline = 'top';
   ctx.font = `bold ${Math.round(H * 0.07)}px system-ui`; ctx.fillStyle = ctx.shadowColor = '#0ff'; ctx.shadowBlur = 20;
   ctx.fillText(`How to play ${howto.title}`, W / 2, H * 0.04); ctx.shadowBlur = 0;
-  const n = howto.rules.length, i = Math.floor(t / RULE_SECS) % n, p = (t % RULE_SECS) / RULE_SECS;
-  ctx.save(); howto.draw(ctx, { x: W * 0.03, y: H * 0.16, w: W * 0.5, h: H * 0.74 }, i, p, t); ctx.restore();
+  const n = howto.rules.length, i = Math.floor(t / RULE_SECS) % n, p = (t % RULE_SECS) / RULE_SECS, act = (t % RULE_SECS % ACT_SECS) / ACT_SECS;
+  ctx.save(); howto.draw(ctx, { x: W * 0.03, y: H * 0.16, w: W * 0.5, h: H * 0.74 }, i, act, t); ctx.restore();
   // Rules, one per bullet, wrapped to fit. The one being shown is highlighted.
   const fs = Math.round(H * 0.032), x = W * 0.57, maxW = W * 0.39;
   ctx.font = `${fs}px system-ui`; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
