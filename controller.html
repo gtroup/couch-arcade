@@ -9,7 +9,8 @@
   <script>
     (function () {
       const files = ['shared/connection.js', 'shared/controls.js', 'shared/lobby.js', 'shared/sound.js',
-                     'games/pong/pong.js', 'games/lanedash/lanedash.js', 'games/hole/hole.js'];   // add new game files here
+                     'games/index.js', 'games/pong/pong.js', 'games/pong/meta.js',
+                     'games/lanedash/lanedash.js', 'games/lanedash/meta.js', 'games/hole/hole.js', 'games/hole/meta.js'];   // add new game files here
       const v = Date.now(), imports = {};
       for (const f of files) imports['./' + f] = './' + f + '?v=' + v;
       const map = document.createElement('script');
@@ -180,7 +181,7 @@
 
   <script type="module">
     import { joinRoom } from './shared/connection.js';
-    import { askTiltPermission, startTilt, startSwipe, startTiltSteer } from './shared/controls.js';
+    import { tilt as tiltSwitch, startTilt, startSwipe, startTiltSteer, startTapToFire, lockSideways } from './shared/controls.js';
     const $ = (id) => document.getElementById(id);
     let screen = 'joinScreen';   // which screen is showing now
     const show = (id) => {
@@ -191,9 +192,9 @@
       $('hopPad').style.display = id === 'pad' && game === 'lanedash' ? 'flex' : 'none';
       $('holePad').style.display = id === 'pad' && game === 'hole' ? 'flex' : 'none';
       // The Hole: tilt steering runs only while playing. Without tilt (e.g. a laptop), hold the left or right half.
-      if (id === 'pad' && game === 'hole' && !steer && tiltOk) steer = startTiltSteer(sendSteer);
+      if (id === 'pad' && game === 'hole' && !steer && tiltOkNow()) steer = startTiltSteer(sendSteer);
       if ((id !== 'pad' || game !== 'hole') && steer) { steer.stop(); steer = null; }
-      if (id === 'pad' && game === 'hole') $('holeHint').textContent = tiltOk
+      if (id === 'pad' && game === 'hole') $('holeHint').textContent = tiltOkNow()
         ? 'Hold sideways and steer like a wheel. Right = clockwise. Hold steady, then tap Re-center.' : (matchMedia('(pointer: coarse)').matches ? 'Tap once to turn on tilt' : 'Laptop: hold the right third (clockwise) or left third; click the middle to fire');
       // Tilt only runs while the play screen is showing.
       if (id === 'pad' && game === 'pong' && control === 'tilt' && !tilt) tilt = startTilt({ horiz, onPos: setPos });
@@ -250,7 +251,7 @@
       if (b.dataset.kind === 'tilt') {
         // iPhone asks for permission here; this has to happen on a tap.
         $('tiltMsg').textContent = '';
-        if (!(await askTiltPermission())) {
+        if (!(await tiltSwitch.ask())) {
           $('tiltMsg').textContent = "Tilt isn't allowed on this phone. Using the slider.";
           return pick('slider');
         }
@@ -351,7 +352,7 @@
         if (!id) { id = Math.random().toString(36).slice(2, 10); localStorage.setItem('phoneId', id); }
         send({ type: 'hello', name, id });
         clearInterval(heartbeat);
-        heartbeat = setInterval(() => send({ type: 'tilt', ok: tiltOk }), 2000); // heartbeat so the TV knows we're here, and whether tilt is on (The Hole won't start without it)
+        heartbeat = setInterval(() => send({ type: 'tilt', ok: tiltOkNow() }), 2000); // heartbeat so the TV knows we're here, and whether tilt is on (The Hole won't start without it)
         keepAwake();
       } catch (err) {
         if (err.type === 'peer-unavailable') $('msg').textContent = 'No TV room with that code. Check the code on the TV.';
@@ -410,47 +411,32 @@
 
     $('recenter').onclick = () => tilt && tilt.recenter();
 
-    // The Hole: steering. tiltOk is true once tilt is allowed (iPhones need the "Turn on tilt" tap).
-    let steer = null, tiltOk = typeof DeviceOrientationEvent !== 'undefined' &&
-      typeof DeviceOrientationEvent.requestPermission !== 'function' && matchMedia('(pointer: coarse)').matches;
-    // If the phone actually reports tilt readings (and doesn't need the iPhone permission tap), tilt is on.
-    // Don't rely only on "is this a touch screen?", which some Androids answer wrongly.
-    addEventListener('deviceorientation', function seen(e) {
-      if (e.beta == null || e.gamma == null) return;
-      removeEventListener('deviceorientation', seen);
-      if (typeof DeviceOrientationEvent.requestPermission === 'function') return;   // iPhone: still needs the tap
-      tiltOk = true; showTiltOn();
-      if (game === 'hole' && $('holePad').style.display === 'flex' && !steer) {
+    // The Hole: steering. Whether tilt is on lives in the shared tilt switch (one place for every game).
+    let steer = null;
+    const tiltOkNow = () => tiltSwitch.ok;
+    // When tilt turns on (Android: by itself; iPhone: after a tap), tell the TV and start steering if playing.
+    tiltSwitch.onChange((ok) => {
+      showTiltOn();
+      if (ok && game === 'hole' && screen === 'pad' && !steer) {
         steer = startTiltSteer(sendSteer);
-        $('holeHint').textContent = 'Hold sideways and steer like a wheel. Right = clockwise. Hold steady, then tap Re-center.';
+        $('holeHint').textContent = 'Tilt is on. Hold sideways and steer like a wheel. Right = clockwise. Tap to fire.';
       }
     });
-    // The Hole's screen is LOCKED sideways, the standard way: phone turned a quarter turn left, so its
-    // top is on your left and its right long side is on top (Greg, Dec 19). It never flips, so tilt is always
-    // the same direction. With rotation lock on the page stays portrait, so we turn the content ourselves.
-    function lockSideways() {
-      const pad = $('holePad');
-      pad.style.cssText = pad.style.cssText.replace(/width:[^;]*;|height:[^;]*;|top:[^;]*;|left:[^;]*;|transform:[^;]*;|inset:[^;]*;/g, '');
-      if (innerHeight <= innerWidth) return;   // the browser already shows it sideways
-      Object.assign(pad.style, { inset: 'auto', width: innerHeight + 'px', height: innerWidth + 'px',
-        top: (innerHeight - innerWidth) / 2 + 'px', left: (innerWidth - innerHeight) / 2 + 'px', transform: 'rotate(90deg)' });
-    }
-    lockSideways();
-    addEventListener('resize', lockSideways);
+    // The Hole's screen is LOCKED sideways (Greg, Dec 19); the shared helper does the turning.
+    lockSideways($('holePad'));
     function sendSteer(v) {
       // Show it on the phone: the bar grows right or left from the middle.
       $('steerWords').textContent = v > 0.05 ? 'Clockwise ↻' : v < -0.05 ? '↺ Counter-clockwise' : 'Hold level to stop';
       if (send) send({ type: 'steer', v });
     }
     function showTiltOn() {
-      if (send) send({ type: 'tilt', ok: tiltOk });   // tell the TV right away
-      $('tiltOn').textContent = tiltOk ? '✅ Tilt is on' : '📱 Turn on tilt';
-      $('tiltOn').classList.toggle('chosen', tiltOk);
+      if (send) send({ type: 'tilt', ok: tiltOkNow() });   // tell the TV right away
+      $('tiltOn').textContent = tiltOkNow() ? '✅ Tilt is on' : '📱 Turn on tilt';
+      $('tiltOn').classList.toggle('chosen', tiltOkNow());
     }
     $('tiltOn').onclick = async () => {
       $('tiltMsg').textContent = '';
-      tiltOk = await askTiltPermission();
-      if (!tiltOk) $('tiltMsg').textContent = "Tilt isn't allowed on this phone. You can hold the left or right half of the screen instead.";
+      if (!(await tiltSwitch.ask())) $('tiltMsg').textContent = "Tilt isn't allowed on this phone. You can hold the left or right half of the screen instead.";
       showTiltOn();
     };
     showTiltOn();
@@ -460,41 +446,30 @@
     document.querySelectorAll('#pSpeedOpts button').forEach((b) => b.onclick = () => send({ type: 'settings', playerSpeed: b.dataset.v }));
     document.querySelectorAll('#cSpeedOpts button').forEach((b) => b.onclick = () => send({ type: 'settings', critterSpeed: b.dataset.v }));
     $('holeRecenter').onclick = () => steer && steer.recenter();
-    // Tap anywhere to fire. Without tilt: hold the right third (clockwise) or left third; the middle fires.
-    $('holePad').addEventListener('pointerdown', (e) => {
-      if (e.target.id === 'holeRecenter') return;
-      e.preventDefault();
-      // First tap goes full screen, hiding the phone's own bars (Android; iPhones ignore it).
-      // Android: also ask the browser to hold the standard sideways view (only works in full screen).
-      setTimeout(() => { try { screen.orientation.lock('landscape-primary').catch(() => {}); } catch (e) {} }, 500);
-      if (document.documentElement.requestFullscreen && !document.fullscreenElement)
-        document.documentElement.requestFullscreen().catch(() => {});
-      // Ignore taps near the edges: that's where phones' own swipe gestures (other apps, notifications) start.
-      const fx = e.clientX / innerWidth, fy = e.clientY / innerHeight;
-      if (fx < 0.1 || fx > 0.9 || fy < 0.1 || fy > 0.9) return;
-      // Phones steer by tilt only (Greg). If tilt isn't on yet, this tap asks for it (iPhone needs a tap to ask).
-      if (!tiltOk && e.pointerType !== 'mouse') {
-        askTiltPermission().then((ok) => {
-          if (!ok) { $('holeHint').textContent = "Tilt is blocked. In Settings > Safari, allow Motion & Orientation Access."; return; }
-          tiltOk = true; showTiltOn();
-          if (!steer) steer = startTiltSteer(sendSteer);
-          $('holeHint').textContent = 'Tilt is on. Hold sideways and steer like a wheel. Tap to fire.';
-        });
-      }
-      // Laptop test window only (a mouse, no tilt): hold the right third (clockwise) or left third.
-      const third = e.clientX / innerWidth;
-      if (!tiltOk && e.pointerType === 'mouse' && third > 2 / 3) return sendSteer(1);
-      if (!tiltOk && e.pointerType === 'mouse' && third < 1 / 3) return sendSteer(-1);
-      if (send) send({ type: 'fire' });
+    // Tap anywhere to fire (shared tap-to-fire: edge taps ignored, first tap goes full screen).
+    startTapToFire($('holePad'), {
+      landscape: true,
+      skip: (e) => e.target.id === 'holeRecenter',
+      onTap(e) {
+        // Phones steer by tilt only (Greg). If tilt isn't on yet, this tap asks for it (iPhone needs a tap to ask).
+        if (!tiltOkNow() && e.pointerType !== 'mouse') {
+          tiltSwitch.ask().then((ok) => {
+            if (!ok) $('holeHint').textContent = 'Tilt is blocked. In Settings > Safari, allow Motion & Orientation Access.';
+          });
+        }
+        // Laptop test window only (a mouse, no tilt): hold the right third (clockwise) or left third.
+        const third = e.clientX / innerWidth;
+        if (!tiltOkNow() && e.pointerType === 'mouse' && third > 2 / 3) { sendSteer(1); return false; }
+        if (!tiltOkNow() && e.pointerType === 'mouse' && third < 1 / 3) { sendSteer(-1); return false; }
+      },
+      onFire: () => send && send({ type: 'fire' }),
     });
-    $('holePad').oncontextmenu = (e) => e.preventDefault();
-    for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) $('holePad').addEventListener(ev, () => { if (!tiltOk) sendSteer(0); });
+    for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) $('holePad').addEventListener(ev, () => { if (!tiltOkNow()) sendSteer(0); });
     $('pad').addEventListener('pointerdown', slide);
     $('pad').addEventListener('pointermove', slide);
 
     // Show the saved choice. iPhones forget tilt permission between visits, so start them on the slider.
-    if (control === 'tilt' && typeof DeviceOrientationEvent !== 'undefined' &&
-        typeof DeviceOrientationEvent.requestPermission === 'function') control = 'slider';
+    if (control === 'tilt' && tiltSwitch.needsTap) control = 'slider';
     pick(control);
     pickHop(hopControl);
     setGame('');
