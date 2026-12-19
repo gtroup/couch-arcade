@@ -4,18 +4,19 @@ const SPEED = ['slow', 'normal', 'fast'];
 export default {
   id: 'hole', name: 'The Hole',
   // mode: 'team' or 'versus'; holeSeconds: versus round; shots on screen; player and critter speed (Greg, Dec 19).
-  defaults: { mode: 'team', holeSeconds: 120, shots: 3, playerSpeed: 'normal', critterSpeed: 'normal', startWave: 1 },
+  defaults: { mode: 'team', holeSeconds: 120, shots: 3, playerSpeed: 'normal', critterSpeed: 'normal', startWave: 1, aim: 'on' },
   accept(d, s) {
     if (['team', 'versus'].includes(d.mode)) s.mode = d.mode;
     if ([60, 120, 180].includes(d.holeSeconds)) s.holeSeconds = d.holeSeconds;
     if ([1, 2, 3].includes(d.shots)) s.shots = d.shots;
     if (SPEED.includes(d.playerSpeed)) s.playerSpeed = d.playerSpeed;
     if (SPEED.includes(d.critterSpeed)) s.critterSpeed = d.critterSpeed;
+    if (['on', 'off'].includes(d.aim)) s.aim = d.aim;   // crosshair aiming by fore-aft tilt (Greg, Dec 19)
     if (Number.isInteger(d.startWave) && d.startWave >= 1 && d.startWave <= 8) s.startWave = d.startWave;   // Greg, Dec 19
   },
   describe: (s) => (s.mode === 'versus'
     ? `The Hole · Everyone for themselves · ${s.holeSeconds / 60}-minute round` : 'The Hole · Team')
-    + ` · ${s.shots} shot${s.shots > 1 ? 's' : ''} · players ${s.playerSpeed} · critters ${s.critterSpeed}` + (s.startWave > 1 ? ` · starts on wave ${s.startWave}` : ''),
+    + ` · ${s.shots} shot${s.shots > 1 ? 's' : ''} · players ${s.playerSpeed} · critters ${s.critterSpeed} · aiming ${s.aim}` + (s.startWave > 1 ? ` · starts on wave ${s.startWave}` : ''),
   needsTilt: true,   // Start waits until every phone has tilt on (Greg, Dec 19)
   create(players, settings, end, { sounds, buzz }) {
     return createHole(players, {

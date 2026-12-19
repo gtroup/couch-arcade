@@ -88,6 +88,7 @@ export function createHole(players, { onEvent = () => {}, onGameOver = () => {},
   // Something hit cannon c (alien spit, a critter, or shooter's shot). Team: freeze 2s. Versus: lose a life.
   // Which way a cannon fires: at the hole, turned by its aim. Positive aim leans the shot the way
   // clockwise steering would carry you along the border (Greg: same direction as steering right).
+  const aimOn = settings.aim !== 'off';   // lobby option: Aiming On (tip to aim) or Off (always straight at the hole)
   function aimDir(c) { const [x, y] = borderPoint(c.s); return Math.atan2(A / 2 - y, A / 2 - x) - c.aim * AIM_MAX; }
 
   function hitCannon(c, shooter = null) {
@@ -126,7 +127,7 @@ export function createHole(players, { onEvent = () => {}, onGameOver = () => {},
       const c = cannons.find((c) => c.player === p);
       if (c && data.type === 'steer') {
         c.steer = Math.max(-1, Math.min(1, Number(data.v) || 0));
-        c.aim = Math.max(-1, Math.min(1, Number(data.aim) || 0));   // top edge away = aim clockwise
+        c.aim = aimOn ? Math.max(-1, Math.min(1, Number(data.aim) || 0)) : 0;   // top edge away = aim clockwise
       }
       // Fire: up to MAX_SHOTS on screen per player, aimed straight at the hole.
       if (c && data.type === 'fire' && c.shots.length < maxShots && !c.frozen && !c.out && !over) {
@@ -289,12 +290,10 @@ export function createHole(players, { onEvent = () => {}, onGameOver = () => {},
         ctx.fillStyle = ctx.shadowColor = col; ctx.shadowBlur = 25;
         ctx.beginPath(); ctx.moveTo(40, 0); ctx.lineTo(-22, -28); ctx.lineTo(-22, 28); ctx.closePath(); ctx.fill();
         ctx.restore();
-        // Aim: a faint line and a crosshair where the next shot will go (Greg, Dec 19).
-        if (!c.out) {
+        // Aim: a crosshair where the next shot will go, only when Aiming is on (Greg, Dec 19).
+        if (aimOn && !c.out) {
           const dir = aimDir(c), cx = x + Math.cos(dir) * 260, cy = y + Math.sin(dir) * 260;
-          ctx.strokeStyle = ctx.shadowColor = c.player.color; ctx.shadowBlur = 10; ctx.lineWidth = 3;
-          ctx.globalAlpha = 0.35; ctx.beginPath(); ctx.moveTo(x + Math.cos(dir) * 50, y + Math.sin(dir) * 50); ctx.lineTo(cx, cy); ctx.stroke();
-          ctx.globalAlpha = 1; ctx.lineWidth = 4;
+          ctx.strokeStyle = ctx.shadowColor = c.player.color; ctx.shadowBlur = 10; ctx.lineWidth = 4;
           ctx.beginPath(); ctx.arc(cx, cy, 16, 0, Math.PI * 2);
           ctx.moveTo(cx - 26, cy); ctx.lineTo(cx - 8, cy); ctx.moveTo(cx + 8, cy); ctx.lineTo(cx + 26, cy);
           ctx.moveTo(cx, cy - 26); ctx.lineTo(cx, cy - 8); ctx.moveTo(cx, cy + 8); ctx.lineTo(cx, cy + 26); ctx.stroke();

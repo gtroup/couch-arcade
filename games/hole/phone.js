@@ -33,6 +33,8 @@ export default {
       <div class="opts" data-key="playerSpeed"><button data-v="slow">Slow</button><button data-v="normal">Normal</button><button data-v="fast">Fast</button></div>
       <p class="pickLabel">Critter speed</p>
       <div class="opts" data-key="critterSpeed"><button data-v="slow">Slow</button><button data-v="normal">Normal</button><button data-v="fast">Fast</button></div>
+      <p class="pickLabel">Aiming (tip phone toward/away to aim, crosshair on TV)</p>
+      <div class="opts" data-key="aim"><button data-v="on">On</button><button data-v="off">Off</button></div>
       <p class="pickLabel">Starting wave</p>
       <!-- One box with up/down arrows (Greg, Dec 19): start further along for a harder game. -->
       <div class="waveStep"><button class="waveDown">▼</button><span class="waveNum">1</span><button class="waveUp">▲</button></div>
