@@ -69,7 +69,7 @@
     #holePad { display: none; position: absolute; inset: 0; touch-action: none; -webkit-touch-callout: none; -webkit-user-select: none; border: 3px solid #0ff;
                box-shadow: inset 0 0 40px #0ff; flex-direction: column; align-items: center; justify-content: center; }
     #holeHint { position: absolute; top: 2vh; width: 90%; text-align: center; font-size: 1.2rem; opacity: 0.8; }
-    /* Clock dial: the hand points where your cannon is on the TV's square; one lap = one turn (Greg, Dec 19). */
+    /* Clock dial: the hand points where your cannon is on the TV's square; one lap = two turns, red hand (Greg, Dec 19). */
     #dial { width: 42vmin; height: 42vmin; pointer-events: none; }
     #steerWords { margin-top: 1vh; font-size: 1.2rem; }
     #holeRecenter { position: absolute; bottom: 3vh; left: 15%; width: 70%; font-size: 1.2rem;
@@ -166,7 +166,7 @@
   <div id="holePad"><div id="holeHint">Hold sideways, steer like a wheel. Tap anywhere to fire.</div>
     <svg id="dial" viewBox="-50 -50 100 100"><circle r="46" fill="none" stroke="currentColor" stroke-width="3"/>
       <g fill="currentColor"><circle cx="0" cy="-40" r="2.5"/><circle cx="40" cy="0" r="2.5"/><circle cx="0" cy="40" r="2.5"/><circle cx="-40" cy="0" r="2.5"/></g>
-      <line id="hand" x1="0" y1="0" x2="36" y2="0" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
+      <line id="hand" x1="0" y1="0" x2="36" y2="0" stroke="#ff2a2a" stroke-width="6" stroke-linecap="round"/>
       <circle r="5" fill="currentColor"/></svg>
     <div id="steerWords">Hold level to stop</div>
     <div id="fireZone">TAP HERE TO FIRE</div>
@@ -287,7 +287,7 @@
         return;
       }
       if (m.type === 'newgame') { over = false; show('pad'); return; }
-      if (m.type === 'pos') { $('hand').setAttribute('transform', `rotate(${m.deg})`); return; }   // The Hole clock dial
+      if (m.type === 'pos') { $('hand').setAttribute('transform', `rotate(${m.deg * 2})`); return; }   // The Hole clock dial: hand turns twice per lap (Greg, Dec 19)
       if (m.type === 'buzz') { if (navigator.vibrate) navigator.vibrate(m.ms); return; } // Android only; iPhones ignore it
       if (m.type === 'settings') {
         // If the game changed while the play screen is up (e.g. this phone rejoined mid-game and
