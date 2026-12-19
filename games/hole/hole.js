@@ -64,7 +64,8 @@ export function createHole(players, { onEvent = () => {}, onGameOver = () => {},
   let rage = 1;   // critter speed multiplier; grows each time a player is hit   // out of lives and waiting to come back
   let spin = 0;   // the hole's swirl, just for looks
   const aliens = [], sparks = [], globs = [];   // globs: alien spit
-  let spawnIn = 1, health = MAX_HEALTH, wave = 1, toSpawn = FIRST_WAVE, banner = 2, score = 0, over = false, hurt = 0, shake = 0;   // shake: screen shake time left (H5)
+  let spawnIn = 1, health = MAX_HEALTH, wave = [1, 2, 3, 4, 5, 6, 7, 8].includes(settings.startWave) ? settings.startWave : 1,   // starting wave picked in the lobby (Greg, Dec 19)
+      toSpawn = FIRST_WAVE + WAVE_GROWTH * (wave - 1), banner = 2, score = 0, over = false, hurt = 0, shake = 0;   // shake: screen shake time left (H5)
   function burst(x, y, color, count) {
     for (let k = 0; k < count; k++) {
       const a = Math.random() * Math.PI * 2, v = 100 + Math.random() * 300;

@@ -150,7 +150,7 @@ Difficulty: **easy-medium.**
   ✅ Check: 2 phones play until the health bar runs out; Play again works.
 - **H4. Everyone for themselves** ✔ DONE (Dec 19, 2026): first player picks the mode and a 1, 2 (default) or 3-minute round; 10 points per alien, 25 bonus for hitting a player; 3 lives (spit, critters and other players each cost 1); out of lives = back in 3 seconds with full lives and points kept; aliens that reach the border just vanish; top score wins. Also new sounds and stronger buzzes (Greg, Dec 19).
   ✅ Check: a full round ends on time with the right winner on TV and phones.
-- **H5. Polish:** neon look for the hole and aliens, sounds, Android buzz, lobby settings.
+- **H5. Polish:** neon look for the hole and aliens, sounds, Android buzz, lobby settings. ✅ DONE 2026-12-19 (critter kinds, starfield, pulsing hole, shake; starting-wave picker 1-8 replaces Easy/Normal/Hard).
   ✅ Check: it looks and feels like an arcade game on the TV.
 
 ### Later: Game #4, Sharpshooter (working title), concept only
