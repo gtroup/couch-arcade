@@ -273,6 +273,7 @@
     // Phones pause pages when the screen locks or you switch apps. When we come back,
     // quietly rejoin with the same name so the player gets their slot back.
     document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden' && send) { try { send({ type: 'away' }); } catch (e) {} }   // pauses the game
       if (document.visibilityState === 'visible' && send) join();
     });
     let isLeader = false, over = false, horiz = false; // horiz: paddle on bottom/top wall
@@ -355,6 +356,8 @@
       }
     }
     $('go').onclick = join;
+    // Opened from the QR code with a name already saved (e.g. the page reloaded after leaving it): rejoin by itself.
+    if (fromQr && $('name').value.trim()) join();
     $('startBtn').onclick = () => send({ type: 'start' });
 
     $('againBtn').onclick = () => send({ type: 'again' });

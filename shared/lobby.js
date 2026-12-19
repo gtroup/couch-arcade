@@ -83,6 +83,9 @@ export function createLobby({ onReady, onChange, onStart, onInput, canStart = ()
       if (!p) return;
       p.lastSeen = Date.now();
       if (data.type === 'ping') return;
+      // The phone left the page (switched apps, screen locked): mark them gone right away, so the game
+      // can pause. They get their slot back when they rejoin with the same name.
+      if (data.type === 'away') return drop(p);
       if (data.type === 'start') { if (p === leader()) start(); return; }
       onInput(p, data); // game inputs, and lobby extras like settings (the TV page decides)
     },
