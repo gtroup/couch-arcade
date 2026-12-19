@@ -1,7 +1,9 @@
 // The Hole's setup for the TV page: name, lobby settings, sounds and buzzes (audit, Dec 19).
 import { createHole } from './hole.js';
 const SPEED = ['slow', 'normal', 'fast'];
+import howto from './howto.js';   // the TV's How to play demo (Greg, Dec 19)
 export default {
+  howto,
   id: 'hole', name: 'The Hole',
   // mode: 'team' or 'versus'; holeSeconds: versus round; shots on screen; player and critter speed (Greg, Dec 19).
   defaults: { mode: 'team', holeSeconds: 120, shots: 3, playerSpeed: 'normal', critterSpeed: 'normal', startWave: 1, aim: 'on' },

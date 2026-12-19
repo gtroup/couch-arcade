@@ -9,10 +9,10 @@
   <!-- Always load the newest game files: each visit asks for fresh copies, so a normal refresh shows updates. -->
   <script>
     (function () {
-      const files = ['shared/connection.js', 'shared/controls.js', 'shared/lobby.js', 'shared/sound.js',
-                     'games/index.js', 'games/phones.js', 'games/pong/pong.js', 'games/pong/meta.js', 'games/pong/phone.js',
-                     'games/lanedash/lanedash.js', 'games/lanedash/meta.js', 'games/lanedash/phone.js',
-                     'games/hole/hole.js', 'games/hole/meta.js', 'games/hole/phone.js'];   // add new game files here
+      const files = ['shared/connection.js', 'shared/controls.js', 'shared/lobby.js', 'shared/sound.js', 'shared/howto.js',
+                     'games/index.js', 'games/phones.js', 'games/pong/pong.js', 'games/pong/meta.js', 'games/pong/phone.js', 'games/pong/howto.js',
+                     'games/lanedash/lanedash.js', 'games/lanedash/meta.js', 'games/lanedash/phone.js', 'games/lanedash/howto.js',
+                     'games/hole/hole.js', 'games/hole/meta.js', 'games/hole/phone.js', 'games/hole/howto.js'];   // add new game files here
       const v = Date.now(), imports = {};
       for (const f of files) imports['./' + f] = './' + f + '?v=' + v;
       const map = document.createElement('script');
@@ -68,6 +68,7 @@
     import { createLobby, SLOTS } from './shared/lobby.js';
     import { GAMES } from './games/index.js';   // every game's setup (name, settings, sounds) lives with the game
     import { sounds, unlockSound, soundOn } from './shared/sound.js';
+    import { drawHowto } from './shared/howto.js';
 
     // Game settings, chosen on the first player's phone in the lobby. Each game brings its own
     // settings and defaults (games/<name>/meta.js). game: which game, '' = not picked yet.
@@ -98,7 +99,7 @@
       if ([...here].some((n) => !wasHere.has(n))) sounds.teleport();
       wasHere = here;
       if (!started) game = null;
-      document.getElementById('lobby').style.display = started ? 'none' : 'flex';
+      document.getElementById('lobby').style.display = started || howtoOn ? 'none' : 'flex';   // hidden while a How to play demo shows
       document.getElementById('corner').style.display = started ? 'block' : 'none';
       document.getElementById('slots').innerHTML = SLOTS.map((s, i) => {
         const p = list[i];
@@ -117,7 +118,14 @@
 
     // Start (or restart) the chosen game. The game's own setup file says how to make it,
     // which sounds and buzzes go with what, and what to show at the end.
+    let howtoOn = false, howtoT = 0;
+    function showHowto(on) {
+      howtoOn = on; howtoT = 0;
+      document.getElementById('lobby').style.display = on ? 'none' : 'flex';
+      lobby.broadcast({ type: 'howto', on });
+    }
     function newGame() {
+      if (howtoOn) showHowto(false);
       menuPausedBy = null;   // a new game never starts paused
       gameOver = false;
       game = current().create(players, settings,
@@ -158,6 +166,12 @@
           if (data.action === 'pause') { menuPausedBy = p.name; lobby.broadcast({ type: 'paused', on: true }); }
           if (data.action === 'resume') { menuPausedBy = null; lobby.broadcast({ type: 'paused', on: false }); }
           if (data.action === 'end' && lobby.isLeader(p)) { menuPausedBy = null; lobby.broadcast({ type: 'paused', on: false }); lobby.backToLobby(); }
+          return;
+        }
+        // How to play demo (Greg, Dec 19): any player can open it from the lobby; "Got it" closes it.
+        if (data.type === 'howto') {
+          if (started || !current() || !current().howto) return;
+          showHowto(!!data.on);
           return;
         }
         if (data.type === 'again') { if (gameOver && lobby.isLeader(p)) newGame(); return; }
@@ -203,6 +217,7 @@
       const waited = pausedAt === null ? 0 : (now - pausedAt) / 1000;
       const missing = !allAway || skipWait || waited > WAIT_SECS ? [] : away;
       if (!allAway) skipWait = false;
+      if (howtoOn && !started && current() && current().howto) { howtoT += dt; drawHowto(ctx, canvas.width, canvas.height, current().howto, howtoT); }
       if (game) {
         if (!missing.length && !menuPausedBy) game.update(dt);
         game.draw(ctx, canvas.width, canvas.height);
