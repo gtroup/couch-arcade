@@ -184,14 +184,23 @@
       // Pause while any player in the game has left (e.g. touched outside the game on their phone),
       // and carry on where we left off when they come back (Greg, Dec 19).
       // After 30 seconds (or Enter) the game goes on without them; they can still rejoin later (audit, Dec 19).
-      const away = started && !gameOver ? players.filter((p) => p && !p.connected) : [];
-      if (!away.length) pausedAt = null; else if (pausedAt === null) pausedAt = now;
+      // With 2+ players, one leaving doesn't pause: the game keeps going and they can rejoin any time.
+      // It pauses only when nobody is left, e.g. a 1-player game (Greg, Dec 19).
+      const inGame = players.filter(Boolean);
+      const away = started && !gameOver ? inGame.filter((p) => !p.connected) : [];
+      const allAway = away.length > 0 && away.length === inGame.length;
+      if (!allAway) pausedAt = null; else if (pausedAt === null) pausedAt = now;
       const waited = pausedAt === null ? 0 : (now - pausedAt) / 1000;
-      const missing = skipWait || waited > WAIT_SECS ? [] : away;
-      if (!away.length) skipWait = false;
+      const missing = !allAway || skipWait || waited > WAIT_SECS ? [] : away;
+      if (!allAway) skipWait = false;
       if (game) {
         if (!missing.length) game.update(dt);
         game.draw(ctx, canvas.width, canvas.height);
+        if (away.length && !missing.length) {   // small note: who's gone, and that they can rejoin
+          ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.shadowBlur = 0;
+          ctx.font = `${Math.round(canvas.height * 0.03)}px system-ui`; ctx.fillStyle = '#aaa';
+          ctx.fillText(`${away.map((p) => p.name).join(' & ')} left · they can rejoin from their phone`, canvas.width / 2, canvas.height * 0.99);
+        }
         if (missing.length) {
           ctx.fillStyle = 'rgba(5, 1, 15, 0.7)'; ctx.fillRect(0, 0, canvas.width, canvas.height);
           ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.shadowBlur = 30;
