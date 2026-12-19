@@ -119,9 +119,10 @@ Difficulty: **easy-medium.**
 - **Team mode friendly fire:** a hit from a teammate freezes you for 2 seconds. No life is lost.
 - **Everyone for themselves friendly fire:** hitting another player costs them a life and earns you bonus points.
 
-**Still open:**
-- Team mode: what happens to a player who is out of lives (watch until the next wave, or out for good)?
-- Everyone for themselves: when does the game end (when the aliens win, a set number of waves, or a time limit)? Does a rejoining player lose points?
+**Decided (Dec 19, 2026):**
+- **Team mode, out of lives:** that player is out for good for the rest of the game.
+- **Everyone for themselves ends on a time limit.** Top score when time runs out wins.
+- **Rejoining in Everyone for themselves costs no points.**
 
 ### Later: Game #4, Sharpshooter (working title), concept only
 Difficulty: **medium-hard.**

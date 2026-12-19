@@ -8,6 +8,11 @@ Newest at the top. One entry per meaningful choice: what was decided, and why.
 
 
 
+
+## 2026-12-19: Bounce Invaders open rules settled
+- **Team mode: out of lives means out for good.** It keeps the stakes high and the rule simple.
+- **Everyone for themselves ends on a time limit,** like Lane Dash, so a round has a known length.
+- **Rejoining costs no points.** Losing your lives is penalty enough.
 ## 2026-12-16: Lane Dash polish (L4)
 - **Difficulty setting:** Easy (blocks 25% slower), Normal, Hard (30% faster). The first player picks it in the lobby.
 - **Green ride blocks:** about 1 in 4 blocks, at random. Standing on one carries you safely. If it carries you to the screen edge, that counts as a hit and you go back to START (Greg changed this Dec 16; first version dropped you off safely).
