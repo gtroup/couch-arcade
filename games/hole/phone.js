@@ -13,7 +13,11 @@ export default {
     #pad-hole .fireZone { position: absolute; inset: 14% 14%; border: 3px dashed currentColor; border-radius: 2rem; opacity: 0.5;
                 display: flex; align-items: flex-start; justify-content: center; padding-top: 0.6rem; box-sizing: border-box;
                 font-size: 1.6rem; font-weight: bold; pointer-events: none; }
-    #pad-hole .recenter { display: block; }`,
+    #pad-hole .recenter { display: block; }
+    .waveStep { display: flex; align-items: center; justify-content: center; gap: 4vw; margin-top: 0.3rem;
+                border: 2px solid #f0f; border-radius: 1rem; padding: 0.3rem; }
+    .waveStep button { font-size: 1.6rem; padding: 0.2em 0.9em; background: #111; color: #fff; }
+    .waveStep .waveNum { font-size: 2rem; font-weight: bold; min-width: 2ch; text-align: center; }`,
   // The Hole: tilt only. iPhones must allow tilt with a tap, so ask here in the lobby.
   lobbyHtml: `
     <p class="pickLabel">Turn your phone sideways and steer it like a wheel to ride the border. Tap anywhere to fire.</p>
@@ -29,6 +33,9 @@ export default {
       <div class="opts" data-key="playerSpeed"><button data-v="slow">Slow</button><button data-v="normal">Normal</button><button data-v="fast">Fast</button></div>
       <p class="pickLabel">Critter speed</p>
       <div class="opts" data-key="critterSpeed"><button data-v="slow">Slow</button><button data-v="normal">Normal</button><button data-v="fast">Fast</button></div>
+      <p class="pickLabel">Starting wave</p>
+      <!-- One box with up/down arrows (Greg, Dec 19): start further along for a harder game. -->
+      <div class="waveStep"><button class="waveDown">▼</button><span class="waveNum">1</span><button class="waveUp">▲</button></div>
     </div>`,
   padHtml: `<div class="hint"></div>
     <svg class="dial" viewBox="-50 -50 100 100"><circle r="46" fill="none" stroke="currentColor" stroke-width="3"/>
@@ -56,6 +63,10 @@ export default {
       showTiltOn();
       if (ok && playing && !steer) { steer = startTiltSteer(sendSteer); q('.hint').textContent = STEER_HINT; }
     });
+    // Starting wave: up/down arrows, 1 to 8. The TV keeps the real value and sends it back to everyone.
+    let wave = 1;
+    q('.waveUp').onclick = () => ui.send({ type: 'settings', startWave: Math.min(8, wave + 1) });
+    q('.waveDown').onclick = () => ui.send({ type: 'settings', startWave: Math.max(1, wave - 1) });
     q('.tiltOn').onclick = async () => {
       ui.say('');
       if (!(await tiltSwitch.ask())) ui.say("Tilt isn't allowed on this phone. In Settings > Safari, allow Motion & Orientation Access.");
@@ -86,7 +97,10 @@ export default {
     showTiltOn();
     return {
       summary: (m) => m.mode === 'versus' ? `Everyone for themselves · ${m.holeSeconds / 60}-minute round` : 'Team game',
-      settings(m) { q('.timeBox').style.display = m.mode === 'versus' ? 'block' : 'none'; },
+      settings(m) {
+        q('.timeBox').style.display = m.mode === 'versus' ? 'block' : 'none';
+        wave = m.startWave || 1; q('.waveNum').textContent = wave;
+      },
       // Messages only The Hole uses. Return true if handled.
       message(m) {
         // Clock dial: the hand turns twice per lap (Greg, Dec 19).
