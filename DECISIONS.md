@@ -232,3 +232,6 @@ Greg's idea: tipping the phone's top edge away from or toward you aims your shot
 
 ## 2026-12-19: The Hole, aiming is a lobby option; no aim line
 Greg: aiming is now an On/Off choice on the setup screen (default On). Off = no tilt aiming, shots go straight at the hole like before, and no crosshair. The faint line from the cannon to the crosshair is gone.
+
+## 2026-12-19: Keep playing when a player drops (2+ players)
+Greg: with more than one player, if someone drops the game keeps going without them, and they can rejoin from their phone. A small note at the bottom of the TV says who left. The game still pauses (with the 30-second wait) when everyone is gone, such as a one-player game. Applies to all games.
