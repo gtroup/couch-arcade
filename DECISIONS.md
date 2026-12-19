@@ -188,3 +188,14 @@ Greg asked for the phone's clock hand to spin at 2x the player's speed and be re
 
 ## 2026-12-19: The Hole, friendly fire costs Team points
 Greg asked that in Team mode, a player shooting another player costs points. It now takes 10 points off the team score (never below 0), as well as freezing the player. Critter hits in Team mode still only freeze.
+
+## 2026-12-19: Code audit, all fixes approved
+Greg asked for an audit of reusable pieces and problems, then approved every item ("all of them, in whatever order makes sense"). Order chosen: quick connection and lobby fixes first, then shared controls (tilt permission, tap-to-fire, sideways screen), then a cleanup so each game owns its own phone screen, settings and sounds, then basic automated checks.
+
+## 2026-12-19: Audit batch 1, connection and lobby fixes
+- Reloading the TV keeps the same room code (remembered for that browser tab), so phones rejoin by themselves.
+- Each phone closes its old connection before rejoining (before, they piled up).
+- Each phone keeps a hidden ID; the TV recognizes returning phones by it, not by name. Two players with the same name are numbered, "Sam" and "Sam 2" (recommended choice; Greg can switch to "pick another name").
+- The pause screen waits 30 seconds for a missing player, then the game goes on without them. Enter skips the wait. They can still rejoin. A missing Hole player's cannon stops moving.
+- Names can't contain < > & " (they could garble the TV page).
+- The TV only resizes its drawing area when the window changes size.

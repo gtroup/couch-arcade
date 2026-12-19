@@ -35,17 +35,24 @@ export function createLobby({ onReady, onChange, onStart, onInput, canStart = ()
     onChange(players, started);
   }
 
-  function hello(conn, name) {
-    name = String(name || 'Player').trim().slice(0, 12) || 'Player';
-    // Rejoin: a player with the same name gets their old slot back. This also covers a phone
-    // that reconnects before the TV noticed it was gone (the old connection is replaced).
-    let i = players.findIndex((p) => p && p.name.toLowerCase() === name.toLowerCase());
+  // id: a hidden ID each phone keeps, so the TV knows a returning phone even if two players share a name.
+  function hello(conn, name, id) {
+    // Strip < > & " so a name can't garble the TV's page (audit, Dec 19).
+    name = String(name || 'Player').replace(/[<>&"]/g, '').trim().slice(0, 12) || 'Player';
+    // Rejoin: the same phone gets its old slot back. This also covers a phone that reconnects
+    // before the TV noticed it was gone (the old connection is replaced).
+    // Phones without an ID (an old cached page) fall back to matching by name.
+    let i = id ? players.findIndex((p) => p && p.id === id)
+               : players.findIndex((p) => p && !p.id && p.name.toLowerCase() === name.toLowerCase());
     if (i === -1) {
+      // Same name as someone else: number it, "Sam 2" (Greg's choice, Dec 19).
+      const taken = (n) => players.some((p) => p && p.name.toLowerCase() === n.toLowerCase());
+      if (taken(name)) { let k = 2; while (taken(name.slice(0, 10) + ' ' + k)) k++; name = name.slice(0, 10) + ' ' + k; }
       // New players can only join before the game starts (decided Dec 12).
       if (started) return conn.send({ type: 'refused', reason: 'The game has already started. Wait for the next one.' });
       i = players.findIndex((p) => p === null);
       if (i === -1) return conn.send({ type: 'refused', reason: 'The game is full (4 players).' });
-      players[i] = { slot: i, name, ...SLOTS[i], joinedAt: Date.now() };
+      players[i] = { slot: i, name, id, ...SLOTS[i], joinedAt: Date.now() };
     }
     Object.assign(players[i], { conn, connected: true, lastSeen: Date.now() });
     update();
@@ -78,7 +85,7 @@ export function createLobby({ onReady, onChange, onStart, onInput, canStart = ()
     onReady,
     onLeave: (conn) => drop(find(conn)), // find() only matches the player's current connection
     onMessage(conn, data) {
-      if (data.type === 'hello') return hello(conn, data.name);
+      if (data.type === 'hello') return hello(conn, data.name, data.id);
       const p = find(conn);
       if (!p) return;
       p.lastSeen = Date.now();
