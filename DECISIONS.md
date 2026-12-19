@@ -250,3 +250,6 @@ Greg: the crosshair can now swing up to 70° either side of straight at the hole
 
 ## 2026-12-19: How to play demos
 Greg asked for an instructions demo for each game that only plays when a player asks. Once a game is picked, every phone's lobby shows "❓ How to play". Tapping it shows a looping demo on the TV: a cartoon phone doing the controls next to a mini game, plus the game's rules. "✓ Got it" closes it; pressing Start also closes it. Each game keeps its demo in games/<name>/howto.js; the drawing helpers are in shared/howto.js.
+
+## 2026-12-19: How to play steps through each rule
+Greg: the demo now highlights one rule at a time for 3 seconds (with a progress bar under it) and the animation acts out that rule, e.g. a critter spitting at a still cannon that freezes, or a Lane Dash runner riding a green block off the edge.
