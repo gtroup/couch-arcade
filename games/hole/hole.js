@@ -78,7 +78,7 @@ export function createHole(players, { onEvent = () => {}, onGameOver = () => {},
     if (shooter && shooter !== c) shooter.score += HIT_BONUS;
     c.lives--;
     if (c.lives <= 0) { c.out = RESPAWN; c.shots = []; onEvent('out', { player: c.player }); }
-    else { c.safe = SAFE; onEvent('hit', { player: c.player }); }
+    else { c.safe = SAFE; c.frozen = FREEZE; onEvent('hit', { player: c.player }); }   // also frozen 2s (Greg, Dec 19)
   }
   function freeze(c) {
     if (c.frozen) return;
@@ -90,6 +90,11 @@ export function createHole(players, { onEvent = () => {}, onGameOver = () => {},
   }
 
   return {
+    // Where each player's cannon is, as an angle seen from the hole (0 = right, clockwise in degrees),
+    // so the phones can show it on their clock dial.
+    positions() {
+      return cannons.map((c) => { const [x, y] = borderPoint(c.s); return { player: c.player, deg: Math.atan2(y - A / 2, x - A / 2) * 180 / Math.PI }; });
+    },
     // steer: -1..1 from the phone's tilt. Right (positive) = clockwise, always (Greg, Dec 19).
     input(p, data) {
       const c = cannons.find((c) => c.player === p);

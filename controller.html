@@ -69,16 +69,15 @@
     #holePad { display: none; position: absolute; inset: 0; touch-action: none; -webkit-touch-callout: none; -webkit-user-select: none; border: 3px solid #0ff;
                box-shadow: inset 0 0 40px #0ff; flex-direction: column; align-items: center; justify-content: center; }
     #holeHint { position: absolute; top: 2vh; width: 90%; text-align: center; font-size: 1.2rem; opacity: 0.8; }
-    #steerTrack { position: relative; width: 80%; height: 4rem; border: 2px solid currentColor; border-radius: 2rem; }
-    #steerBar { position: absolute; top: 0; bottom: 0; left: 50%; width: 0; background: currentColor;
-                box-shadow: 0 0 20px currentColor; border-radius: 2rem; }
-    #steerWords { margin-top: 2vh; font-size: 1.4rem; }
+    /* Clock dial: the hand points where your cannon is on the TV's square; one lap = one turn (Greg, Dec 19). */
+    #dial { width: 42vmin; height: 42vmin; pointer-events: none; }
+    #steerWords { margin-top: 1vh; font-size: 1.2rem; }
     #holeRecenter { position: absolute; bottom: 3vh; left: 15%; width: 70%; font-size: 1.2rem;
                     background: transparent; color: inherit; border: 2px solid currentColor; }
     #holeBox { display: none; }
     /* Fire zone: a big glowing area kept away from the screen edges, where phones have their own swipe gestures. */
     #fireZone { position: absolute; inset: 14% 14%; border: 3px dashed currentColor; border-radius: 2rem; opacity: 0.5;
-                display: flex; align-items: center; justify-content: center; font-size: 2rem; font-weight: bold; pointer-events: none; }
+                display: flex; align-items: flex-start; justify-content: center; padding-top: 0.6rem; box-sizing: border-box; font-size: 1.6rem; font-weight: bold; pointer-events: none; }
     #overScreen h2 { font-size: 2.4rem; }
     #againBtn { font-size: 2.4rem; padding: 1em; }
   </style>
@@ -159,7 +158,11 @@
     </svg></div></div>
   <!-- Screen 3c: playing The Hole. -->
   <div id="holePad"><div id="holeHint">Hold sideways, steer like a wheel. Tap anywhere to fire.</div>
-    <div id="steerTrack"><div id="steerBar"></div></div><div id="steerWords">Hold level to stop</div>
+    <svg id="dial" viewBox="-50 -50 100 100"><circle r="46" fill="none" stroke="currentColor" stroke-width="3"/>
+      <g fill="currentColor"><circle cx="0" cy="-40" r="2.5"/><circle cx="40" cy="0" r="2.5"/><circle cx="0" cy="40" r="2.5"/><circle cx="-40" cy="0" r="2.5"/></g>
+      <line id="hand" x1="0" y1="0" x2="36" y2="0" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
+      <circle r="5" fill="currentColor"/></svg>
+    <div id="steerWords">Hold level to stop</div>
     <div id="fireZone">TAP HERE TO FIRE</div>
     <button id="holeRecenter">Re-center tilt</button></div>
   <!-- Screen 4: game over -->
@@ -277,6 +280,7 @@
         return;
       }
       if (m.type === 'newgame') { over = false; show('pad'); return; }
+      if (m.type === 'pos') { $('hand').setAttribute('transform', `rotate(${m.deg})`); return; }   // The Hole clock dial
       if (m.type === 'buzz') { if (navigator.vibrate) navigator.vibrate(m.ms); return; } // Android only; iPhones ignore it
       if (m.type === 'settings') {
         // If the game changed while the play screen is up (e.g. this phone rejoined mid-game and
@@ -407,8 +411,6 @@
     });
     function sendSteer(v) {
       // Show it on the phone: the bar grows right or left from the middle.
-      $('steerBar').style.left = (v < 0 ? 50 + v * 50 : 50) + '%';
-      $('steerBar').style.width = Math.abs(v) * 50 + '%';
       $('steerWords').textContent = v > 0.05 ? 'Clockwise ↻' : v < -0.05 ? '↺ Counter-clockwise' : 'Hold level to stop';
       if (send) send({ type: 'steer', v });
     }
