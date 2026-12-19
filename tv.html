@@ -47,7 +47,8 @@
     <div id="joinbox">
       <h1>Couch Arcade</h1>
       <div id="qr"></div>
-      <div id="code">····</div>
+      <!-- The big room code was removed (Greg, Dec 19): phones join by QR. The code still shows after the link below. -->
+      <div id="code" style="display:none">····</div>
       <div id="url"></div>
     </div>
     <div>
@@ -108,7 +109,7 @@
                   <b style="color:${p.color}">${p.name}</b> · ${where}${p.connected ? '' : ' (reconnecting…)'}</div>`;
       }).join('');
       const n = list.filter((p) => p && p.connected).length;
-      document.getElementById('hint').textContent = n === 0 ? 'Scan the code to join'
+      document.getElementById('hint').textContent = n === 0 ? ''
         : !settings.game ? 'First player: pick a game on your phone' : 'First player presses Start on their phone (or press Enter here)';
       document.getElementById('corner').textContent = 'Press Esc to return to the lobby';
       showSettings(); // so newly joined phones see the current settings
