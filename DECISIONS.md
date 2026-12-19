@@ -210,3 +210,5 @@ Tilt permission, tap-to-fire (edge taps ignored, full screen on first tap) and t
 
 ## 2026-12-19: Audit batch 3, each game brings its own TV setup
 Each game now has a small `meta.js` file (name, lobby settings and their allowed values, the settings line on the TV, sounds and buzzes, game-over text). The TV page reads these from `games/index.js` instead of having every game's details written into it. Adding a game now means a new folder plus one line in `games/index.js`, not edits in four places of tv.html. The phone page split comes next, as its own step.
+## 2026-12-19: The Hole, speed follows tilt more
+Greg wanted speed to follow how far the phone is tilted. Full speed now comes at 45° of tilt (was 25°), and top speed is 1.5x faster than before. Under 4° you still don't move.
