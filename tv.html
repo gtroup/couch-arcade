@@ -118,6 +118,7 @@
     // Start (or restart) the chosen game. The game's own setup file says how to make it,
     // which sounds and buzzes go with what, and what to show at the end.
     function newGame() {
+      menuPausedBy = null;   // a new game never starts paused
       gameOver = false;
       game = current().create(players, settings,
         (text, sound) => { gameOver = true; if (sound) sound(); lobby.broadcast({ type: 'gameover', text }); },
@@ -151,6 +152,14 @@
       },
       onInput(p, data) {
         if (data.type === 'tilt') { p.tilt = !!data.ok; return; }   // the phone's tilt switch (also its heartbeat)
+        // In-game menu on the phones (Greg, Dec 19): anyone pauses/resumes; the first player can end the game.
+        if (data.type === 'menu') {
+          if (!started || gameOver) return;
+          if (data.action === 'pause') { menuPausedBy = p.name; lobby.broadcast({ type: 'paused', on: true }); }
+          if (data.action === 'resume') { menuPausedBy = null; lobby.broadcast({ type: 'paused', on: false }); }
+          if (data.action === 'end' && lobby.isLeader(p)) { menuPausedBy = null; lobby.broadcast({ type: 'paused', on: false }); lobby.backToLobby(); }
+          return;
+        }
         if (data.type === 'again') { if (gameOver && lobby.isLeader(p)) newGame(); return; }
         if (data.type === 'settings') {   // only the first player, only in the lobby
           if (started || !lobby.isLeader(p)) return;
@@ -174,6 +183,7 @@
     const ctx = canvas.getContext('2d');
     let last = performance.now(), lastPos = 0;
     const WAIT_SECS = 30;                  // how long the pause screen waits for a missing player
+    let menuPausedBy = null;               // name of the player who paused from their phone menu
     let pausedAt = null, skipWait = false; // when the pause began; true = Enter pressed, go on now
     function frame(now) {
       const dt = Math.min((now - last) / 1000, 0.05); // seconds since last frame (capped)
@@ -194,12 +204,20 @@
       const missing = !allAway || skipWait || waited > WAIT_SECS ? [] : away;
       if (!allAway) skipWait = false;
       if (game) {
-        if (!missing.length) game.update(dt);
+        if (!missing.length && !menuPausedBy) game.update(dt);
         game.draw(ctx, canvas.width, canvas.height);
         if (away.length && !missing.length) {   // small note: who's gone, and that they can rejoin
           ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.shadowBlur = 0;
           ctx.font = `${Math.round(canvas.height * 0.03)}px system-ui`; ctx.fillStyle = '#aaa';
           ctx.fillText(`${away.map((p) => p.name).join(' & ')} left · they can rejoin from their phone`, canvas.width / 2, canvas.height * 0.99);
+        }
+        if (menuPausedBy && !missing.length) {
+          ctx.fillStyle = 'rgba(5, 1, 15, 0.7)'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.shadowBlur = 30;
+          ctx.font = `bold ${Math.round(canvas.height * 0.1)}px system-ui`; ctx.fillStyle = ctx.shadowColor = '#0ff';
+          ctx.fillText('PAUSED', canvas.width / 2, canvas.height * 0.4);
+          ctx.font = `${Math.round(canvas.height * 0.045)}px system-ui`; ctx.fillStyle = '#fff'; ctx.shadowBlur = 0;
+          ctx.fillText(`${menuPausedBy} paused · tap ☰ then Resume on any phone`, canvas.width / 2, canvas.height * 0.55);
         }
         if (missing.length) {
           ctx.fillStyle = 'rgba(5, 1, 15, 0.7)'; ctx.fillRect(0, 0, canvas.width, canvas.height);
