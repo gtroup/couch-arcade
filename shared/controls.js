@@ -55,7 +55,7 @@ export function startSwipe(el, onHop) {
 // onSteer(v) gets -1 (turned left) .. 0 (level) .. 1 (turned right).
 // It works out which way is "up" as seen by the phone, so it works held sideways either way round
 // (or upright). The angle you hold the phone at when it starts counts as "level"; recenter() resets it.
-const STEER_DEAD = 4;    // degrees of wobble ignored around level, so a still hand doesn't drift
+const STEER_DEAD = 10;   // degrees of wobble ignored around level, so holding still is easy (was 4; Greg, Dec 19)
 const AIM_DEAD = 5, AIM_FULL = 30;   // fore-aft degrees: ignored wobble, and full aim (The Hole, Greg Dec 19)
 const STEER_FULL = 45;   // degrees of turn for full speed (was 25; Greg wanted speed to follow tilt more, Dec 19)
 export function startTiltSteer(onSteer) {
@@ -76,7 +76,7 @@ export function startTiltSteer(onSteer) {
     if (level === null) { level = wheel; pitch0 = pitch; }
     const d = wheel - level;   // turned clockwise (right) = positive
     const mag = Math.max(0, Math.abs(d) - STEER_DEAD) / (STEER_FULL - STEER_DEAD);
-    const v = Math.sign(d) * Math.min(1, mag);
+    const v = Math.sign(d) * Math.min(1, mag) ** 1.5;   // gentle just past the dead zone, full speed still at 45 degrees
     const p = pitch - pitch0;
     const aim = Math.sign(p) * Math.min(1, Math.max(0, Math.abs(p) - AIM_DEAD) / (AIM_FULL - AIM_DEAD));
     // Send at most ~20 times a second, unless a value changed a lot.
