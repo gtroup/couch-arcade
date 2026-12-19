@@ -1,6 +1,6 @@
 // The Hole's "How to play" demo for the TV (Greg, Dec 19). Each rule is highlighted for 3 seconds
 // while the cartoon phone and the mini arena act it out.
-import { drawPhone, drawTap, drawTurnArrow, caption } from '../../shared/howto.js';
+import { drawPhone, drawTap, drawTurnArrow, drawTipHint, caption } from '../../shared/howto.js';
 
 export default {
   title: 'The Hole',
@@ -22,7 +22,10 @@ export default {
       c.fillStyle = '#0ff'; c.font = `bold ${Math.round(h * 0.11)}px system-ui`; c.textAlign = 'center'; c.fillText('TAP HERE TO FIRE', w / 2, h * 0.3);
       if (tapping) drawTap(c, w / 2, h * 0.6, h * 0.15, Math.min(1, p * 3));
     } });
-    if (i === 0) drawTurnArrow(ctx, ph.x, ph.y - len * 0.42, len * 0.3, Math.cos(p * Math.PI * 2) > 0 ? 1 : -1);
+    // Turning right (clockwise) and the cannon moves clockwise: on the bottom wall that is to the LEFT.
+    if (i === 0) { drawTurnArrow(ctx, ph.x, ph.y - len * 0.42, len * 0.3, Math.cos(p * Math.PI * 2) > 0 ? 1 : -1);
+      caption(ctx, wave > 0.1 ? 'right = clockwise' : wave < -0.1 ? 'left = counter-clockwise' : '', ph.x, ph.y - len * 0.95, Math.round(box.h * 0.045), '#fff'); }
+    if (i === 2 && Math.abs(tip) > 0.1) drawTipHint(ctx, ph.x, ph.y - len * 0.5, len * 0.25, tip);
     const words = ['Turn like a wheel', 'Tap to fire', 'Tip to aim', 'Keep moving!', 'Guard the border', 'Careful where you shoot'][i];
     caption(ctx, words, ph.x, ph.y + len * 0.45, Math.round(box.h * 0.055), '#ff0');
 
@@ -35,9 +38,9 @@ export default {
     ctx.shadowBlur = 0;
 
     // Your cannon on the bottom wall. It rides while steering; sits still while the spit comes.
-    const cx = ax + s * (0.5 + (i === 0 ? wave * 0.3 : 0)), cy = ay + s;
+    const cx = ax + s * (0.5 - (i === 0 ? wave * 0.3 : 0)), cy = ay + s;   // clockwise on the bottom wall = leftward
     const aim = i === 2 ? wave * 0.9 : i === 1 ? 0.35 : 0;
-    const dir = Math.atan2(mid[1] - cy, mid[0] - cx) + aim;
+    const dir = Math.atan2(mid[1] - cy, mid[0] - cx) - aim;   // tip away = lean the clockwise way, like the game
     const frozen = i === 3 && p > 0.6;
     cannon(ctx, cx, cy, dir, s, frozen ? (Math.floor(t * 8) % 2 ? '#fff' : '#9ff') : '#0ff');
     if (i === 2 || i === 1) {   // crosshair
