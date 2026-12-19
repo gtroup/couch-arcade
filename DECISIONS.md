@@ -10,6 +10,11 @@ Newest at the top. One entry per meaningful choice: what was decided, and why.
 
 
 
+
+## 2026-12-19: The Hole H1 passed; steer with the phone sideways
+- **Hold the phone sideways and turn it like a steering wheel** (Greg, after trying it upright). Turning right = clockwise. Works whichever end is on the left.
+- **Phones without tilt** (like the laptop test window) hold the right or left half of the screen instead.
+- **H1 passed** on Greg's phones, using the laptop screen as the TV.
 ## 2026-12-19: Bounce Invaders redesigned around the whole border
 - **Aliens spawn in the center and move out; cannons ride the whole border.** Fixes the crowding of four cannons on one wall, so every player gets room.
 - **Tilt to move (right = clockwise, always), tap anywhere to fire.** Greg chose this over an on-screen ring dial because it needs less finger skill. One fixed rule is easy to learn; the TV arrow helps.
