@@ -19,6 +19,7 @@ function borderPoint(s) {
   return [0, A - f * A];
 }
 
+const AIM_MAX = 45 * Math.PI / 180;   // full fore-aft tip aims 45 degrees off straight-at-the-hole (Greg, Dec 19)
 const SHOT_SPEED = 900;     // board units per second
 const ALIEN_SPEED = 70;     // how fast aliens drift out from the hole
 const ALIEN_R = 30;         // alien size (radius) for hits
@@ -58,7 +59,7 @@ export function createHole(players, { onEvent = () => {}, onGameOver = () => {},
   const maxShots = [1, 2, 3].includes(settings.shots) ? settings.shots : MAX_SHOTS;
   const playerSpeed = SPEEDS[settings.playerSpeed] || 1, critterSpeed = SPEEDS[settings.critterSpeed] || 1;
   let timeLeft = settings.holeSeconds || 120, result = '', resultColor = '#fff';
-  const cannons = players.map((p, i) => p && { player: p, s: STARTS[i], steer: 0, shots: [], frozen: 0,
+  const cannons = players.map((p, i) => p && { player: p, s: STARTS[i], steer: 0, aim: 0, shots: [], frozen: 0,
                                                lives: LIVES, score: 0, out: 0, safe: 0 }).filter(Boolean);
   const live = (c) => !c.out;
   let rage = 1;   // critter speed multiplier; grows each time a player is hit   // out of lives and waiting to come back
@@ -85,6 +86,10 @@ export function createHole(players, { onEvent = () => {}, onGameOver = () => {},
   }
 
   // Something hit cannon c (alien spit, a critter, or shooter's shot). Team: freeze 2s. Versus: lose a life.
+  // Which way a cannon fires: at the hole, turned by its aim. Positive aim leans the shot the way
+  // clockwise steering would carry you along the border (Greg: same direction as steering right).
+  function aimDir(c) { const [x, y] = borderPoint(c.s); return Math.atan2(A / 2 - y, A / 2 - x) - c.aim * AIM_MAX; }
+
   function hitCannon(c, shooter = null) {
     shake = 0.3;   // every hit on a player shakes the screen (H5)
     if (!versus) {   // Team: a player shooting a teammate (or themselves) costs the team points (Greg, Dec 19)
@@ -119,11 +124,15 @@ export function createHole(players, { onEvent = () => {}, onGameOver = () => {},
     // steer: -1..1 from the phone's tilt. Right (positive) = clockwise, always (Greg, Dec 19).
     input(p, data) {
       const c = cannons.find((c) => c.player === p);
-      if (c && data.type === 'steer') c.steer = Math.max(-1, Math.min(1, Number(data.v) || 0));
+      if (c && data.type === 'steer') {
+        c.steer = Math.max(-1, Math.min(1, Number(data.v) || 0));
+        c.aim = Math.max(-1, Math.min(1, Number(data.aim) || 0));   // top edge away = aim clockwise
+      }
       // Fire: up to MAX_SHOTS on screen per player, aimed straight at the hole.
       if (c && data.type === 'fire' && c.shots.length < maxShots && !c.frozen && !c.out && !over) {
-        const [x, y] = borderPoint(c.s), d = Math.hypot(A / 2 - x, A / 2 - y) || 1;
-        c.shots.push({ x, y, ox: x, oy: y, vx: (A / 2 - x) / d * SHOT_SPEED, vy: (A / 2 - y) / d * SHOT_SPEED });
+        // Straight at the hole when the phone is level; tipped fore-aft, it turns up to 45 degrees.
+        const [x, y] = borderPoint(c.s), dir = aimDir(c);
+        c.shots.push({ x, y, ox: x, oy: y, vx: Math.cos(dir) * SHOT_SPEED, vy: Math.sin(dir) * SHOT_SPEED });
         onEvent('fire', { player: p });
       }
     },
@@ -280,6 +289,16 @@ export function createHole(players, { onEvent = () => {}, onGameOver = () => {},
         ctx.fillStyle = ctx.shadowColor = col; ctx.shadowBlur = 25;
         ctx.beginPath(); ctx.moveTo(40, 0); ctx.lineTo(-22, -28); ctx.lineTo(-22, 28); ctx.closePath(); ctx.fill();
         ctx.restore();
+        // Aim: a faint line and a crosshair where the next shot will go (Greg, Dec 19).
+        if (!c.out) {
+          const dir = aimDir(c), cx = x + Math.cos(dir) * 260, cy = y + Math.sin(dir) * 260;
+          ctx.strokeStyle = ctx.shadowColor = c.player.color; ctx.shadowBlur = 10; ctx.lineWidth = 3;
+          ctx.globalAlpha = 0.35; ctx.beginPath(); ctx.moveTo(x + Math.cos(dir) * 50, y + Math.sin(dir) * 50); ctx.lineTo(cx, cy); ctx.stroke();
+          ctx.globalAlpha = 1; ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.arc(cx, cy, 16, 0, Math.PI * 2);
+          ctx.moveTo(cx - 26, cy); ctx.lineTo(cx - 8, cy); ctx.moveTo(cx + 8, cy); ctx.lineTo(cx + 26, cy);
+          ctx.moveTo(cx, cy - 26); ctx.lineTo(cx, cy - 8); ctx.moveTo(cx, cy + 8); ctx.lineTo(cx, cy + 26); ctx.stroke();
+        }
         if (Math.abs(c.steer) > 0.05 && !c.frozen) {
           // Direction arrow: a small chevron a little ahead of the cannon along the border.
           const ahead = borderPoint((((c.s + Math.sign(c.steer) * 0.08) % 4) + 4) % 4);
