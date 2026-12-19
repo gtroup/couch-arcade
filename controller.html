@@ -120,6 +120,12 @@
         <div class="opts" id="modeOpts"><button data-v="team">Team</button><button data-v="versus">Everyone for themselves</button></div>
         <div id="holeTimeBox"><p class="pickLabel">Round length</p>
         <div class="opts" id="holeTimeOpts"><button data-v="60">1 min</button><button data-v="120">2 min</button><button data-v="180">3 min</button></div></div>
+        <p class="pickLabel">Shots on screen per player</p>
+        <div class="opts" id="shotOpts"><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button></div>
+        <p class="pickLabel">Player speed</p>
+        <div class="opts" id="pSpeedOpts"><button data-v="slow">Slow</button><button data-v="normal">Normal</button><button data-v="fast">Fast</button></div>
+        <p class="pickLabel">Critter speed</p>
+        <div class="opts" id="cSpeedOpts"><button data-v="slow">Slow</button><button data-v="normal">Normal</button><button data-v="fast">Fast</button></div>
       </div>
       <p id="holeText"></p>
     </div>
@@ -288,6 +294,9 @@
         if ('game' in m) { const changed = m.game !== game; setGame(m.game); if (changed && screen === 'pad') show('pad'); }
         document.querySelectorAll('#modeOpts button').forEach((b) => b.classList.toggle('chosen', b.dataset.v === m.mode));
         document.querySelectorAll('#holeTimeOpts button').forEach((b) => b.classList.toggle('chosen', +b.dataset.v === m.holeSeconds));
+        document.querySelectorAll('#shotOpts button').forEach((b) => b.classList.toggle('chosen', +b.dataset.v === m.shots));
+        document.querySelectorAll('#pSpeedOpts button').forEach((b) => b.classList.toggle('chosen', b.dataset.v === m.playerSpeed));
+        document.querySelectorAll('#cSpeedOpts button').forEach((b) => b.classList.toggle('chosen', b.dataset.v === m.critterSpeed));
         $('holeTimeBox').style.display = m.mode === 'versus' ? 'block' : 'none';
         $('holeText').textContent = m.mode === 'versus' ? `Everyone for themselves · ${m.holeSeconds / 60}-minute round` : 'Team game';
         document.querySelectorAll('#minuteOpts button').forEach((b) => b.classList.toggle('chosen', +b.dataset.v === m.seconds));
@@ -427,6 +436,9 @@
     showTiltOn();
     document.querySelectorAll('#modeOpts button').forEach((b) => b.onclick = () => send({ type: 'settings', mode: b.dataset.v }));
     document.querySelectorAll('#holeTimeOpts button').forEach((b) => b.onclick = () => send({ type: 'settings', holeSeconds: +b.dataset.v }));
+    document.querySelectorAll('#shotOpts button').forEach((b) => b.onclick = () => send({ type: 'settings', shots: +b.dataset.v }));
+    document.querySelectorAll('#pSpeedOpts button').forEach((b) => b.onclick = () => send({ type: 'settings', playerSpeed: b.dataset.v }));
+    document.querySelectorAll('#cSpeedOpts button').forEach((b) => b.onclick = () => send({ type: 'settings', critterSpeed: b.dataset.v }));
     $('holeRecenter').onclick = () => steer && steer.recenter();
     // Tap anywhere to fire. Without tilt: hold the right third (clockwise) or left third; the middle fires.
     $('holePad').addEventListener('pointerdown', (e) => {

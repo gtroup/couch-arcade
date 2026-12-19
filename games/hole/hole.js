@@ -26,7 +26,8 @@ const SPAWN_EVERY = 2.5;    // seconds between new aliens in wave 1; a bit quick
 const MAX_HEALTH = 10;      // shared team health; each alien that reaches the border takes 1 (Greg, Dec 19)
 const WAVE_HEAL = 2;        // health given back for clearing a wave
 const FIRST_WAVE = 8, WAVE_GROWTH = 3, WAVE_SPEEDUP = 1.1;   // wave 1: 8 aliens; +3 aliens and 10% faster each wave
-const MAX_SHOTS = 3;        // shots on screen per player at once (Greg, Dec 19; was 1)
+const MAX_SHOTS = 3;        // default shots on screen per player; the lobby can pick 1-3 (Greg, Dec 19)
+export const SPEEDS = { slow: 0.7, normal: 1, fast: 1.35 };   // lobby choices for player and critter speed
 const FREEZE = 2;           // seconds a cannon is frozen by alien spit or a teammate's shot
 const SPIT_CHANCE = 0.25;   // chance per second that each alien spits at the nearest cannon (raised from 0.08: Greg barely saw any)
 const SPIT_SPEED = 220;
@@ -45,6 +46,8 @@ const ALIEN_COLORS = ['#ff4fd8', '#7dff4d', '#ffb31a', '#4dc3ff'];
 // onGameOver(info): team: { wave, score } when health runs out; versus: { winners } when time runs out.
 export function createHole(players, { onEvent = () => {}, onGameOver = () => {}, settings = {} } = {}) {
   const versus = settings.mode === 'versus';
+  const maxShots = [1, 2, 3].includes(settings.shots) ? settings.shots : MAX_SHOTS;
+  const playerSpeed = SPEEDS[settings.playerSpeed] || 1, critterSpeed = SPEEDS[settings.critterSpeed] || 1;
   let timeLeft = settings.holeSeconds || 120, result = '', resultColor = '#fff';
   const cannons = players.map((p, i) => p && { player: p, s: STARTS[i], steer: 0, shots: [], frozen: 0,
                                                lives: LIVES, score: 0, out: 0, safe: 0 }).filter(Boolean);
@@ -63,7 +66,7 @@ export function createHole(players, { onEvent = () => {}, onGameOver = () => {},
   function spawn() {
     const [tx, ty] = borderPoint(Math.random() * 4);
     const d = Math.hypot(tx - A / 2, ty - A / 2);
-    const speed = ALIEN_SPEED * WAVE_SPEEDUP ** (wave - 1);
+    const speed = ALIEN_SPEED * critterSpeed * WAVE_SPEEDUP ** (wave - 1);
     aliens.push({ x: A / 2, y: A / 2, vx: (tx - A / 2) / d * speed, vy: (ty - A / 2) / d * speed,
                   color: ALIEN_COLORS[Math.floor(Math.random() * ALIEN_COLORS.length)], age: 0 });
   }
@@ -100,7 +103,7 @@ export function createHole(players, { onEvent = () => {}, onGameOver = () => {},
       const c = cannons.find((c) => c.player === p);
       if (c && data.type === 'steer') c.steer = Math.max(-1, Math.min(1, Number(data.v) || 0));
       // Fire: up to MAX_SHOTS on screen per player, aimed straight at the hole.
-      if (c && data.type === 'fire' && c.shots.length < MAX_SHOTS && !c.frozen && !c.out && !over) {
+      if (c && data.type === 'fire' && c.shots.length < maxShots && !c.frozen && !c.out && !over) {
         const [x, y] = borderPoint(c.s), d = Math.hypot(A / 2 - x, A / 2 - y) || 1;
         c.shots.push({ x, y, ox: x, oy: y, vx: (A / 2 - x) / d * SHOT_SPEED, vy: (A / 2 - y) / d * SHOT_SPEED });
         onEvent('fire', { player: p });
@@ -130,7 +133,7 @@ export function createHole(players, { onEvent = () => {}, onGameOver = () => {},
       for (const c of cannons) {
         c.frozen = Math.max(0, c.frozen - dt); c.safe = Math.max(0, c.safe - dt);
         if (c.out) { c.out = Math.max(0, c.out - dt); if (!c.out) { c.lives = LIVES; c.safe = SAFE; } continue; }
-        if (!c.frozen) c.s = (((c.s + c.steer * 4 / LAP_TIME * dt) % 4) + 4) % 4;
+        if (!c.frozen) c.s = (((c.s + c.steer * playerSpeed * 4 / LAP_TIME * dt) % 4) + 4) % 4;
       }
       // Waves: let this wave's aliens out one by one; when they're all gone, the next, bigger wave starts.
       spawnIn -= dt;
