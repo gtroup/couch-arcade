@@ -262,3 +262,6 @@ Greg found the demo phone didn't match the rules. Fixed: in The Hole, turning ri
 
 ## 2026-12-19: The Hole says "tilt", not "turn like a wheel"
 Greg: steering is by tilt, so the demo rule, demo caption and phone hints now say "tilt left or right" (tilt right = clockwise). Controls unchanged.
+
+## 2026-12-19: How to play shows one rule at a time
+Greg: only one rule on screen, then the next, cycling until Got it. Applies to all games.
