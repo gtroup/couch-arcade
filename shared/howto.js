@@ -9,15 +9,28 @@ export function drawPhone(ctx, cx, cy, len, { turn = 0, sideways = false, tip = 
   const w = sideways ? len : len * 0.5, h = sideways ? len * 0.5 : len;
   ctx.save();
   ctx.translate(cx, cy); ctx.rotate(turn);
-  ctx.scale(1, 1 - Math.abs(tip) * 0.35);   // looks like the phone leaning toward/away from you
+  // Tip toward/away: shown in perspective. The far edge looks narrower and the phone looks shorter.
+  const k = Math.abs(tip) * 0.35, far = tip > 0 ? -1 : 1;   // tip > 0 = top edge away from you
+  ctx.scale(1, 1 - k * 0.8);
   ctx.shadowColor = color; ctx.shadowBlur = 25;
   ctx.fillStyle = '#111'; ctx.strokeStyle = color; ctx.lineWidth = len * 0.025;
-  roundRect(ctx, -w / 2, -h / 2, w, h, len * 0.07); ctx.fill(); ctx.stroke();
+  trapezoid(ctx, w, h, tip ? far : 0, k); ctx.fill(); ctx.stroke();
   ctx.shadowBlur = 0;
-  // Screen area
   const m = len * 0.05;
-  ctx.fillStyle = '#05010f'; roundRect(ctx, -w / 2 + m, -h / 2 + m, w - 2 * m, h - 2 * m, len * 0.03); ctx.fill();
-  if (screen) { ctx.save(); ctx.translate(-w / 2 + m, -h / 2 + m); screen(ctx, w - 2 * m, h - 2 * m); ctx.restore(); }
+  ctx.fillStyle = '#05010f'; trapezoid(ctx, w - 2 * m, h - 2 * m, tip ? far : 0, k); ctx.fill();
+  if (screen) { ctx.save(); trapezoid(ctx, w - 2 * m, h - 2 * m, tip ? far : 0, k); ctx.clip(); ctx.translate(-w / 2 + m, -h / 2 + m); screen(ctx, w - 2 * m, h - 2 * m); ctx.restore(); }
+  ctx.restore();
+}
+// A phone outline centered on 0,0. narrow = -1 shrinks the top edge, 1 the bottom edge, by fraction k.
+function trapezoid(ctx, w, h, narrow, k) {
+  const top = narrow < 0 ? w * (1 - k) : w, bot = narrow > 0 ? w * (1 - k) : w;
+  ctx.beginPath(); ctx.moveTo(-top / 2, -h / 2); ctx.lineTo(top / 2, -h / 2); ctx.lineTo(bot / 2, h / 2); ctx.lineTo(-bot / 2, h / 2); ctx.closePath();
+}
+
+// A small up/down arrow above the phone with words, for tipping the top edge away (dir 1) or toward you (dir -1).
+export function drawTipHint(ctx, x, y, size, dir) {
+  ctx.save(); ctx.fillStyle = '#ff0'; ctx.font = `bold ${Math.round(size * 0.35)}px system-ui`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(dir > 0 ? '⤴ top edge tips AWAY' : '⤵ top edge tips TOWARD you', x, y);
   ctx.restore();
 }
 

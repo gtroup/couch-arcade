@@ -1,6 +1,6 @@
 // Pong's "How to play" demo for the TV (Greg, Dec 19). Each rule is highlighted for 3 seconds
 // while the cartoon phone and a mini court act it out.
-import { drawPhone, caption } from '../../shared/howto.js';
+import { drawPhone, drawTipHint, caption } from '../../shared/howto.js';
 
 export default {
   title: 'Pong',
@@ -14,13 +14,14 @@ export default {
   draw(ctx, box, i, p, t) {
     const pos = i === 1 || i === 2 ? Math.sin(p * Math.PI * 2) : 0;   // -1..1 paddle position
     const len = Math.min(box.w * 0.3, box.h * 0.6), px = box.x + box.w * 0.2, py = box.y + box.h * 0.42;
-    drawPhone(ctx, px, py, len, { turn: i === 2 ? pos * 0.35 : 0, screen(c, w, h) {
+    drawPhone(ctx, px, py, len, { tip: i === 2 ? pos : 0, screen(c, w, h) {
       c.fillStyle = '#123'; c.fillRect(w * 0.42, h * 0.08, w * 0.16, h * 0.84);
       c.fillStyle = c.shadowColor = '#0ff'; c.shadowBlur = 15;
       c.fillRect(w * 0.25, h * (0.5 - 0.35 * pos) - h * 0.06, w * 0.5, h * 0.12); c.shadowBlur = 0;
       if (i === 1) { c.fillStyle = 'rgba(255,255,255,0.8)'; c.beginPath(); c.arc(w * 0.75, h * (0.5 - 0.35 * pos), w * 0.12, 0, 6.3); c.fill(); }
     } });
-    caption(ctx, ['Guard your wall', 'Drag', 'Tip it', 'Miss = they score', 'Faster each hit'][i], px, py + len * 0.58, Math.round(box.h * 0.05), '#ff0');
+    if (i === 2 && Math.abs(pos) > 0.1) drawTipHint(ctx, px, py - len * 0.62, len * 0.3, pos);
+    caption(ctx, ['Guard your wall', 'Drag', 'Tip forward / back', 'Miss = they score', 'Faster each hit'][i], px, py + len * 0.58, Math.round(box.h * 0.05), '#ff0');
 
     const s = Math.min(box.w * 0.48, box.h * 0.72), ax = box.x + box.w * 0.48, ay = box.y + (box.h - s) / 2;
     ctx.strokeStyle = '#333'; ctx.lineWidth = 2; ctx.strokeRect(ax, ay, s, s);

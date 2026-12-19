@@ -256,3 +256,6 @@ Greg: the demo now highlights one rule at a time for 3 seconds (with a progress 
 
 ## 2026-12-19: How to play rules last 6 seconds
 Greg: each rule in the How to play demo now stays highlighted for 6 seconds (was 3). Its acted-out scene plays twice in that time.
+
+## 2026-12-19: How to play phone motions fixed
+Greg found the demo phone didn't match the rules. Fixed: in The Hole, turning right now moves the cannon clockwise (left along the bottom wall), and tipping is drawn in perspective with a "top edge tips AWAY / TOWARD you" label, with the crosshair leaning the same way as in the game. Pong's tilt demo now shows tipping forward/back (how Pong tilt really works) instead of turning.
