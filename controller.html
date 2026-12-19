@@ -185,7 +185,7 @@
       if (id === 'pad' && game === 'hole' && !steer && tiltOk) steer = startTiltSteer(sendSteer);
       if ((id !== 'pad' || game !== 'hole') && steer) { steer.stop(); steer = null; }
       if (id === 'pad' && game === 'hole') $('holeHint').textContent = tiltOk
-        ? 'Hold sideways and steer like a wheel. Right = clockwise. Hold steady, then tap Re-center.' : 'No tilt here: hold the right third (clockwise) or left third; tap the middle to fire';
+        ? 'Hold sideways and steer like a wheel. Right = clockwise. Hold steady, then tap Re-center.' : (matchMedia('(pointer: coarse)').matches ? 'Tap once to turn on tilt' : 'Laptop: hold the right third (clockwise) or left third; click the middle to fire');
       // Tilt only runs while the play screen is showing.
       if (id === 'pad' && game === 'pong' && control === 'tilt' && !tilt) tilt = startTilt({ horiz, onPos: setPos });
       if (id !== 'pad' && tilt) { tilt.stop(); tilt = null; }
@@ -436,9 +436,19 @@
       // Ignore taps near the edges: that's where phones' own swipe gestures (other apps, notifications) start.
       const fx = e.clientX / innerWidth, fy = e.clientY / innerHeight;
       if (fx < 0.1 || fx > 0.9 || fy < 0.1 || fy > 0.9) return;
+      // Phones steer by tilt only (Greg). If tilt isn't on yet, this tap asks for it (iPhone needs a tap to ask).
+      if (!tiltOk && e.pointerType !== 'mouse') {
+        askTiltPermission().then((ok) => {
+          if (!ok) { $('holeHint').textContent = "Tilt is blocked. In Settings > Safari, allow Motion & Orientation Access."; return; }
+          tiltOk = true; showTiltOn();
+          if (!steer) steer = startTiltSteer(sendSteer);
+          $('holeHint').textContent = 'Tilt is on. Hold sideways and steer like a wheel. Tap to fire.';
+        });
+      }
+      // Laptop test window only (a mouse, no tilt): hold the right third (clockwise) or left third.
       const third = e.clientX / innerWidth;
-      if (!tiltOk && third > 2 / 3) return sendSteer(1);
-      if (!tiltOk && third < 1 / 3) return sendSteer(-1);
+      if (!tiltOk && e.pointerType === 'mouse' && third > 2 / 3) return sendSteer(1);
+      if (!tiltOk && e.pointerType === 'mouse' && third < 1 / 3) return sendSteer(-1);
       if (send) send({ type: 'fire' });
     });
     $('holePad').oncontextmenu = (e) => e.preventDefault();
