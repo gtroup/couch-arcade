@@ -113,9 +113,17 @@
     // Start (or restart) the chosen game with the current players.
     function newGame() {
       gameOver = false;
-      if (settings.game === 'hole') {   // H1: riding the border only, no game over yet
+      if (settings.game === 'hole') {   // The Hole: Team game (H3)
         game = createHole(players, {
+          onGameOver({ wave, score }) {
+            gameOver = true;
+            sounds.miss();
+            lobby.broadcast({ type: 'gameover', text: `The Hole wins! Wave ${wave}, score ${score}` });
+          },
           onEvent(type, info) {
+            if (type === 'leak') sounds.miss();
+            if (type === 'wave') sounds.win();
+            if (type === 'frozen') lobby.sendTo(info.player, { type: 'buzz', ms: 300 });
             if (type === 'fire') sounds.wall();
             if (type === 'pop') { sounds.point(); lobby.sendTo(info.player, { type: 'buzz', ms: 60 }); }
           },
