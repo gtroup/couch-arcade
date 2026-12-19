@@ -191,3 +191,6 @@ Greg asked that in Team mode, a player shooting another player costs points. It 
 
 ## 2026-12-19: The Hole won't start until everyone has tilt on
 Greg asked that The Hole refuse to start if any player hasn't turned on tilt. Pressing Start then shows a big red message on the TV naming who still needs to tap "Turn on tilt", and those phones show a reminder too. Phones now tell the TV whether tilt is on every 2 seconds.
+
+## 2026-12-19: The Hole's phone screen locked sideways
+Greg didn't want the phone screen flipping with how it's held. The Hole's phone screen is now locked to the standard sideways view (phone turned a quarter turn left, right long side on top), so tilt always steers the same way. The red hand still turns twice per lap.
