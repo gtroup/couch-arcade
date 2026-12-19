@@ -51,16 +51,23 @@ export function startSwipe(el, onHop) {
 }
 
 // Tilt steering for games where you keep moving while the phone is tipped (The Hole).
-// Tip the phone like a steering wheel: onSteer(v) gets -1 (full left) .. 0 (level) .. 1 (full right).
-// The angle you hold the phone at when it starts counts as "level"; recenter() resets it.
+// Hold the phone sideways and turn it like a racing-game steering wheel (Greg, Dec 19).
+// onSteer(v) gets -1 (turned left) .. 0 (level) .. 1 (turned right).
+// It works out which way is "up" as seen by the phone, so it works held sideways either way round
+// (or upright). The angle you hold the phone at when it starts counts as "level"; recenter() resets it.
 const STEER_DEAD = 4;    // degrees of wobble ignored around level, so a still hand doesn't drift
-const STEER_FULL = 25;   // degrees of tip for full speed
+const STEER_FULL = 25;   // degrees of turn for full speed
 export function startTiltSteer(onSteer) {
   let level = null, lastSent = 0, lastV = 0;
+  const rad = Math.PI / 180;
   function onTilt(e) {
-    if (e.gamma == null) return;
-    if (level === null) level = e.gamma;
-    const d = e.gamma - level, mag = Math.max(0, Math.abs(d) - STEER_DEAD) / (STEER_FULL - STEER_DEAD);
+    if (e.beta == null || e.gamma == null) return;
+    // "Up" in the phone's own flat plane, from its tilt angles. Its angle is the wheel angle.
+    const ux = -Math.cos(e.beta * rad) * Math.sin(e.gamma * rad), uy = Math.sin(e.beta * rad);
+    const wheel = Math.atan2(ux, uy) / rad;
+    if (level === null) level = wheel;
+    const d = -((((wheel - level) % 360) + 540) % 360 - 180);   // turned clockwise (right) = positive
+    const mag = Math.max(0, Math.abs(d) - STEER_DEAD) / (STEER_FULL - STEER_DEAD);
     const v = Math.sign(d) * Math.min(1, mag);
     // Send at most ~20 times a second, unless the value changed a lot.
     const now = performance.now();
