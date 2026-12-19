@@ -110,7 +110,7 @@
     </div>
     <!-- The Hole: tilt only. iPhones must allow tilt with a tap, so ask here in the lobby. -->
     <div id="holeBox">
-      <p class="pickLabel">Tip your phone left and right to ride the border. Tap to fire (coming in H2).</p>
+      <p class="pickLabel">Turn your phone sideways and steer it like a wheel to ride the border. Tap to fire (coming in H2).</p>
       <button id="tiltOn">📱 Turn on tilt</button>
     </div>
     <p id="tiltMsg"></p>
@@ -147,7 +147,7 @@
       <text x="50" y="16">▲</text><text x="50" y="86">▼</text><text x="14" y="50">◀</text><text x="86" y="50">▶</text>
     </svg></div></div>
   <!-- Screen 3c: playing The Hole. -->
-  <div id="holePad"><div id="holeHint">Tip right = clockwise, tip left = counter-clockwise</div>
+  <div id="holePad"><div id="holeHint">Hold sideways, steer like a wheel. Right = clockwise.</div>
     <div id="steerTrack"><div id="steerBar"></div></div><div id="steerWords">Hold level to stop</div>
     <button id="holeRecenter">Re-center tilt</button></div>
   <!-- Screen 4: game over -->
@@ -171,7 +171,7 @@
       if (id === 'pad' && game === 'hole' && !steer && tiltOk) steer = startTiltSteer(sendSteer);
       if ((id !== 'pad' || game !== 'hole') && steer) { steer.stop(); steer = null; }
       if (id === 'pad' && game === 'hole') $('holeHint').textContent = tiltOk
-        ? 'Tip right = clockwise, tip left = counter-clockwise' : 'No tilt here: hold the right half (clockwise) or left half';
+        ? 'Hold sideways and steer like a wheel. Right = clockwise. Hold steady, then tap Re-center.' : 'No tilt here: hold the right half (clockwise) or left half';
       // Tilt only runs while the play screen is showing.
       if (id === 'pad' && game === 'pong' && control === 'tilt' && !tilt) tilt = startTilt({ horiz, onPos: setPos });
       if (id !== 'pad' && tilt) { tilt.stop(); tilt = null; }
