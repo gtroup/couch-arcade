@@ -17,6 +17,8 @@ Newest at the top. One entry per meaningful choice: what was decided, and why.
 - **Players pass through each other** on the border, so nobody gets stuck.
 - **Team mode shares one health bar** that aliens drain when they reach the border. **Everyone for themselves** scores kills in a timed round with no border health, which is simpler and fair.
 - **New name: "The Hole"** (Greg), replacing "Bounce Invaders" since nothing bounces now.
+- **Square arena,** so no player gets a short wall. **Aliens fight back lightly** (slow spit shots), so Versus has some danger.
+- **Milestones H1 to H5,** starting with riding the border by tilting, the riskiest part.
 ## 2026-12-19: Bounce Invaders open rules settled
 - **Team mode: out of lives means out for good.** It keeps the stakes high and the rule simple.
 - **Everyone for themselves ends on a time limit,** like Lane Dash, so a round has a known length.

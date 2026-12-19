@@ -137,7 +137,21 @@ Difficulty: **easy-medium.**
 - **Everyone for themselves:** no border health; score by kills, timed round, top score wins.
 - **First milestone:** ride the border by tilting, to prove the controls feel right.
 - **Name: The Hole** (Greg, Dec 19). Aliens crawl out of a hole in the center.
-- Still open: alien attacks, health amounts, scoring, time limit, milestones.
+- **Square arena** in the middle of the TV, so every wall is the same length.
+- **Aliens fight back lightly:** some spit slow shots outward. Team: a hit freezes you 2 seconds. Versus: a hit costs a life (3 lives, rejoin with no point loss).
+- **Setup:** laptop on HDMI to the TV, as with Pong and Lane Dash. The laptop screen alone works too.
+
+**Milestones (The Hole):**
+- **H1. Ride the border:** pick The Hole in the lobby; tilting moves your cannon around the square (right = clockwise), with an arrow showing direction.
+  ✅ Check: iPhone and Android each ride a full lap both ways; two cannons pass through each other.
+- **H2. Shoot the aliens:** tap fires toward the center; aliens crawl out of the hole and drift outward; a shot kills one.
+  ✅ Check: each phone can shoot aliens; your shot disappears at the far wall if it misses.
+- **H3. Team game:** shared health bar, aliens reaching the border drain it, waves get harder, alien spit and friendly fire freeze you, game over and play again.
+  ✅ Check: 2 phones play until the health bar runs out; Play again works.
+- **H4. Everyone for themselves:** timed round, 3 lives, points for kills and bonus for hitting a player, rejoin after losing lives, winner shown.
+  ✅ Check: a full round ends on time with the right winner on TV and phones.
+- **H5. Polish:** neon look for the hole and aliens, sounds, Android buzz, lobby settings.
+  ✅ Check: it looks and feels like an arcade game on the TV.
 
 ### Later: Game #4, Sharpshooter (working title), concept only
 Difficulty: **medium-hard.**
