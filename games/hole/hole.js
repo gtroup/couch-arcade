@@ -38,6 +38,7 @@ const HIT_PENALTY = 10;     // Everyone for themselves: points lost when you are
 const HIT_BONUS = 25;       // Everyone for themselves: bonus for hitting another player
 const RESPAWN = 3;          // seconds out after losing your last life; you come back with full lives and keep your points
 const RAGE_STEP = 0.05, RAGE_MAX = 2;   // every hit on a player makes all critters 5% faster, up to double (Greg, Dec 19)
+const TOP_SPEED = 1.5;      // full tilt is 1.5x the old top speed (Greg, Dec 19)
 const SELF_HIT_AFTER = 300; // your own shot can hit you once it has flown this far (you drove into its path)
 const SAFE = 1.5;           // seconds you blink and can't be hit again after losing a life
 const ALIEN_COLORS = ['#ff4fd8', '#7dff4d', '#ffb31a', '#4dc3ff'];
