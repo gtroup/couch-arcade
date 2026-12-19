@@ -32,3 +32,7 @@ Talk to them in plain English. Explain choices in one or two sentences. Skip jar
   Use the GitHub Pages address for anything needing HTTPS (tilt).
 - Comment code briefly so the user can follow the logic.
 - New .js module files must be added to the file list at the top of tv.html and controller.html (it makes browsers fetch fresh copies on every load).
+- Each game lives in `games/<name>/`: the game itself, `meta.js` (TV side: settings, sounds, buzzes) and `phone.js`
+  (phone side: lobby options, play screen, controls). Register it in `games/index.js` and `games/phones.js`.
+  Reusable phone controls (tilt switch, tilt steering, tap-to-fire, sideways screen, swipe) go in `shared/controls.js`.
+- `tests/smoke.js` runs automatically on every pull request. Keep it passing; extend it when adding a game.

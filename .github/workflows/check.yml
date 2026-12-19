@@ -1,0 +1,12 @@
+# Automatic check on every pull request (audit, Dec 19): runs tests/smoke.js in a hidden browser.
+name: check
+on: [pull_request, workflow_dispatch]
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
+      - run: python3 -m http.server 8765 & sleep 1 && node tests/smoke.js

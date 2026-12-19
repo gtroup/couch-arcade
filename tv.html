@@ -10,8 +10,9 @@
   <script>
     (function () {
       const files = ['shared/connection.js', 'shared/controls.js', 'shared/lobby.js', 'shared/sound.js',
-                     'games/index.js', 'games/pong/pong.js', 'games/pong/meta.js',
-                     'games/lanedash/lanedash.js', 'games/lanedash/meta.js', 'games/hole/hole.js', 'games/hole/meta.js'];   // add new game files here
+                     'games/index.js', 'games/phones.js', 'games/pong/pong.js', 'games/pong/meta.js', 'games/pong/phone.js',
+                     'games/lanedash/lanedash.js', 'games/lanedash/meta.js', 'games/lanedash/phone.js',
+                     'games/hole/hole.js', 'games/hole/meta.js', 'games/hole/phone.js'];   // add new game files here
       const v = Date.now(), imports = {};
       for (const f of files) imports['./' + f] = './' + f + '?v=' + v;
       const map = document.createElement('script');

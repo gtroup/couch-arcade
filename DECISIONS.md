@@ -213,5 +213,7 @@ Each game now has a small `meta.js` file (name, lobby settings and their allowed
 ## 2026-12-19: The Hole, speed follows tilt more
 Greg wanted speed to follow how far the phone is tilted. Full speed now comes at 45° of tilt (was 25°), and top speed is 1.5x faster than before. Under 4° you still don't move.
 
+## 2026-12-19: Audit batch 4, each game brings its own phone screen, plus automatic checks
+The phone page (controller.html) no longer holds every game's buttons and controls. Each game's lobby options, play screen and controls moved to `games/<name>/phone.js`; the page builds them from `games/phones.js`. It went from about 500 lines to about 230. Option buttons work the same way for every game, so a new game's settings need no extra phone code. An automatic check (`tests/smoke.js`) now runs on every pull request: it opens the TV and a phone page in a hidden browser with a fake connection and tries every game. It can't test real tilt or real phones, so phone tests by Greg are still needed.
 ## 2026-12-19: The Hole H5 polish (part 1)
 Greg said go on H5. Added three critter kinds: small fast ones (20 pts), regular (10 pts), and big slow ones that take 2 hits (30 pts). Also a twinkling starfield, a pulsing hole, and a screen shake when a player is hit or a critter reaches the border. The Easy/Normal/Hard picker comes after the phone-page cleanup lands, because it needs the setup screen.
