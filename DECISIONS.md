@@ -244,3 +244,6 @@ Greg found tipping the phone forward/back also moved his player. Steering now re
 
 ## 2026-12-19: Easier to hold still
 Greg wanted it easier to stay in one place. The steering dead zone is now 10° (was 4°), and speed builds gently just past it (full speed still at 45°).
+
+## 2026-12-19: Wider aim
+Greg: the crosshair can now swing up to 70° either side of straight at the hole (was 45°). Full tip still comes at 30° of fore-aft tilt.

@@ -19,7 +19,7 @@ function borderPoint(s) {
   return [0, A - f * A];
 }
 
-const AIM_MAX = 45 * Math.PI / 180;   // full fore-aft tip aims 45 degrees off straight-at-the-hole (Greg, Dec 19)
+const AIM_MAX = 70 * Math.PI / 180;   // full fore-aft tip aims 70 degrees off straight-at-the-hole (was 45; Greg, Dec 19)
 const SHOT_SPEED = 900;     // board units per second
 const ALIEN_SPEED = 70;     // how fast aliens drift out from the hole
 const ALIEN_R = 30;         // alien size (radius) for hits
