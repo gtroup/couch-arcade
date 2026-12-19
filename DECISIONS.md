@@ -199,3 +199,8 @@ Greg asked for an audit of reusable pieces and problems, then approved every ite
 - The pause screen waits 30 seconds for a missing player, then the game goes on without them. Enter skips the wait. They can still rejoin. A missing Hole player's cannon stops moving.
 - Names can't contain < > & " (they could garble the TV page).
 - The TV only resizes its drawing area when the window changes size.
+## 2026-12-19: The Hole won't start until everyone has tilt on
+Greg asked that The Hole refuse to start if any player hasn't turned on tilt. Pressing Start then shows a big red message on the TV naming who still needs to tap "Turn on tilt", and those phones show a reminder too. Phones now tell the TV whether tilt is on every 2 seconds.
+
+## 2026-12-19: The Hole's phone screen locked sideways
+Greg didn't want the phone screen flipping with how it's held. The Hole's phone screen is now locked to the standard sideways view (phone turned a quarter turn left, right long side on top), so tilt always steers the same way. The red hand still turns twice per lap.
